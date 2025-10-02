@@ -1,0 +1,120 @@
+<style>
+    /* CSS KHUSUS UNTUK STEP 9 SESUAI CONTOH ANDA */
+    @page { margin: 15mm; }
+    body { font-family: "Times New Roman", serif; font-size: 12px; line-height: 1.4; }
+    .header-table { width: 100%; border-collapse: collapse; border: 1px solid #000; }
+    .header-table td { border: 1px solid #000; padding: 6px; }
+    .header-logo { width: 20%; text-align: center; }
+    .header-logo img { width: 80px; height: auto; }
+    .header-title { text-align: center; font-size: 18px; font-weight: bold; }
+    .info-table { width: 100%; margin: 10px 0; border-collapse: collapse; }
+    .info-table td { padding: 2px 4px; font-size: 11px; }
+    .main-box { border: 1px solid #000; padding: 8px; position: relative; }
+    .canvas-img { margin-top: 10px; max-width: 100%; border: 1px solid #ccc; }
+    .luas-table { border-collapse: collapse; margin-top: 12px; font-size: 11px; width: 65%; }
+    .luas-table td { border: 1px solid #000; padding: 4px; }
+    .compass { position: absolute; top: 10px; right: 10px; }
+    .compass img { width: 70px; height: auto; }
+    .footer-icons { border: 1px solid #000; padding: 6px; margin-top: 12px; }
+    .footer-icons table { width: 100%; border-collapse: collapse; font-size: 10px; }
+    .footer-icons td { padding: 2px 4px; }
+    .footer-bottom { position: fixed; bottom: -10mm; left: 0; right: 0; }
+    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
+    .footer-bottom td { border: 1px solid #000; padding: 3px; }
+    .text-right { text-align: right; }
+</style>
+
+{{-- KONTEN STEP 9 --}}
+<div>
+    <table class="header-table">
+        <tr>
+            <td class="header-logo">
+                <img src="{{ public_path('asset/img/logo-atina.png') }}">
+            </td>
+            <td class="header-title">PETA TAMBAK</td>
+        </tr>
+    </table>
+
+    <table class="info-table">
+        <tr>
+            <td width="15%">Nama Tambak</td>
+            <td width="35%">: {{ $pond->name_of_farm ?? '-' }}</td>
+            <td width="15%">Reg / Kode</td>
+            <td width="35%">: {{ $registration->reg ?? '-' }} / {{ $pond->code ?? '-' }}</td>
+        </tr>
+        <tr>
+            <td>Koordinat Lokasi</td>
+            <td>: {{ $draftData['koordinat_lokasi'] ?? '-' }}</td>
+            <td>Total Luas</td>
+            <td>: {{ $draftData['total_luas'] ?? $draftData['luas'] ?? '-' }} m²</td>
+        </tr>
+        <tr>
+            <td>Update</td>
+            <td>: {{ !empty($draftData['update_date']) ? \Carbon\Carbon::parse($draftData['update_date'])->format('d F Y') : '-' }}</td>
+            <td>Luas Efektif</td>
+            <td>: {{ $draftData['luas_efektif'] ?? '-' }} m²</td>
+        </tr>
+    </table>
+
+    <div><b>Gambar Tambak:</b></div>
+    <small>
+        Sertakan posisi gubuk, pintu air utama & sekunder, nomor dan fungsi petakan; nama lahan tetangga, nama pengelola dan statusnya, lingkungan sekitar (sungai/anak sungai) beserta jarak sepadan (meter).
+    </small>
+
+    <div class="main-box">
+        <table class="luas-table">
+            <tr><td colspan="2" style="font-weight:bold; background-color: #f2f2f2;">Luas per petak</td></tr>
+            <tr>
+                <td>Petak 1 : ± {{ $draftData['luas_petak_1'] ?? 0 }} m²</td>
+                <td>Tandon : ± {{ $draftData['luas_tandon'] ?? 0 }} m²</td>
+            </tr>
+            <tr>
+                <td>Petak 2 : ± {{ $draftData['luas_petak_2'] ?? 0 }} m²</td>
+                <td>Petak Pembagi : ± {{ $draftData['luas_petak_pembagi'] ?? 0 }} m²</td>
+            </tr>
+            <tr>
+                <td>Petak 3 : ± {{ $draftData['luas_petak_3'] ?? 0 }} m²</td>
+                <td>Jarak Sepadan : ± {{ $draftData['jarak_sepadan'] ?? 0 }} m</td>
+            </tr>
+        </table>
+
+        <div class="compass">
+            <img src="{{ public_path('asset/img/mataangin.png') }}">
+        </div>
+
+        @if(!empty($draftData['gambar_peta_tambak']))
+            <div style="margin-top: 15px; text-align:center;">
+                <img src="{{ $draftData['gambar_peta_tambak'] }}" class="canvas-img" alt="Peta Tambak">
+            </div>
+        @endif
+    </div>
+
+    <div class="footer-icons">
+        <table>
+            <tr>
+                <td width="15%">Keterangan: </td>
+                <td>○: No. Petakan</td>
+                <td>🏠: Gubuk</td>
+                <td>⛩️: Pintu air utama</td>
+                <td>||: Pintu air sekunder</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>🏡: Gubuk kecil / Canguk</td>
+                <td>〰️: Sungai</td>
+                <td>- -: Anak sungai</td>
+                <td>↕️: Jarak sepadan</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="footer-bottom">
+        <table>
+            <tr>
+                <td style="width: 33.3%;">INS.I.F.05.00</td>
+                <td style="text-align: center; width: 33.3%;">1 Mei 2020</td>
+                <td class="text-right" style="width: 33.3%;">Halaman 1 dari 1</td>
+            </tr>
+        </table>
+    </div>
+</div>

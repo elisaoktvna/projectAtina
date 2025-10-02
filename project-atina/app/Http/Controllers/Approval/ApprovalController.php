@@ -1,0 +1,228 @@
+<?php
+
+namespace App\Http\Controllers\Approval;
+
+use Carbon\Carbon;
+use App\Models\Pond;
+use App\Models\Farmer;
+use Illuminate\Support\Str;
+use App\Models\Registration;
+use Illuminate\Http\Request;
+use App\Models\SupportingInput;
+use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\ShrimpSeedSpread;
+use App\Models\MilkfishSeedSpread;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class ApprovalController extends Controller
+{
+    /**
+     * Menampilkan daftar semua pendaftaran yang butuh approval.
+     */
+    public function index()
+    {
+        $registrations = Registration::where('status', 'pending_approval')
+            ->with('inspector') // Mengambil data inspektur untuk efisiensi
+            ->latest() // Mengurutkan dari yang terbaru
+            ->paginate(10); // Hanya ambil 10 data per halaman
+
+        return view('inspektur.approvals.index', compact('registrations'));
+    }
+
+    /**
+     * Menampilkan halaman detail lengkap pendaftaran (read-only).
+     */
+    public function detail(Registration $registration)
+    {
+        // dd($registration);
+        // Pengecekan status untuk memastikan pendaftaran masih relevan
+        if ($registration->status !== 'pending_approval') {
+            return redirect()->route('approval.index')->with('error', 'Pendaftaran ini sudah diproses.');
+        }
+
+        // Cukup kirim objek $registration ke view.
+        // Data 'draft_data' akan otomatis menjadi array karena properti $casts di Model.
+        return view('inspektur.approvals.detail', compact('registration'));
+    }
+
+    /**
+     * Menampilkan form persetujuan yang ringkas untuk diisi oleh approver.
+     */
+    public function showApproveForm(Registration $registration)
+    {
+        if ($registration->status !== 'pending_approval') {
+            return redirect()->route('approval.index')->with('error', 'Pendaftaran ini sudah diproses.');
+        }
+
+        return view('inspektur.approvals.approval', compact('registration'));
+    }
+
+    /**
+     * Memproses formulir persetujuan, membuat data master, dan generate PDF.
+     */
+    public function approve(Request $request, Registration $registration)
+    {
+        // 1. Validasi Input dari Form Approval
+        $validatedApproval = $request->validate([
+            'code' => 'required|string|unique:ponds,code',
+            'farm_status' => 'nullable|string|in:active,inactive,other',
+            'registered_by_initials' => 'nullable|string|max:10',
+        ]);
+
+        try {
+            DB::transaction(function () use ($registration, $validatedApproval) {
+
+                // 2. Update status pendaftaran
+                $registration->update([
+                    'status' => 'approved',
+                    'approved_by' => '1',
+                    // 'approved_by' => Auth::id(),
+                    'approved_at' => now(),
+                ]);
+
+                // 3. Ambil data lengkap dari kolom JSON
+                $draftData = $registration->draft_data;
+
+                // 4. Buat atau Update data Farmer
+                $farmer = Farmer::updateOrCreate(
+                    ['name_of_farmer' => $draftData['nama_petani']],
+                    [
+                        'farmer_code' => 'FARM-' . Str::random(6),
+                        'name_of_caretaker' => $draftData['nama_pendega'] ?? null,
+                        'assistant_of_farmer' => $draftData['nama_anemer'] ?? null,
+                        'telephone_number' => $draftData['hp'] ?? null,
+                        'farm_location' => $draftData['alamat'] ?? null,
+                        'status' => 'active',
+                    ]
+                );
+
+                // 5. Buat data Pond (Tambak) baru
+                $pond = Pond::create([
+                    'registration_id' => $registration->id,
+                    'farmer_id' => $farmer->id,
+                    'inspector_id' => $registration->inspector_id,
+                    'subdistrict_id' => $draftData['id_kecamatan'] ?? 1,
+                    'code' => strtoupper($validatedApproval['code']),
+                    'name_of_farm' => $draftData['nama_tambak'],
+                    'village' => $draftData['desa'] ?? null,
+                    'regency' => $draftData['kabupaten'] ?? null,
+                    'coordinates' => $draftData['koordinat_lokasi'] ?? null,
+                    'total_area' => $draftData['luas'] ?? null,
+                    'legality_of_farm' => $draftData['status_kepemilikan'] ?? null,
+                    'effective_area' => $draftData['luas_efektif_ha'] ?? null,
+                    'farm_status' => $validatedApproval['farm_status'] ?? 'active',
+                    'registration_date' => $draftData['tanggal'] ?? now(),
+                    'registered_by_initials' => strtoupper($validatedApproval['registered_by_initials'] ?? null),
+                    'activity_start_hour' => !empty($draftData['jam_mulai']) ? Carbon::parse($draftData['jam_mulai'])->toDateTimeString() : null,
+                    'activity_end_hour' => !empty($draftData['jam_selesai']) ? Carbon::parse($draftData['jam_selesai'])->toDateTimeString() : null,
+                ]);
+
+                // 6. Buat data Tebar Benih Windu
+                $tebarWinduData = $draftData['tables']['tebar_windu'] ?? [];
+                foreach ($tebarWinduData as $item) {
+                    if (!empty($item['tanggal'])) {
+                        $type = 'Unknown'; $age = 0;
+                        if (!empty($item['tipe_benur'])) { $type = 'Benur'; $age = $item['umur_benur']; }
+                        elseif (!empty($item['tipe_gl'])) { $type = 'Gelondongan'; $age = $item['umur_gl']; }
+
+                        ShrimpSeedSpread::create([
+                            'id_pond' => $pond->id,
+                            'date' => $item['tanggal'],
+                            'type_of_stock' => $type,
+                            'stock_age' => $age,
+                            'total_release' => $item['jumlah_tebar'],
+                            'number_of_pond' => $item['kedokan'],
+                            'name_of_supplier' => $item['beli_dari'],
+                            'harvest_plan' => Carbon::parse($item['tanggal'])->addDays(90)->toDateString(),
+                        ]);
+                    }
+                }
+
+                // 7. Buat data Tebar Benih Bandeng
+                $tebarBandengData = $draftData['tables']['tebar_bandeng'] ?? [];
+                foreach ($tebarBandengData as $item) {
+                    if (!empty($item['tanggal'])) {
+                        MilkfishSeedSpread::create([
+                            'id_pond' => $pond->id,
+                            'date' => $item['tanggal'],
+                            'type_of_stock' => $item['tipe'],
+                            'total_release' => $item['jumlah_tebar'],
+                            'number_of_pond' => $item['kedokan'],
+                            'name_of_supplier' => $item['beli_dari'],
+                            'estimated_harvest_kg' => ($item['jumlah_tebar'] ?? 0) * 2,
+                        ]);
+                    }
+                }
+
+                $BahanPenunjang = $draftData['tables']['pemakaian_penunjang'] ?? [];
+                foreach ($BahanPenunjang as $item) {
+                    if (!empty($item['tanggal'])) {
+                        SupportingInput::create([
+                            'id_pond' => $pond->id,
+                            'date' => $item['tanggal'],
+                            'name_of_input' => $item['nama_produk'],
+                            'number_of_pond' => $item['kedokan'],
+                            'quantity' => $item['kuantitas'],
+                            'name_of_supplier' => $item['beli_dari'],
+                        ]);
+                    }
+                }
+
+                // ================== BAGIAN PDF YANG DIPERBAIKI ==================
+
+                // 8. Siapkan semua data yang dibutuhkan untuk PDF
+                $pdfData = [
+                    'registration' => $registration,
+                    'draftData'    => $draftData, // Kirim semua data mentah dari pendaftaran
+                    'pond'         => $pond,       // Kirim data pond yang baru dibuat
+                    'farmer'       => $farmer,     // Kirim data farmer yang baru dibuat/diupdate
+                ];
+
+                // 9. Buat PDF dari view Blade, dengan mengirimkan semua data di atas
+                // Pastikan path view 'pdf.report' sudah benar
+                $pdf = PDF::loadView('inspektur.registration.pdf.report', $pdfData);
+
+                $pdfFileName = 'laporan-pendaftaran-' . $registration->reg . '.pdf';
+                $pdfPath = 'pdfs/' . $pdfFileName; // Path relatif di dalam 'storage/app/public'
+
+                // 10. Simpan file PDF ke disk 'public'
+                Storage::disk('public')->put($pdfPath, $pdf->output());
+
+                // 11. Update path PDF di tabel ponds dengan URL yang bisa diakses publik
+                $publicUrl = Storage::url($pdfPath);
+                $pond->update(['path_pdf' => $publicUrl]);
+
+                // ===============================================================
+
+            });
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Gagal memproses approval: ' . $e->getMessage())->withInput();
+        }
+
+        return redirect()->route('approval.index')->with('success', 'Pendaftaran berhasil disetujui dan laporan PDF telah dibuat!');
+    }
+
+    /**
+     * Memproses penolakan pendaftaran.
+     */
+    public function reject(Request $request, Registration $registration)
+    {
+        $validated = $request->validate([
+            'rejection_reason' => 'required|string|min:10',
+        ]);
+
+        $registration->update([
+            'status' => 'rejected',
+            'rejection_reason' => $validated['rejection_reason'],
+            'approved_by' => '1',
+            // 'approved_by' => Auth::id(),
+            'approved_at' => now(),
+        ]);
+
+        return redirect()->route('approval.index')->with('success', 'Pendaftaran telah ditolak.');
+    }
+}
