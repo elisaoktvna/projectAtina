@@ -9,7 +9,7 @@
         <form id="form-step7" method="POST" action="{{ route('registration.step7.store') }}" novalidate>
             @csrf
             {{-- Bagian HTML Form Anda tidak berubah, tetap sama seperti sebelumnya --}}
-            <h5 class="fw-bold mt-4">● Pencatatan</h5>
+            <strongg>● Pencatatan</strong><p>
             <table class="table table-bordered" style="width: 100%;">
                 <tbody>
                     <tr>
@@ -43,7 +43,7 @@
                     </tr>
                     <tr>
                         <td>
-                            <b>Data Panen</b><br><small>(siklus sebelumnya)</small>
+                            <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
                         </td>
                         <td><input type="text" name="data_panen_nama" class="form-control mt-1"></td>
                         <td>
@@ -57,7 +57,7 @@
                 </tbody>
             </table>
 
-            <h5 class="fw-bold mt-4">● Lingkungan & Kebersihan</h5>
+            <strong>3 Lingkungan & Kebersihan</strong><p></p>
             <table class="table table-bordered" style="width:100%;">
                 <tbody>
                     <tr>
