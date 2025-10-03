@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Inspektur;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 
 class DashboardController extends Controller
 {
@@ -11,4 +11,5 @@ class DashboardController extends Controller
     {
         return view('inspektur.dashboard');
     }
+
 }
