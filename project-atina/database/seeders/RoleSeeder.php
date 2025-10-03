@@ -13,17 +13,9 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $roles = [
-            'marketing_admin',
-            'marketing_customer',
-            'inspektur_admin',
-            'inspektur_petugas',
-            'inspektur_verifikator',
-            'inspektur_approved'
-        ];
+        Role::create(['name' => 'inspektur_admin']);
+        Role::create(['name' => 'inspektur_petugas']);
+        Role::create(['name' => 'inspektur_approved']);
 
-        foreach ($roles as $role) {
-            Role::create(['name' => $role]);
-        }
     }
 }

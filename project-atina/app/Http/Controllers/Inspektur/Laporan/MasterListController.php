@@ -8,24 +8,31 @@ use App\Http\Controllers\Controller;
 
 class MasterListController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Mengambil data POND sebagai data utama.
-        // `with([...])` adalah Eager Loading untuk efisiensi query.
-        $ponds = Pond::with([
-                        'farmer',
-                        'registration',
-                        'inspector',
-                        'subdistrict',
-                        'latestShrimpSeedSpread',
-                        'latestMilkfishSeedSpread',
-                        'latestOtherSpeciesSeedSpread',
-                        'latestSupportingInput',
-                    ])
-                    ->latest('created_at') // Mengurutkan tambak dari yang terbaru dibuat
-                    ->paginate(25); // Menggunakan pagination agar tidak berat
+        // Mulai query pond
+        $query = Pond::with([
+            'farmer',
+            'registration',
+            'inspector',
+            'subdistrict',
+            'latestShrimpSeedSpread',
+            'latestMilkfishSeedSpread',
+            'latestOtherSpeciesSeedSpread',
+            'latestSupportingInput',
+        ]);
 
-        // Mengirim variabel 'ponds' ke view.
+        // Filter berdasarkan code (jika ada input dari request)
+        if ($request->filled('code')) {
+            $query->where('code', 'like', '%' . $request->code . '%');
+        }
+
+        // Ambil data dengan pagination
+        $ponds = $query->latest('created_at')->paginate(25);
+
+        // Supaya query param (code) ikut terbawa ke pagination link
+        $ponds->appends($request->all());
+
         return view('inspektur.laporan.master-list', compact('ponds'));
     }
 }

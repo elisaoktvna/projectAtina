@@ -121,7 +121,7 @@
 <template id="panen_bandeng-template">
     <tr>
         <td><input type="date" class="form-control" data-name="tanggal"></td>
-        <td><input type="text" class="form-control" data-name="umur" placeholder="Contoh: 4 atau ~4"></td>
+        <td><input type="number" class="form-control" data-name="umur" placeholder="Contoh: 4 atau ~4"></td>
         <td><input type="number" class="form-control" data-name="total_panen"></td>
         <td><input type="text" class="form-control" data-name="kedokan"></td>
         <td><input type="text" class="form-control" data-name="pembeli"></td>

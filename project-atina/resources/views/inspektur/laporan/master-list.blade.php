@@ -1,8 +1,8 @@
 @extends('layout.inspektur.app')
 
 @section('content')
-    <div class="container-fluid">
 
+    <div class="container-fluid">
         {{-- Header --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h3>All Farmers & Ponds Data</h3>
@@ -17,22 +17,27 @@
                 <i class="bi bi-database"></i> Master List
             </div>
             <div class="card-body">
-
+                    <br>
                 {{-- Search & Pagination Info --}}
-                <div class="row mb-3 justify-content-between">
-                    <div class="col-md-4">
+                <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row mb-3">
+                    <div class="col-md-6">
                         <div class="input-group">
                             <span class="input-group-text"><i class="bi bi-search"></i></span>
-                            <input type="text" id="searchTable" class="form-control"
-                                placeholder="Ketik untuk mencari...">
+                            <input type="text" id="searchTable" name="code"
+                                value="{{ request('code') }}"
+                                class="form-control" placeholder="Cari berdasarkan Code...">
+                            <button type="submit" class="btn btn-primary">Cari</button>
+                            @if(request('code'))
+                                <a href="{{ route('laporan.masterlist.index') }}" class="btn btn-secondary">Reset</a>
+                            @endif
                         </div>
                     </div>
-                    <div class="col-md-4 text-end">
+                    <div class="col-md-6 text-end">
                         <small class="text-muted">
                             Menampilkan {{ $ponds->firstItem() }} - {{ $ponds->lastItem() }} dari {{ $ponds->total() }} data
                         </small>
                     </div>
-                </div>
+                </form>
 
                 {{-- Table --}}
                 <div class="table-responsive" style="max-height: 75vh; overflow:auto; border:1px solid #ddd;">

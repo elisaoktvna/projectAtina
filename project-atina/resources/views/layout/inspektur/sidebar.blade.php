@@ -10,6 +10,9 @@
             </a>
         </li>
 
+        {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
+
+        @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
         <li class="nav-item">
             {{-- Mengarahkan ke halaman utama pendaftaran dan aktif selama proses pendaftaran --}}
             <a class="nav-link {{ Route::is('registration.*') ? '' : 'collapsed' }}"
@@ -18,7 +21,10 @@
                 <span>Pendaftaran Tambak</span>
             </a>
         </li>
+        @endif
 
+        {{-- Tampil hanya untuk ADMIN --}}
+        @if (auth()->user()->role->name == 'inspektur_admin')
         <li class="nav-item">
             {{-- URL dan route untuk menu Setting tidak disediakan, jadi saya pertahankan yang lama --}}
             {{-- Disarankan untuk membuat named route juga untuk bagian ini --}}
@@ -58,13 +64,17 @@
             </ul>
         </li>
 
+
         <li class="nav-item">
             <a class="nav-link {{ Route::is('kecamatan.*') ? '' : 'collapsed' }}" href="{{ route('kecamatan.index') }}">
                 <i class="bi bi-geo-alt"></i>
                 <span>Kecamatan</span>
             </a>
         </li>
+        @endif
 
+        {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
+        @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
         <li class="nav-item">
             {{-- Pengecekan standar-budidaya.* dipertahankan jika akan ada route untuk itu nanti --}}
             <a class="nav-link {{ Route::is('inspeksi.*') || Route::is('standar-budidaya.*') ? '' : 'collapsed' }}"
@@ -131,8 +141,10 @@
                 </li>
             </ul>
         </li>
+        @endif
 
         {{-- Route untuk menu Penyimpanan tidak disediakan, jadi saya pertahankan yang lama --}}
+        @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_approved']))
         <li class="nav-item">
             <a class="nav-link collapsed" data-bs-target="#penyimpanan-nav" data-bs-toggle="collapse" href="#">
                 <i class="bi bi-file-earmark-pdf-fill"></i>
@@ -141,13 +153,16 @@
             </a>
             <ul id="penyimpanan-nav" class="nav-content collapse" data-bs-parent="#sidebar-nav">
                 <li>
-                    <a href="/" class="nav-link d-flex align-items-center">
+                    <a href="/lembar-kerja" class="nav-link d-flex align-items-center">
                         <i class="bi bi-filetype-pdf me-2"></i><span>File PDF</span>
                     </a>
                 </li>
             </ul>
         </li>
+        @endif
 
+        {{-- Tampil untuk SEMUA ROLE (ADMIN, PETUGAS, APPROVED) --}}
+        @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas', 'inspektur_approved']))
         @php
             // Disederhanakan karena semua laporan sekarang di bawah prefix 'laporan'
             $laporanActive = Request::is('laporan*');
@@ -220,7 +235,10 @@
                 </li>
             </ul>
         </li>
+        @endif
 
+        {{-- Tampil hanya untuk ADMIN dan APPROVED --}}
+        @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_approved']))
         <li class="nav-item">
             <a class="nav-link {{ Route::is('approval.*') ? '' : 'collapsed' }}"
                 data-bs-target="#auditApproval-nav" data-bs-toggle="collapse" href="#">
@@ -248,5 +266,6 @@
                 </li>
             </ul>
         </li>
+        @endif
     </ul>
 </aside>

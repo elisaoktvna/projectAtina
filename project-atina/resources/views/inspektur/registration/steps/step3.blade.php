@@ -17,31 +17,13 @@
             <table class="table table-bordered align-middle">
             <tr>
                 <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Nama Inspektur & tanda tangan:</label>
-                    <input type="text" class="form-control mb-2" name="inspektur">
-                    <div>
-                        <canvas id="signature-pad-inspektur" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-inspektur" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_inspektur">
-                    </div>
-                </td>
-                <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Tanggal:</label>
+                    <label class="form-label">Tanggal Kunjungan:</label>
                     <input type="date" class="form-control mb-2" name="tanggal">
                     <label class="form-label">Jam Kunjungan:</label>
                     <div class="d-flex gap-2 align-items-center">
                         <input type="time" class="form-control" name="jam_mulai">
                         <span>s/d</span>
                         <input type="time" class="form-control" name="jam_selesai">
-                    </div>
-                </td>
-                <td style="width: 34%; vertical-align: top;">
-                    <label class="form-label">Nama Pengelola & Tanda Tangan</label>
-                    <textarea class="form-control mb-2" rows="3" name="nama_pengelola_hadir"></textarea>
-                    <div>
-                        <canvas id="signature-pad-hadir" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-hadir" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_hadir">
                     </div>
                 </td>
             </tr>
@@ -62,14 +44,14 @@
                             <div class="col-md-6">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="pemilik_anemer_radio" value="pengelola"><label class="form-check-label">Pengelola:</label></div>
                                 <input type="text" class="form-control mb-2 mt-1" name="nama_petani" placeholder="Nama Pengelola/pemilik">
-                                <label class="form-label">Sejak</label><input type="text" class="form-control mb-2" name="sejak_petani" placeholder="Tahun">
+                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_petani" placeholder="Tahun">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_petani" value="bisa"><label class="form-check-label">Bisa</label></div>
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_petani" value="tidak"><label class="form-check-label">Tidak</label></div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="pemilik_anemer_radio" value="anemer"><label class="form-check-label">Anemer:</label></div>
                                 <input type="text" class="form-control mb-2 mt-1" name="nama_anemer" placeholder="Nama Anemer">
-                                <label class="form-label">Sejak</label><input type="text" class="form-control mb-2" name="sejak_anemer" placeholder="Tahun">
+                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_anemer" placeholder="Tahun">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_anemer" value="bisa"><label class="form-check-label">Bisa</label></div>
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_anemer" value="tidak"><label class="form-check-label">Tidak</label></div>
                             </div>
@@ -97,8 +79,8 @@
                                 @endforeach
                                 <input type="text" class="form-control mt-2" name="pembuktian_lain" placeholder="Lainnya...">
                                 <div class="row mt-2">
-                                    <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input type="text" class="form-control" name="luas" readonly></div>
-                                    <div class="col"><label class="form-label">Dibuka Tahun</label><input type="text" class="form-control" name="tahun_dibuka"></div>
+                                    <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input type="number" class="form-control" name="luas" readonly></div>
+                                    <div class="col"><label class="form-label">Dibuka Tahun</label><input type="date" class="form-control" name="tahun_dibuka"></div>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -153,6 +135,29 @@
                         <input type="text" class="form-control mt-2" name="pencatatan_penjualan_keterangan" placeholder="Jelaskan bagaimana jika Ya">
                     </td>
                 </tr>
+            </table>
+
+            <table class="table table-bordered align-middle">
+            <tr>
+                <td style="width: 33%; vertical-align: top;">
+                    <label class="form-label">Tanda tangan inspektur:</label>
+                    {{-- <input type="text" class="form-control mb-2" name="inspektur"> --}}
+                    <div>
+                        <canvas id="signature-pad-inspektur" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
+                        <button type="button" id="clear-inspektur" class="btn btn-warning btn-sm mt-2">Hapus</button>
+                        <input type="hidden" name="ttd_inspektur">
+                    </div>
+                </td>
+                <td style="width: 34%; vertical-align: top;">
+                    <label class="form-label">Tanda tangan pengelola</label>
+                    {{-- <textarea class="form-control mb-2" rows="3" name="nama_pengelola_hadir"></textarea> --}}
+                    <div>
+                        <canvas id="signature-pad-hadir" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
+                        <button type="button" id="clear-hadir" class="btn btn-warning btn-sm mt-2">Hapus</button>
+                        <input type="hidden" name="ttd_hadir">
+                    </div>
+                </td>
+            </tr>
             </table>
 
             {{-- Tombol Navigasi --}}

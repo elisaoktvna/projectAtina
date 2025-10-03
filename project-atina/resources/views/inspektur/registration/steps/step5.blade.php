@@ -131,7 +131,7 @@
             <div class="form-check mt-2"><input type="checkbox" class="form-check-input" data-name="tipe_gl" onchange="toggleNextInput(this)"><label class="form-check-label">Gelondongan (GL):</label></div>
             <input type="number" class="form-control form-control-sm mt-1" data-name="umur_gl" placeholder="Umur" style="display: none;">
         </td>
-        <td><input type="text" class="form-control" data-name="jumlah_tebar"></td>
+        <td><input type="number" class="form-control" data-name="jumlah_tebar"></td>
         <td><input type="text" class="form-control" data-name="kedokan"></td>
         <td><input type="text" class="form-control" data-name="beli_dari"></td>
         <td>
@@ -150,7 +150,7 @@
             <div class="form-check"><input class="form-check-input" type="radio" value="nener" data-name="tipe"><label class="form-check-label">Nener</label></div>
             <div class="form-check"><input class="form-check-input" type="radio" value="gelondongan" data-name="tipe"><label class="form-check-label">Gelondongan</label></div>
         </td>
-        <td><input type="text" class="form-control" data-name="jumlah_tebar"></td>
+        <td><input type="number" class="form-control" data-name="jumlah_tebar"></td>
         <td><input type="text" class="form-control" data-name="kedokan"></td>
         <td><input type="text" class="form-control" data-name="beli_dari"></td>
         <td>
@@ -181,7 +181,7 @@
         <td><input type="date" class="form-control" data-name="tanggal"></td>
         <td><input type="text" class="form-control" data-name="nama_produk"></td>
         <td><input type="text" class="form-control" data-name="kedokan"></td>
-        <td><input type="text" class="form-control" data-name="kuantitas"></td>
+        <td><input type="number" class="form-control" data-name="kuantitas"></td>
         <td><input type="text" class="form-control" data-name="beli_dari"></td>
         <td><input type="text" class="form-control" data-name="keterangan"></td>
         <td><button type="button" class="btn btn-danger btn-sm remove-row-btn">X</button></td>
