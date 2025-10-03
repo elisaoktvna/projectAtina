@@ -39,8 +39,7 @@
                                 <th style="width: 10%;">Tanggal</th>
                                 <th style="width: 15%;">Tipe & Umur (hari)</th>
                                 <th style="width: 12%;">Jumlah Tebar</th>
-                                <th style="width: 10%;">Kedikan No.</th>
-                                <th style="width: 12%;">Asal Benih</th>
+                                <th style="width: 10%;">Kedokan No.</th>
                                 <th style="width: 12%;">Estimasi Panen (kg)</th>
                             </tr>
                         </thead>
@@ -56,7 +55,6 @@
                                     <td>{{ $spread->type_of_stock }} ({{ $spread->stock_age }} hari)</td>
                                     <td>{{ $spread->total_release }}</td>
                                     <td>{{ $spread->number_of_pond }}</td>
-                                    <td>{{ $spread->source_of_stock }}</td>
                                     <td>{{ $spread->estimated_harvest_kg }}</td>
                                 </tr>
                             @empty

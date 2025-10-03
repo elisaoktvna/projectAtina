@@ -47,7 +47,7 @@
                         <img src="{{ $draftData['ttd_pendega_step4'] }}" alt="TTD Pendega" style="max-height: 70px; width: auto;">
                     @endif
                 </div>
-                <div style="text-align: center;">{{ $draftData['nama_pendega_hadir'] ?? '-' }}</div>
+                <div style="text-align: center;">{{ $draftData['nama_pendega'] ?? '-' }}</div>
             </td>
         </tr>
     </table>

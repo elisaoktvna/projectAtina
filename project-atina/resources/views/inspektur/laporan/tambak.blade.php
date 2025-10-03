@@ -55,7 +55,7 @@
                                 <th>Kecamatan</th>
                                 <th>Desa</th>
                                 <th>Total Area</th>
-                                <th>Total Kolam</th>
+                                {{-- <th>Total Kolam</th> --}}
                                 <th class="text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -75,7 +75,7 @@
                                     <td>{{ $pond->subdistrict->subdistrict_name ?? '-' }}</td>
                                     <td>{{ $pond->village }}</td>
                                     <td>{{ $pond->total_area }}</td>
-                                    <td>{{ $pond->total_pond }}</td>
+                                    {{-- <td>{{ $pond->total_pond }}</td> --}}
                                     <td class="text-center">
                                         <!-- Tombol Edit -->
                                         <a href="#" class="btn btn-sm btn-primary">

@@ -8,7 +8,7 @@
             <a href="#" class="btn text-white" style="background:#3f51b5;">
                 <i class="bi bi-arrow-clockwise"></i> Refresh
             </a>
-        </div>
+        </div>  
 
         {{-- Notifikasi --}}
         @if (session('success'))

@@ -5,7 +5,7 @@
 
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="#" class="btn text-white" style="background:#3f51b5;">
+        <a href="{{ route('supporting_input.index') }}" class="btn text-white" style="background:#3f51b5;">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </a>
     </div>
@@ -47,9 +47,8 @@
                             <th>Jenis / Nama Produk</th>
                             <th>Kedokan No</th>
                             <th>Kuantitas(kg)</th>
-                            <th>unit</th>
+                            {{-- <th>unit</th> --}}
                             <th>Beli Dari</th>
-                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -63,11 +62,9 @@
                                 <td class="nama-input">{{ $item->name_of_input }}</td>
                                 <td>{{ $item->number_of_pond }}</td>
                                 <td>{{ $item->quantity }}</td>
-                                <td>{{ $item->unit }}</td>
+                                {{-- <td>{{ $item->unit }}</td> --}}
                                 <td>{{ $item->name_of_supplier }}</td>
-                                <td class="text-center">
-                                    </form>
-                                </td>
+
                             </tr>
                         @empty
                             <tr>

@@ -45,9 +45,9 @@
                                 <th style="width: 10%;">Tipe & Umur (hari)</th>
                                 <th style="width: 10%;">Jumlah Tebar</th>
                                 <th style="width: 10%;">Kedikan No.</th>
-                                <th style="width: 12%;">Nama</th>
+                                {{-- <th style="width: 12%;">Nama</th> --}}
                                 <th style="width: 12%;">Supplier</th>
-                                <th style="width: 8%;">Area (m²)</th>
+                                {{-- <th style="width: 8%;">Area (m²)</th> --}}
                                 <th style="width: 10%;">Rencana Panen</th>
                             </tr>
                         </thead>
@@ -63,9 +63,9 @@
                                     <td>{{ $spread->type_of_stock }} ({{ $spread->stock_age }} hari)</td>
                                     <td>{{ $spread->total_release }}</td>
                                     <td>{{ $spread->number_of_pond }}</td>
-                                    <td>{{ $spread->name }}</td>
+                                    {{-- <td>{{ $spread->name }}</td> --}}
                                     <td>{{ $spread->name_of_supplier }}</td>
-                                    <td>{{ $spread->area }}</td>
+                                    {{-- <td>{{ $spread->area }}</td> --}}
                                     <td>{{ $spread->harvest_plan }}</td>
 
                                 </tr>
