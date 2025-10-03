@@ -20,6 +20,7 @@ use App\Http\Controllers\Inspektur\Registration\Step7Controller;
 use App\Http\Controllers\Inspektur\Registration\Step8Controller;
 use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
@@ -185,4 +186,9 @@ Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
     // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
     // Route::post('/store', [InspectionController::class, 'store'])->name('store');
 });
+
+
+//Kesepakatan Standar
+Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
+Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
