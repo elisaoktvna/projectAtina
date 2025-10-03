@@ -44,7 +44,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard/inspektur', [DashboardController::class, 'inspektur'])->name('dashboard.inspektur');
+// Route::get('/dashboard/inspektur', [DashboardController::class, 'inspektur'])->name('dashboard.inspektur');
+Route::get('/dashboard/inspektur', [DashboardController::class, 'index'])->name('dashboard.inspektur');
 
 Route::prefix('registration')->name('registration.')->group(function () {
     // halaman utama (stepper + overview)

@@ -13,137 +13,109 @@
 
     <!-- Filter Tahun -->
     <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <select id="tahunSelect" style="padding:6px; border-radius:4px; border:1px solid #ccc; min-width:100px;"></select>
-        <button id="btnTampilkan" style="background:#3f51b5; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
-            Tampilkan
-        </button>
+        <form method="GET" action="{{ route('dashboard.inspektur') }}">
+            <select name="tahun" style="padding:6px; border-radius:4px; border:1px solid #ccc; min-width:100px;">
+                <option value="">Semua Tahun</option>
+                @foreach($tahunList as $t)
+                    <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
+                @endforeach
+            </select>
+            <button type="submit" style="background:#3f51b5; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
+                Tampilkan
+            </button>
+        </form>
     </div>
 
+
     <!-- Tabel -->
-    <table style="width:100%; border-collapse:collapse; text-align:center;">
+    <table style="width:100%; border-collapse:collapse; text-align:center; border:1px solid #ddd;">
         <thead>
             <tr style="background:#5c4bc5; color:white;">
-                <th style="padding:8px;">Wilayah</th>
-                <th style="padding:8px;">Petani</th>
-                <th style="padding:8px;">Tambak</th>
-                <th style="padding:8px;">Luas (Ha)</th>
+                <th style="padding:8px; border:1px solid #ddd;">Wilayah</th>
+                <th style="padding:8px; border:1px solid #ddd;">Petani</th>
+                <th style="padding:8px; border:1px solid #ddd;">Tambak</th>
+                <th style="padding:8px; border:1px solid #ddd;">Luas (Ha)</th>
             </tr>
         </thead>
-        <tbody id="dataTabel"></tbody>
+        <tbody>
+            @forelse($data as $row)
+                <tr>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->subdistrict_name }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->total_petani }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->total_tambak }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ number_format($row->total_luas, 2) }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4" style="padding:8px; border:1px solid #ddd;">Tidak ada data</td>
+                </tr>
+            @endforelse
+
+            {{-- Grand total --}}
+            @if($data->isNotEmpty())
+                <tr style="font-weight:bold; background:#f7f7f7;">
+                    <td style="padding:8px; border:1px solid #ddd;">Total</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ $data->sum('total_petani') }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ $data->sum('total_tambak') }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;">{{ number_format($data->sum('total_luas'), 2) }}</td>
+                </tr>
+            @endif
+        </tbody>
     </table>
 </div>
 
-<!-- Card Grafik -->
-<div style="background:#fff; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); padding:16px;">
-    <h5 style="margin-bottom:16px;">Grafik Data Anggota Tambak</h5>
-    <canvas id="grafikTambak" height="120"></canvas>
+<div style="background:#fff; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); padding:16px; margin-top:20px;">
+    <h5 style="margin-bottom:16px;">Grafik Tebar Benih per Kecamatan <span id="tahunLabel"></span></h5>
+    <canvas id="grafikBenih" height="120"></canvas>
 </div>
 
-<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    const tahunSelect = document.getElementById('tahunSelect');
-    const tahunLabel = document.getElementById('tahunLabel');
-    const dataTabel = document.getElementById('dataTabel');
-
-    const tahunSekarang = new Date().getFullYear();
-    const tahunAwal = tahunSekarang - 5;
-
-    // Data contoh per tahun
-    const dataPerTahun = {
-        2023: [
-            { wilayah: 'Kab. Sidoarjo', petani: 2, tambak: 2, luas: 10 },
-            { wilayah: 'Kab. Gresik',   petani: 3, tambak: 4, luas: 15 },
-            { wilayah: 'Sulawesi',      petani: 5, tambak: 6, luas: 25 }
-        ],
+    // Contoh data tebar benih per tahun (bisa kamu load dari backend Laravel nanti)
+    const dataBenihPerTahun = {
         2024: [
-            { wilayah: 'Kab. Sidoarjo', petani: 4, tambak: 3, luas: 14 },
-            { wilayah: 'Kab. Gresik',   petani: 5, tambak: 6, luas: 20 },
-            { wilayah: 'Sulawesi',      petani: 6, tambak: 7, luas: 30 }
+            { kecamatan: 'Kec. Sedati', shrimp: 12000, milkfish: 8000, other: 3000 },
+            { kecamatan: 'Kec. Buduran', shrimp: 10000, milkfish: 6000, other: 2500 },
+            { kecamatan: 'Kec. Candi', shrimp: 14000, milkfish: 7000, other: 4000 }
         ],
         2025: [
-            { wilayah: 'Kab. Sidoarjo', petani: 3, tambak: 4, luas: 12 },
-            { wilayah: 'Kab. Gresik',   petani: 4, tambak: 5, luas: 18 },
-            { wilayah: 'Sulawesi',      petani: 7, tambak: 8, luas: 35 }
+            { kecamatan: 'Kec. Sedati', shrimp: 15000, milkfish: 9000, other: 3500 },
+            { kecamatan: 'Kec. Buduran', shrimp: 11000, milkfish: 7500, other: 2700 },
+            { kecamatan: 'Kec. Candi', shrimp: 16000, milkfish: 8000, other: 4200 }
         ]
     };
 
-    // Isi dropdown tahun otomatis
-    for (let t = tahunSekarang; t >= tahunAwal; t--) {
-        let option = document.createElement('option');
-        option.value = t;
-        option.textContent = t;
-        if (t === tahunSekarang) option.selected = true;
-        tahunSelect.appendChild(option);
-    }
-
-    // Fungsi untuk render tabel
-    function renderTabel(tahun) {
-        tahunLabel.textContent = tahun;
-        dataTabel.innerHTML = "";
-
-        // Jika data tidak ada, isi dengan default 0
-        const data = dataPerTahun[tahun] || [
-            { wilayah: 'Kab. Sidoarjo', petani: 0, tambak: 0, luas: 0 },
-            { wilayah: 'Kab. Gresik',   petani: 0, tambak: 0, luas: 0 },
-            { wilayah: 'Sulawesi',      petani: 0, tambak: 0, luas: 0 }
-        ];
-
-        data.forEach((row, idx) => {
-            let tr = document.createElement('tr');
-            if (idx % 2 === 0) tr.style.background = "#f8f8f8";
-            tr.innerHTML = `
-                <td style="padding:8px;">${row.wilayah}</td>
-                <td style="padding:8px;">${row.petani}</td>
-                <td style="padding:8px;">${row.tambak}</td>
-                <td style="padding:8px;">${row.luas}</td>
-            `;
-            dataTabel.appendChild(tr);
-        });
-    }
-
-    // Setup grafik
-    const ctx = document.getElementById('grafikTambak').getContext('2d');
-    const chart = new Chart(ctx, {
+    // Setup chart
+    const ctxBenih = document.getElementById('grafikBenih').getContext('2d');
+    const chartBenih = new Chart(ctxBenih, {
         type: 'bar',
         data: {
-            labels: ['Kab. Sidoarjo', 'Kab. Gresik', 'Sulawesi'],
+            labels: [], // kecamatan
             datasets: [
-                { label: 'Petani', data: [], backgroundColor: 'rgba(54, 162, 235, 0.6)' },
-                { label: 'Tambak', data: [], backgroundColor: 'rgba(255, 99, 132, 0.6)' },
-                { label: 'Luas (Ha)', data: [], backgroundColor: 'rgba(255, 206, 86, 0.6)' }
+                { label: 'Shrimp', data: [], backgroundColor: 'rgba(54, 162, 235, 0.7)' },
+                { label: 'Milkfish', data: [], backgroundColor: 'rgba(255, 99, 132, 0.7)' },
+                { label: 'Other Species', data: [], backgroundColor: 'rgba(255, 206, 86, 0.7)' }
             ]
         },
         options: {
             responsive: true,
             plugins: { legend: { position: 'top' } },
-            scales: { y: { beginAtZero: true } }
+            scales: { y: { beginAtZero: true, title: { display: true, text: 'Jumlah Tebar Benih' } } }
         }
     });
 
-    // Fungsi update grafik
-    function updateChart(tahun) {
-        const dataset = dataPerTahun[tahun] || [
-            { petani: 0, tambak: 0, luas: 0 },
-            { petani: 0, tambak: 0, luas: 0 },
-            { petani: 0, tambak: 0, luas: 0 }
-        ];
+    // Fungsi update chart sesuai tahun
+    function updateChartBenih(tahun) {
+        const data = dataBenihPerTahun[tahun] || [];
 
-        chart.data.datasets[0].data = dataset.map(d => d.petani);
-        chart.data.datasets[1].data = dataset.map(d => d.tambak);
-        chart.data.datasets[2].data = dataset.map(d => d.luas);
-        chart.update();
+        chartBenih.data.labels = data.map(d => d.kecamatan);
+        chartBenih.data.datasets[0].data = data.map(d => d.shrimp);
+        chartBenih.data.datasets[1].data = data.map(d => d.milkfish);
+        chartBenih.data.datasets[2].data = data.map(d => d.other);
+        chartBenih.update();
     }
 
-    // Event tombol tampilkan
-    document.getElementById('btnTampilkan').addEventListener('click', function () {
-        const tahunDipilih = tahunSelect.value;
-        renderTabel(tahunDipilih);
-        updateChart(tahunDipilih);
-    });
-
-    // Init awal
-    renderTabel(tahunSekarang);
-    updateChart(tahunSekarang);
+    // Init (misal default tahun 2025)
+    updateChartBenih(2025);
 </script>
 @endsection
