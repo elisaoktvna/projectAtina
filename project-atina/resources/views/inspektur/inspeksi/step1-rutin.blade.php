@@ -87,7 +87,7 @@
             </div>
 
             {{-- ======================================================== --}}
-            {{-- Data Lahan --}}
+            {{-- 3. Data Lahan & Pengolahan --}}
             {{-- ======================================================== --}}
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="mb-0"><b>3. Data Lahan & Pengolahan</b></h5>
@@ -98,20 +98,29 @@
             <div id="lahan-data" class="editable-section">
                 <table class="table table-bordered align-middle mb-4">
                     <tbody>
-                        <tr class="table-light text-center"><th style="width:40%">Data Lahan</th><th>Sistem Pengolahan Lahan</th></tr>
+                        <tr class="table-secondary text-center">
+                            <th style="width:40%">Data Lahan</th>
+                            <th colspan="2" style="width:60%">Sistem Pengolahan Lahan</th>
+                        </tr>
                         <tr>
+                            {{-- Kolom Data Lahan --}}
                             <td valign="top">
-                                <div class="input-group mb-2"><span class="input-group-text" style="width: 120px;">Total Luas</span><input type="text" class="form-control" name="total_luas" readonly><span class="input-group-text">Ha</span></div>
-                                <div class="input-group mb-2"><span class="input-group-text" style="width: 120px;">Luas Efektif</span><input type="text" class="form-control" name="luas_efektif" readonly><span class="input-group-text">Ha</span></div>
-                                <div class="input-group mb-2"><span class="input-group-text" style="width: 120px;">Jml. Petakan</span><input type="text" class="form-control" name="jumlah_petakan" readonly></div>
+                                <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="total_luas" disabled><label class="form-check-label">Total Luas</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="total_luas" readonly> Ha</div>
+                                <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="luas_efektif" disabled><label class="form-check-label">Luas Efektif</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="luas_efektif" readonly> Ha</div>
+                                <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="jumlah_petakan" disabled><label class="form-check-label">Jumlah Petakan</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="jumlah_petakan" readonly></div>
+                                <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="petakan_pembagi" disabled><label class="form-check-label">Petakan Pembagi</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="petakan_pembagi" readonly></div>
+                                <div class="form-check mb-2"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="tandon" disabled><label class="form-check-label">Tandon</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="tandon_ket" readonly></div>
+                                <div class="form-check"><input type="checkbox" class="form-check-input" name="data_lahan[]" value="lainnya" disabled><label class="form-check-label">Lainnya</label><input type="text" class="form-control d-inline-block w-50 ms-2" name="lainnya_ket" readonly></div>
                             </td>
-                            <td valign="top">
-                                <div>
-                                    <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="status_lahan" id="lahan_pribadi" value="pribadi" disabled><label class="form-check-label" for="lahan_pribadi">Milik Pribadi</label></div>
-                                    <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="status_lahan" id="lahan_kolektif" value="kolektif" disabled><label class="form-check-label" for="lahan_kolektif">Kolektif/Kerjasama</label></div>
-                                </div>
-                                <div id="sewaWrapper" class="mt-2" style="display:none;">Sewa dari <input type="date" class="form-control d-inline-block w-auto" name="sewa_dari" readonly> s/d <input type="date" class="form-control d-inline-block w-auto" name="sewa_sampai" readonly></div>
+                            {{-- Kolom Sistem Pengolahan Lahan --}}
+                            <td colspan="2" valign="top">
+                                <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="status_lahan" value="Milik Pribadi" disabled><label class="form-check-label">Milik Pribadi</label></div>
+                                <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="status_lahan" value="Kolektif" disabled><label class="form-check-label">Kolektif/Kerjasama</label></div>
+                                <div class="form-check form-check-inline"><input type="radio" class="form-check-input" name="status_lahan" value="Perusahaan" disabled><label class="form-check-label">Perusahaan</label></div>
+                                <div id="sewaWrapper" class="form-check mt-2" style="display:none;"><input type="checkbox" class="form-check-input" name="sewa" value="1" disabled><label class="form-check-label">Sewa dari</label><input type="date" class="form-control d-inline-block w-25 ms-2" name="sewa_dari" readonly><span class="ms-2">Masa sewa sampai</span><input type="date" class="form-control d-inline-block w-25 ms-2" name="sewa_sampai" readonly></div>
                                 <div class="mt-3"><label class="form-label">Legalitas Lahan</label><textarea class="form-control" name="legalitas_lahan" rows="2" readonly></textarea></div>
+                                <div class="mt-3"><label class="form-label">Jenis Ijin yang dimiliki</label><input type="text" class="form-control" name="jenis_ijin" readonly></div>
+                                <div class="mt-3"><label class="form-label">Apakah ada pelanggaran hukum terhadap operasional</label><textarea class="form-control" name="pelanggaran" rows="2" readonly></textarea></div>
                             </td>
                         </tr>
                     </tbody>
@@ -178,22 +187,34 @@
                 </div>
             </div>
 
-            <strong class="d-block mt-4">● Panen</strong>
-             <div class="ms-3 mt-2">
+            {{-- ======================================================== --}}
+            {{-- ▼▼▼ PERBAIKAN: BAGIAN PANEN SESUAI ACUAN BARU ▼▼▼ --}}
+            {{-- ======================================================== --}}
+            <div style="margin-left: 20px; margin-top: 10px;">
+                <strong>● Panen</strong>
+            </div>
+            <div class="px-4">
                 <table class="table table-bordered align-middle mt-2">
-                    <thead class="text-center table-light"><tr><th>Tanggal</th><th>Penanganan Pasca Panen</th><th>Cara Panen</th><th style="width: 5%;">Aksi</th></tr></thead>
-                    <tbody id="panen-tbody">
-                        @for ($i = 0; $i < 3; $i++)
-                        <tr>
-                            <td style="width: 15%;"><input type="date" name="panen_data[{{$i}}][date]" class="form-control"></td>
-                            <td><textarea name="panen_data[{{$i}}][penanganan]" class="form-control" rows="1"></textarea></td>
-                            <td><textarea name="panen_data[{{$i}}][cara]" class="form-control" rows="1"></textarea></td>
-                            <td><button type="button" class="btn btn-sm btn-outline-danger btn-delete-row"><i class="bi bi-trash"></i></button></td>
-                        </tr>
-                        @endfor
-                    </tbody>
+                    <tr>
+                        <td style="width: 50%; vertical-align: top;">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" class="form-check-input" name="pasca_panen" value="ya">
+                                <label class="form-check-label">Penanganan pasca panen (jelaskan):</label>
+                            </div>
+                            <textarea name="penanganan_pasca_panen" class="form-control" rows="2" placeholder="Contoh: disortir, dimasukkan ke cold box + es"></textarea>
+
+                            <div class="form-check mt-3">
+                                <input type="checkbox" class="form-check-input" name="pencatatan_hasil" value="ya">
+                                <label class="form-check-label">Apakah ada pencatatan hasil panen:</label>
+                            </div>
+                            <input type="text" name="pencatatan_hasil_text" class="form-control mt-2" placeholder="Tuliskan hasil panen">
+                        </td>
+                        <td style="width: 50%; vertical-align: top;">
+                            <label class="fw-bold">Cara panen yang pernah dilakukan (sebutkan):</label>
+                            <textarea name="cara_panen_lain" class="form-control mt-2" rows="4" placeholder="Contoh: panen total, panen parsial, pakai jaring dll"></textarea>
+                        </td>
+                    </tr>
                 </table>
-                <button type="button" class="btn btn-sm btn-outline-primary btn-add-row" data-target="#panen-tbody"><i class="bi bi-plus-circle me-1"></i>Tambah Baris</button>
             </div>
 
             <div class="d-flex justify-content-end mt-4">
@@ -317,8 +338,13 @@ $(document).ready(function() {
         fill('input[name="total_luas"]', data.total_area);
         fill('input[name="luas_efektif"]', data.effective_area);
         fill('input[name="jumlah_petakan"]', data.number_of_plots);
-        form.find(`input[name="status_lahan"][value="${data.legality_of_farm}"]`).prop('checked', true).trigger('change');
-        fill('textarea[name="legalitas_lahan"]', data.legality_of_farm_notes);
+        fill('textarea[name="legalitas_lahan"]', data.legality_of_farm);
+
+        // Memilih radio button "Sistem Pengolahan Lahan" berdasarkan data `legality_of_farm`
+        if (data.legality_of_farm) {
+            // Nilai dari DB (misal: "pribadi") akan mencentang radio button dengan value yang sama.
+            form.find(`input[name="status_lahan"][value="${data.legality_of_farm}"]`).prop('checked', true).trigger('change');
+        }
 
         const selectHadir = $('#select_nama_hadir');
         if (farmer.name_of_farmer) selectHadir.append(`<option value="${farmer.name_of_farmer}">${farmer.name_of_farmer}</option>`);
@@ -447,7 +473,15 @@ $(document).ready(function() {
         });
     }
 
-    $('input[name="status_lahan"]').on('change', function() { $('#sewaWrapper').toggle($(this).val() !== 'pribadi' && this.checked); }).trigger('change');
+    $('input[name="status_lahan"]').on('change', function() {
+        // Tampilkan 'sewaWrapper' jika pilihan BUKAN 'pribadi'
+        if (this.value !== 'Milik Pribadi' && this.checked) {
+            $('#sewaWrapper').show();
+        } else {
+            $('#sewaWrapper').hide();
+        }
+    }).trigger('change');
+
     $('#select_species_type').on('change', function(){ $('#form_bandeng').toggle($(this).val() === 'bandeng'); $('#form_lainnya').toggle($(this).val() === 'lainnya'); });
 
     $('#btnNext').on('click', function() {

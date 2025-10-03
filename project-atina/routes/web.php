@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
@@ -40,8 +41,12 @@ use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('landingPage.index');
 });
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+
 
 Route::get('/dashboard/inspektur', [DashboardController::class, 'inspektur'])->name('dashboard.inspektur');
 
@@ -160,7 +165,7 @@ Route::prefix('laporan')->name('laporan.')->group(function () {
 
 
 // percobaan
-Route::get('/ponds', [PercobaanController::class, 'index'])->name('ponds.index');
+Route::get('/lembar-kerja', [PercobaanController::class, 'index'])->name('ponds.index');
 
     // RUTE BARU: Untuk melihat PDF berdasarkan kode tambak
 Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');

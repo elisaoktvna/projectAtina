@@ -54,7 +54,7 @@
       {{-- Nomor Pendaftaran (REG) --}}
       <div class="col-md-12">
         <label for="reg" class="form-label">Nomor Pendaftaran (REG)</label>
-        <input type="text" class="form-control" id="reg" name="reg" placeholder="Masukkan Nomor Pendaftaran Unik" required>
+        <input type="number" class="form-control" id="reg" name="reg" placeholder="Masukkan Nomor Pendaftaran Unik" required>
         <div class="form-text">Nomor ini akan menjadi acuan utama untuk draf offline Anda.</div>
       </div>
 
@@ -142,16 +142,17 @@
       {{-- Detail Pemilik & Kontak --}}
       <div class="col-12"><label for="nama_petani" class="form-label">Nama Pemilik / Penyewa / Pengelola</label><input type="text" class="form-control" id="nama_petani" name="nama_petani" required></div>
       <div class="col-12"><label for="alamat" class="form-label">Alamat</label><textarea class="form-control" id="alamat" name="alamat" rows="2" required></textarea></div>
-      <div class="col-md-6"><label for="no_tlp" class="form-label">Telepon</label><input type="text" class="form-control" id="no_tlp" name="no_tlp"></div>
-      <div class="col-md-6"><label for="hp" class="form-label">HP</label><input type="text" class="form-control" id="hp" name="hp" required></div>
+      <div class="col-md-6"><label for="hp" class="form-label">HP</label><input type="number" class="form-control" id="hp" name="hp" required></div>
+      <div class="col-md-6"><label for="no_tlp" class="form-label">Telepon</label><input type="number" class="form-control" id="no_tlp" name="no_tlp" placeholder="ketik 0 jika tidak ada"></div>
+
 
       {{-- Detail Pekerja --}}
       <div class="col-12"><label for="nama_anemer" class="form-label">Nama Anemer (bila ada)</label><input type="text" class="form-control" id="nama_anemer" name="nama_anemer"></div>
       <div class="col-12"><label for="nama_pendega" class="form-label">Nama Pendega</label><input type="text" class="form-control" id="nama_pendega" name="nama_pendega" required></div>
 
       {{-- Rencana Budidaya --}}
-      <div class="col-md-6"><label for="rencana_panen" class="form-label">Rencana panen terdekat</label><input type="text" class="form-control" id="rencana_panen" name="rencana_panen" required></div>
-      <div class="col-md-6"><label for="umur_udang" class="form-label">Umur udang (hari)</label><input type="text" class="form-control" id="umur_udang" name="umur_udang" required></div>
+      <div class="col-md-6"><label for="rencana_panen" class="form-label">Rencana panen terdekat (bulan/tahun)</label><input type="date" class="form-control" id="rencana_panen" name="rencana_panen" required></div>
+      <div class="col-md-6"><label for="umur_udang" class="form-label">Umur udang (hari)</label><input type="number" class="form-control" id="umur_udang" name="umur_udang" required></div>
 
       {{-- Rencana Jual --}}
       <div class="col-12">
@@ -178,22 +179,11 @@
             <tr>
               <td><input type="text" class="form-control" name="jenis[]"></td>
               <td><input type="number" step="0.01" class="form-control" name="jumlah[]"></td>
-              <td><input type="text" class="form-control" name="bulan_tahun[]"></td>
+              <td><input type="date" class="form-control" name="bulan_tahun[]"></td>
             </tr>
             @endfor
           </tbody>
         </table>
-      </div>
-
-      {{-- Tanda Tangan & Tanggal --}}
-      <div class="row mt-4 align-items-end">
-        <div class="col-md-6"><label for="tanggal" class="form-label">Tanggal</label><input type="date" class="form-control" id="tanggal" name="tanggal" required></div>
-        <div class="col-md-6 text-end">
-          <label class="form-label">Tanda Tangan</label><br>
-          <canvas id="signature-pad-f2" style="border:1px solid #ccc; width:300px; height:150px;"></canvas><br>
-          <button type="button" id="clear-f2" class="btn btn-warning btn-sm mt-2">Hapus</button>
-          <input type="hidden" name="ttd" id="ttd-f2">
-        </div>
       </div>
 
       {{-- Lampiran Foto --}}
@@ -204,6 +194,17 @@
           <div class="col-md-4"><div class="attachment-box"><label for="foto_npwp" class="form-label attachment-label"><i class="fas fa-plus"></i><span>Foto NPWP</span></label><input class="form-control attachment-input" type="file" id="foto_npwp" name="foto_npwp" accept="image/*"><img class="attachment-preview" alt="Preview NPWP"></div></div>
       </div>
       <div class="col-12 mt-3"><button type="button" class="btn btn-outline-primary" id="add-attachment-btn"><i class="fas fa-plus"></i> Tambah Foto Lainnya</button></div>
+
+       {{-- Tanda Tangan & Tanggal --}}
+      <div class="row mt-4 align-items-end">
+        <div class="col-md-6"><label for="tanggal" class="form-label">Tanggal</label><input type="date" class="form-control" id="tanggal" name="tanggal" required></div>
+        <div class="col-md-6 text-end">
+          <label class="form-label">Tanda Tangan</label><br>
+          <canvas id="signature-pad-f2" style="border:1px solid #ccc; width:300px; height:150px;"></canvas><br>
+          <button type="button" id="clear-f2" class="btn btn-warning btn-sm mt-2">Hapus</button>
+          <input type="hidden" name="ttd" id="ttd-f2">
+        </div>
+      </div>
 
       {{-- Tombol Navigasi --}}
       <div class="text-center mt-4">

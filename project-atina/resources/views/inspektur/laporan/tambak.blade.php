@@ -55,7 +55,7 @@
                                 <th>Kecamatan</th>
                                 <th>Desa</th>
                                 <th>Total Area</th>
-                                <th>Total Kolam</th>
+                                {{-- <th>Total Kolam</th> --}}
                                 <th class="text-center">Aksi</th>
                             </tr>
                         </thead>
@@ -63,7 +63,7 @@
                             @forelse ($ponds as $index => $pond)
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
-                                    <td>{{ $pond->reg }}</td>
+                                    <td>{{ $pond->registration->reg }}</td>
                                     <td>{{ $pond->code }}</td>
                                     <td class="nama-tambak">{{ $pond->name_of_farm }}</td>
                                     <td>{{ $pond->farmer->name_of_farmer ?? '-' }}</td>
@@ -75,7 +75,7 @@
                                     <td>{{ $pond->subdistrict->subdistrict_name ?? '-' }}</td>
                                     <td>{{ $pond->village }}</td>
                                     <td>{{ $pond->total_area }}</td>
-                                    <td>{{ $pond->total_pond }}</td>
+                                    {{-- <td>{{ $pond->total_pond }}</td> --}}
                                     <td class="text-center">
                                         <!-- Tombol Edit -->
                                         <a href="#" class="btn btn-sm btn-primary">

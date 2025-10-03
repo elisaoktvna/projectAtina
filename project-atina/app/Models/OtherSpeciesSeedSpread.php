@@ -24,4 +24,9 @@ class OtherSpeciesSeedSpread extends Model
     {
         return $this->belongsTo(Pond::class, 'id_pond');
     }
+
+    public function inspection()
+    {
+        return $this->belongsTo(Inspection::class);
+    }
 }
