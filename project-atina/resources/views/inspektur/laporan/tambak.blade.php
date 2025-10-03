@@ -33,7 +33,7 @@
                             <span class="input-group-text">
                                 <i class="fas fa-search"></i>
                             </span>
-                            <input type="text" id="searchTambak" class="form-control" placeholder="Ketik nama tambak...">
+                            <input type="text" id="searchTambak" class="form-control" placeholder="Ketik kode/nama tambak...">
                         </div>
                     </div>
                 </div>
@@ -63,8 +63,8 @@
                             @forelse ($ponds as $index => $pond)
                                 <tr>
                                     <td>{{ $index + 1 }}</td>
-                                    <td>{{ $pond->registration->reg }}</td>
-                                    <td>{{ $pond->code }}</td>
+                                    <td>{{ $pond->registration->reg ?? '-' }}</td>
+                                    <td class="kode-tambak">{{ $pond->code }}</td>
                                     <td class="nama-tambak">{{ $pond->name_of_farm }}</td>
                                     <td>{{ $pond->farmer->name_of_farmer ?? '-' }}</td>
                                     <td>{{ $pond->farmer->name_of_caretaker ?? '-' }}</td>
@@ -120,8 +120,10 @@
             let rows = document.querySelectorAll("#tabelTambak tbody tr");
 
             rows.forEach(function(row) {
-                let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase();
-                if (nama.includes(input)) {
+                let kode = row.querySelector(".kode-tambak")?.textContent.toLowerCase() || "";
+                let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase() || "";
+
+                if (kode.includes(input) || nama.includes(input)) {
                     row.style.display = "";
                 } else {
                     row.style.display = "none";
@@ -129,4 +131,5 @@
             });
         });
     </script>
+
 @endsection

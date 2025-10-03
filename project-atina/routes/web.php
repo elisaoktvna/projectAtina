@@ -51,7 +51,7 @@ Route::middleware(['guest'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard/inspektur', [DashboardController::class, 'inspektur'])->name('dashboard.inspektur');
+    Route::get('/dashboard/inspektur', [DashboardController::class, 'index'])->name('dashboard.inspektur');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
