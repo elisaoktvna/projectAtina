@@ -4,11 +4,11 @@
 <div class="container-fluid">
 
     {{-- Header --}}
-    {{-- <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="{{ route('supporting_input.index') }}" class="btn text-white" style="background:#3f51b5;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ route('laporan.supportinginput.index') }}" class="btn text-white" style="background:#3f51b5;">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </a>
-    </div> --}}
+    </div>
 
     {{-- Notifikasi --}}
     @if(session('success'))
@@ -29,7 +29,7 @@
                         <span class="input-group-text">
                             <i class="fas fa-search"></i>
                         </span>
-                        <input type="text" id="searchInput" class="form-control" placeholder="Ketik nama bahan penunjang...">
+                        <input type="text" id="searchbahanPenunjang" class="form-control" placeholder="Ketik nama kode/nama tambak...">
                     </div>
                 </div>
             </div>
@@ -55,8 +55,8 @@
                         @forelse ($data as $index => $item)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
-                                <td>{{ $item->pond->reg }}</td>
-                                <td>{{ $item->pond->code }}</td>
+                                <td class="kode-tambak">{{ $item->pond->registration->reg ?? '-' }}</td>
+                                <td class="nama-tambak">{{ $item->pond->code }}</td>
                                 <td>{{ $item->pond->name_of_farm }}</td>
                                 <td>{{ $item->date }}</td>
                                 <td class="nama-input">{{ $item->name_of_input }}</td>
@@ -89,18 +89,20 @@
 
 <!-- Script Live Search -->
 <script>
-    document.getElementById("searchInput").addEventListener("keyup", function() {
-        let input = this.value.toLowerCase();
-        let rows = document.querySelectorAll("#tabelSupporting tbody tr");
+        document.getElementById("searchbahanPenunjang").addEventListener("keyup", function() {
+            let input = this.value.toLowerCase();
+            let rows = document.querySelectorAll("#tabelSupporting tbody tr");
 
-        rows.forEach(function(row) {
-            let nama = row.querySelector(".nama-input")?.textContent.toLowerCase();
-            if (nama.includes(input)) {
-                row.style.display = "";
-            } else {
-                row.style.display = "none";
-            }
+            rows.forEach(function(row) {
+                let kode = row.querySelector(".kode-tambak")?.textContent.toLowerCase() || "";
+                let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase() || "";
+
+                if (kode.includes(input) || nama.includes(input)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
         });
-    });
-</script>
+    </script>
 @endsection

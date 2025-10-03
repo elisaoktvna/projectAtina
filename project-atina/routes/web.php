@@ -41,148 +41,175 @@ use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 
 Route::get('/', function () {
-    return view('welcome');});
+    return view('landingPage.index');
+});
 
-Route::get('/dashboard/inspektur', [DashboardController::class, 'inspektur'])->name('dashboard.inspektur');
+Route::middleware(['guest'])->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+});
 
-Route::prefix('registration')->name('registration.')->group(function () {
-    // halaman utama (stepper + overview)
-    Route::get('/start', [RegistrationController::class, 'start'])->name('start');
-    Route::get('/', [RegistrationController::class, 'index'])->name('index');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard/inspektur', [DashboardController::class, 'index'])->name('dashboard.inspektur');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
 
-    // step 1
-    Route::get('/step1', [Step1Controller::class, 'create'])->name('step1.create');
-    Route::post('/step1', [Step1Controller::class, 'store'])->name('step1.store');
-    // === API untuk AJAX cek reg & code ===
-    Route::get('/cek-reg', function (Request $request) {
-        $exists = Pond::where('reg', strtoupper($request->reg))->exists();
-        return response()->json(['exists' => $exists]);
-    })->name('cek-reg');
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
+    Route::prefix('registration')->name('registration.')->group(function () {
+        // halaman utama (stepper + overview)
+        Route::get('/start', [RegistrationController::class, 'start'])->name('start');
+        Route::get('/', [RegistrationController::class, 'index'])->name('index');
 
-    Route::get('/cek-code', function (Request $request) {
-        $exists = Pond::where('code', strtoupper($request->code))->exists();
-        return response()->json(['exists' => $exists]);
-    })->name('cek-code');
+        // step 1
+        Route::get('/step1', [Step1Controller::class, 'create'])->name('step1.create');
+        Route::post('/step1', [Step1Controller::class, 'store'])->name('step1.store');
+        // === API untuk AJAX cek reg & code ===
+        Route::get('/cek-reg', function (Request $request) {
+            $exists = Pond::where('reg', strtoupper($request->reg))->exists();
+            return response()->json(['exists' => $exists]);
+        })->name('cek-reg');
 
-    // === API untuk hapus draft kalau reject ===
-    Route::get('/check-rejected-code', function () {
-        $rejectedPond = Pond::whereHas('statuses', function ($q) {
-            $q->where('status', 'rejected');
-        })->latest()->first();
+        Route::get('/cek-code', function (Request $request) {
+            $exists = Pond::where('code', strtoupper($request->code))->exists();
+            return response()->json(['exists' => $exists]);
+        })->name('cek-code');
 
-        return response()->json([
-            'rejected_code' => $rejectedPond?->code
-        ]);
-    })->name('check-rejected-code');
+        // === API untuk hapus draft kalau reject ===
+        Route::get('/check-rejected-code', function () {
+            $rejectedPond = Pond::whereHas('statuses', function ($q) {
+                $q->where('status', 'rejected');
+            })->latest()->first();
 
-    // end step 1
+            return response()->json([
+                'rejected_code' => $rejectedPond?->code
+            ]);
+        })->name('check-rejected-code');
 
-    // step 2
-    Route::get('/step2', [Step2Controller::class, 'create'])->name('step2.create');
-    Route::post('/step2', [Step2Controller::class, 'store'])->name('step2.store');
+        // end step 1
 
-    // step 3
-    Route::get('/step3', [Step3Controller::class, 'create'])->name('step3.create');
-    Route::post('/step3', [Step3Controller::class, 'store'])->name('step3.store');
+        // step 2
+        Route::get('/step2', [Step2Controller::class, 'create'])->name('step2.create');
+        Route::post('/step2', [Step2Controller::class, 'store'])->name('step2.store');
 
-    // step 4
-    Route::get('/step4', [Step4Controller::class, 'create'])->name('step4.create');
-    Route::post('/step4', [Step4Controller::class, 'store'])->name('step4.store');
+        // step 3
+        Route::get('/step3', [Step3Controller::class, 'create'])->name('step3.create');
+        Route::post('/step3', [Step3Controller::class, 'store'])->name('step3.store');
 
-    // step 5
-    Route::get('/step5', [Step5Controller::class, 'create'])->name('step5.create');
-    Route::post('/step5', [Step5Controller::class, 'store'])->name('step5.store');
+        // step 4
+        Route::get('/step4', [Step4Controller::class, 'create'])->name('step4.create');
+        Route::post('/step4', [Step4Controller::class, 'store'])->name('step4.store');
 
-    // step 6
-    Route::get('/step6', [Step6Controller::class, 'create'])->name('step6.create');
-    Route::post('/step6', [Step6Controller::class, 'store'])->name('step6.store');
+        // step 5
+        Route::get('/step5', [Step5Controller::class, 'create'])->name('step5.create');
+        Route::post('/step5', [Step5Controller::class, 'store'])->name('step5.store');
 
-    // step 7
-    Route::get('/step7', [Step7Controller::class, 'create'])->name('step7.create');
-    Route::post('/step7', [Step7Controller::class, 'store'])->name('step7.store');
+        // step 6
+        Route::get('/step6', [Step6Controller::class, 'create'])->name('step6.create');
+        Route::post('/step6', [Step6Controller::class, 'store'])->name('step6.store');
 
-    // step 8
-    Route::get('/step8', [Step8Controller::class, 'create'])->name('step8.create');
-    Route::post('/step8', [Step8Controller::class, 'store'])->name('step8.store');
+        // step 7
+        Route::get('/step7', [Step7Controller::class, 'create'])->name('step7.create');
+        Route::post('/step7', [Step7Controller::class, 'store'])->name('step7.store');
 
-    // step 9
-    Route::get('/step9', [Step9Controller::class, 'create'])->name('step9.create');
-    Route::post('/step9', [Step9Controller::class, 'store'])->name('step9.store');
+        // step 8
+        Route::get('/step8', [Step8Controller::class, 'create'])->name('step8.create');
+        Route::post('/step8', [Step8Controller::class, 'store'])->name('step8.store');
 
-    // step 10
-    Route::get('/step10', [Step10Controller::class, 'create'])->name('step10.create');
-    Route::post('/step10', [Step10Controller::class, 'store'])->name('step10.store');
+        // step 9
+        Route::get('/step9', [Step9Controller::class, 'create'])->name('step9.create');
+        Route::post('/step9', [Step9Controller::class, 'store'])->name('step9.store');
 
-     // --- Rute Aksi Final ---
-    // URL: /registration/finalize (Method: POST)
-    Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
+        // step 10
+        Route::get('/step10', [Step10Controller::class, 'create'])->name('step10.create');
+        Route::post('/step10', [Step10Controller::class, 'store'])->name('step10.store');
 
+        // --- Rute Aksi Final ---
+        // URL: /registration/finalize (Method: POST)
+        Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
+
+    });
 });
 // end
 
 // approval
 // Ganti grup route approval Anda menjadi seperti ini
-Route::prefix('approval')->name('approval.')->group(function () {
-    Route::get('/', [ApprovalController::class, 'index'])->name('index');
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(function () {
+    Route::prefix('approval')->name('approval.')->group(function () {
+        Route::get('/', [ApprovalController::class, 'index'])->name('index');
 
-    // Route BARU untuk menampilkan halaman detail (read-only)
-    Route::get('/{registration}/detail', [ApprovalController::class, 'detail'])->name('detail');
+        // Route BARU untuk menampilkan halaman detail (read-only)
+        Route::get('/{registration}/detail', [ApprovalController::class, 'detail'])->name('detail');
 
-    // Route BARU untuk menampilkan form approval
-    Route::get('/{registration}/approve-form', [ApprovalController::class, 'showApproveForm'])->name('showApproveForm');
+        // Route BARU untuk menampilkan form approval
+        Route::get('/{registration}/approve-form', [ApprovalController::class, 'showApproveForm'])->name('showApproveForm');
 
-    // Route untuk MEMPROSES approval
-    Route::post('/{registration}/approve', [ApprovalController::class, 'approve'])->name('approve');
+        // Route untuk MEMPROSES approval
+        Route::post('/{registration}/approve', [ApprovalController::class, 'approve'])->name('approve');
 
-    // Route untuk MEMPROSES penolakan
-    Route::post('/{registration}/reject', [ApprovalController::class, 'reject'])->name('reject');
+        // Route untuk MEMPROSES penolakan
+        Route::post('/{registration}/reject', [ApprovalController::class, 'reject'])->name('reject');
+    });
+
 });
 
-Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
-    Route::get('/', [SubdistrictController::class, 'index'])->name('index');
-    Route::get('/add', [SubdistrictController::class, 'create'])->name('create');
-    Route::post('/', [SubdistrictController::class, 'store'])->name('store');
-    Route::get('/{id}/edit', [SubdistrictController::class, 'edit'])->name('edit');
-    Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
-    Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
+Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
+    Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
+        Route::get('/', [SubdistrictController::class, 'index'])->name('index');
+        Route::get('/add', [SubdistrictController::class, 'create'])->name('create');
+        Route::post('/', [SubdistrictController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [SubdistrictController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
+        Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
+    });
 });
 
-
-Route::prefix('laporan')->name('laporan.')->group(function () {
-    Route::get('/masterlist', [MasterListController::class, 'index'])->name('masterlist.index');
-    Route::get('/milkfish-seed-spread', [MilkfishSeedSpreadController::class, 'index'])->name('milkfish.index');
-    Route::get('/shrimp-seed-spread', [ShrimpSeedSpreadController::class, 'index'])->name('shrimp.index');
-    Route::get('/pond', [PondController::class, 'index'])->name('pond.index');
-    Route::get('/farmer', [FarmerController::class, 'index'])->name('farmer.index');
-    Route::get('/other-species-seed-spread', [OtherSpeciesSeedSpreadController::class, 'index'])->name('otherspecies.index');
-    Route::get('/supporting-input', [SupportingInputController::class, 'index'])->name('supportinginput.index');
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
+    Route::prefix('laporan')->name('laporan.')->group(function () {
+        Route::get('/masterlist', [MasterListController::class, 'index'])->name('masterlist.index');
+        Route::get('/milkfish-seed-spread', [MilkfishSeedSpreadController::class, 'index'])->name('milkfish.index');
+        Route::get('/shrimp-seed-spread', [ShrimpSeedSpreadController::class, 'index'])->name('shrimp.index');
+        Route::get('/pond', [PondController::class, 'index'])->name('pond.index');
+        Route::get('/farmer', [FarmerController::class, 'index'])->name('farmer.index');
+        Route::get('/other-species-seed-spread', [OtherSpeciesSeedSpreadController::class, 'index'])->name('otherspecies.index');
+        Route::get('/supporting-input', [SupportingInputController::class, 'index'])->name('supportinginput.index');
+    });
 });
 
 
 // percobaan
-Route::get('/ponds', [PercobaanController::class, 'index'])->name('ponds.index');
-
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
+    Route::get('/lembar-kerja', [PercobaanController::class, 'index'])->name('ponds.index');
     // RUTE BARU: Untuk melihat PDF berdasarkan kode tambak
-Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');
+    Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');
+
+});
 
 // dst sampai step10
-Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
 
-    // Route untuk menampilkan halaman form step 1, 2, dan 3
-    Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
-    Route::get('/step2', [InspectionController::class, 'createStep2'])->name('step2.create');
-    Route::get('/step3', [InspectionController::class, 'createStep3'])->name('step3.create');
+    // mulai inpeksi
+    Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
 
-    // Route khusus untuk AJAX call dari frontend (Select2)
-    // URL-nya akan menjadi: /inspeksi/get-pond-details
-    Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
+        // Route untuk menampilkan halaman form step 1, 2, dan 3
+        Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
+        Route::get('/step2', [InspectionController::class, 'createStep2'])->name('step2.create');
+        Route::get('/step3', [InspectionController::class, 'createStep3'])->name('step3.create');
 
-    // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
-    // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+        // Route khusus untuk AJAX call dari frontend (Select2)
+        // URL-nya akan menjadi: /inspeksi/get-pond-details
+        Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
+
+        // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
+        // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+    });
+    // end
+
+    //Kesepakatan Standar
+    Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
+    Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
+
 });
 
 
-//Kesepakatan Standar
-Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
-Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
+
 
