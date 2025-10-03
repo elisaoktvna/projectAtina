@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>KESEPAKATAN SATANDAR BUDIDAYA UDANG WINDU PT.ATINA TRADE INDONESIA <br>
+        WILAYAH SIDOARJO</title>
+    <style>
+        < !DOCTYPE html><html><head><meta charset="utf-8"><title>Kesepakatan Budidaya - PDF</title>body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 12px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        td,
+        th {
+            border: 1px solid black;
+            padding: 6px;
+            font-size: 14px;
+        }
+
+        thead td {
+            background: #f2f2f2;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <table class="bordered">
+            <tr>
+                <td style="width: 20%; text-align: center; vertical-align: middle;">
+                    <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+                </td>
+                <td style="width: 80%; text-align: center; vertical-align: middle;">
+                    <div style="font-size: 16px; font-weight: bold;">KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER
+                        TRADE INDONESIA<br>
+                        WILAYAH SIDOARJO</div>
+                </td>
+            </tr>
+        </table>
+
+        <div style=" font-size: 15px; font-weight: bold;">Ecoshrimp</div>
+        <p style="margin: 0; font-size: 12px;">
+            Ecoshrimp dilankan untuk memberikan manfaat kepada petani dan konsumen. <br>
+            Ecoshrimp ditujukan untuk mampu meningkaykan taraf sosial, ekonomi, dan kelestarian lingkungan bagi petani
+            dan komunitas lokal. <br>
+            Ecoshrimp ditujukan untuk mengedepankan keamanan pangan dan berperan dalam budidaya udang yang berkelanjutan
+            bagi konsumen. <br>
+            Dengan komitmen ini kita harus berusaha untuk mewujudkanya dengan saling berhubungan baik dan saling
+            menguntungkan. <br>
+        </p>
+
+        <div style=" font-size: 15px; font-weight: bold; margin-top:5px;">Definisi Ecoshrimp</div>
+        <p style="margin: 0; font-size: 12px;">
+            Ecoshrimp dibudidayakan secara tradisional dengan sistem budidaya tanpa pakan buatan tambahan dan tidak
+            menggunakan obat-obatan kimia sintetis dan dilakukan konfirmasi sebelum pembelian.
+        </p>
+
+        <div style=" font-size: 15px; font-weight: bold; margin-top:5px;">Standar Budidaya udang windu yang terima oleh
+            PT. Alter Trade Indonesia (PT. ATINA)</div>
+        <p style="margin: 0; font-size: 12px;">
+            Berdasarkan prinsip dasar Ecoshrimp dan definisi Ecoshrimp, PT. ATINA membeli udang setelah mengkonfirmasi
+            standar budidaya Ecoshrimp sebagai berikut:
+        </p>
+
+        {{-- tabel sama persis --}}
+        <table>
+                <tr>
+                    <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
+                    <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">DILARANG</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">SANKSI</td>
+                </tr>
+            <tbody>
+                {{-- copy semua isi tabel dari blade utama --}}
+
+                <tr>
+                    <td style="text-align:center; font-weight:bold;">1</td>
+                    <td colspan="4" style="font-weight:bold;">Persiapan Budidaya</td>
+                </tr>
+
+                <tr>
+                    <td></td>
+                    <td style="font-weight:bold;">1.1 Pengeringan</td>
+                    <td style="vertical-align:top;">Pengeringan dilaksanakan minimal 1 kali dalam setahun, lama
+                        pengeringan menyesuaikan kualitas tanah tambak.</td>
+                    <td style="text-align:center;">-</td>
+                    <td>
+                        Tidak mematuhi standar: <br>
+                        ∎ Surat rekomendasi.<br>
+                        ∎ <i>Sanksi Kategori Minor</i><br>
+                        ∎ Tetap menjadi anggota².<br>
+                        ∎ Dilakukan training.
+                    </td>
+                </tr>
+
+                {{-- Sub 1.2 --}}
+                <tr>
+                    <td></td>
+                    <td style="font-weight:bold;">1.2. Pengolahan Tanah</td>
+                    <td>Penggunaan bahan penunjang pada saat pengolahan tanah disesuaikan dengan kebutuhan, dicatat
+                        jenis, dosis dan waktunya.
+                        Jenis bahan penunjang yang diperbolehkan: <br>
+                        ∎ Kompos<br>
+                        ∎ Bokasi <br>
+                        ∎ Pupuk organik buatan sendiri/buatan pabrik <br>
+                        ∎ Calcium Carbonate (CaCO3) <br>
+                        ∎ Kapur Ca(OH)2 <br>
+                        ∎ Dolomit CaMg(CO3)2<br>
+                        ∎ Zeolit <br>
+                        ∎ Probiotik yang telah memiliki ijin edar <br>
+                        ∎ Molase/tetes tebu<br>
+                        ∎ Atau bahan yang dibuat dari item diatas
+                    </td>
+                    <td style="vertical-align:top;">
+                        ∎ Kompos yang dibuat dari kotoran ayam dan tinja manusia.<br>
+                        ∎ Jenis Pupuk Kimia Sintetis.<br>
+                        ∎ Jenis Pestisida dan Herbisida.
+                    </td>
+                    <td style="vertical-align:top;">
+                        Penggunaan bahan yang dilarang: <br>
+                        ∎ <i>Sanksi Kategori Mayor</i><br>
+                        ∎ Dikeluarkan dari anggota tambak ATINA.<br>
+                        ∎ Berlaku pararel produksi²<br>
+                        Untuk menjadi anggota:<br>
+                        ∎ Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.<br>
+                        ∎ Membuat surat pernyataan.<br>
+                        ∎ Dilakukan inspeksi awal.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+</body>
+
+</html>
