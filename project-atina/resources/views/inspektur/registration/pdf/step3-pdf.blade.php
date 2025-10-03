@@ -84,7 +84,7 @@
                     @endif
                 </div>
                 <div style="position: absolute; bottom: 4px; left: 0; right: 0;" class="text-center">
-                    ({{ $draftData['inspektur'] ?? '-' }})
+                    ({{ $registration->inspector->nama ?? '-' }})
                 </div>
             </td>
             <td style="width: 33.3%;">
