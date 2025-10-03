@@ -179,7 +179,7 @@
             <tr>
               <td><input type="text" class="form-control" name="jenis[]"></td>
               <td><input type="number" step="0.01" class="form-control" name="jumlah[]"></td>
-              <td><input type="date" class="form-control" name="bulan_tahun[]"></td>
+              <td><input type="text" class="form-control" name="bulan_tahun[]"></td>
             </tr>
             @endfor
           </tbody>

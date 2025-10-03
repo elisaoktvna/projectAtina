@@ -56,7 +56,7 @@ class Registration extends Model
      */
     public function inspector()
     {
-        return $this->belongsTo(User::class, 'inspector_id');
+        return $this->belongsTo(User::class, 'inspector_id', 'id');
     }
 
 

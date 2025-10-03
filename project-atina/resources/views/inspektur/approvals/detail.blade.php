@@ -304,7 +304,7 @@
                                 <div class="row border rounded p-3 mb-4">
                                     <div class="col-md-4">
                                         <strong>Inspektur:</strong>
-                                        <p class="mb-1">{{ $registration->draft_data['inspektur'] ?? 'N/A' }}</p>
+                                        <p class="mb-1">{{ $registration->inspector->nama ?? 'N/A' }}</p>
                                         @if (!empty($registration->draft_data['ttd_inspektur']))
                                             <img src="{{ $registration->draft_data['ttd_inspektur'] }}"
                                                 class="img-thumbnail" style="max-height: 120px;" alt="TTD Inspektur">
@@ -488,7 +488,7 @@
                                 <div class="row border rounded p-3 mb-4">
                                     <div class="col-md-4">
                                         <strong>Inspektur:</strong>
-                                        <p class="mb-1">{{ $registration->draft_data['inspektur_step4'] ?? 'N/A' }}</p>
+                                        <p class="mb-1">{{ $registration->inspector->nama ?? 'N/A' }}</p>
                                         @if (!empty($registration->draft_data['ttd_inspektur_step4']))
                                             <img src="{{ $registration->draft_data['ttd_inspektur_step4'] }}"
                                                 class="img-thumbnail" style="max-height: 120px;"

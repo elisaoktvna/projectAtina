@@ -45,7 +45,7 @@ class RegistrationController extends Controller
 
             Registration::create([
                 'reg'             => $allData['reg'] ?? null,
-                'inspector_id'    => 1, // Tetap hardcode untuk tes
+                'inspector_id' => auth()->id(), // Tetap hardcode untuk tes
                 'status'          => 'pending_approval',
                 'inspection_date' => $allData['tanggal'] ?? now(),
 
