@@ -7,7 +7,7 @@
                 <h3 class="mb-0"><i class="bi bi-check2-circle me-2"></i>Formulir Persetujuan Pendaftaran</h3>
             </div>
             <div class="card-body p-4">
-                
+
                 @if(session('success'))
                     <div class="alert alert-success">
                         {{ session('success') }}
@@ -52,7 +52,7 @@
                         <input type="text" class="form-control @error('registered_by_initials') is-invalid @enderror"
                             id="registered_by_initials" name="registered_by_initials"
                             value="{{ old('registered_by_initials') }}" style="text-transform: uppercase;"
-                            placeholder="Contoh: RZ">
+                            placeholder="Contoh: Eco, dll">
                         <div class="form-text">Inisial petugas internal yang pertama kali mendaftarkan.</div>
                         @error('registered_by_initials')
                             <div class="invalid-feedback">{{ $message }}</div>

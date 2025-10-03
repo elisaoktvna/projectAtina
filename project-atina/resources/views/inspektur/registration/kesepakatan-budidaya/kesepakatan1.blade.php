@@ -1,6 +1,8 @@
-@extends('layout.app')
+@extends('layout.inspektur.app')
 
 @section('content')
+<form action="{{ route('kesepakatan1.store') }}" method="POST">
+    @csrf
     <div class="card shadow-sm mb-4">
         <div class="card-body">
             <p></p>
@@ -175,4 +177,13 @@
                     </tr>
                 </tbody>
             </table>
+            <div class="d-flex justify-content-end mt-4 gap-2">
+        <button type="submit" name="action" value="save" class="btn btn-success">
+            Cetak PDF
+        </button>
+        <button type="submit" name="action" value="pdf" class="btn btn-primary">
+            Next
+        </button>
+    </div>
+</form>
         @endsection
