@@ -34,7 +34,7 @@
                         <img src="{{ $draftData['ttd_inspektur_step4'] }}" alt="TTD Inspektur" style="max-height: 70px; width: auto;">
                     @endif
                 </div>
-                <div style="text-align: center;">{{ $draftData['inspektur_step4'] ?? '-' }}</div>
+                <div style="text-align: center;">{{ $registration->inspector->nama ?? '-' }}</div>
             </td>
             <td style="width: 33.3%;">
                 Tanggal : {{ !empty($draftData['tanggal_step4']) ? \Carbon\Carbon::parse($draftData['tanggal_step4'])->format('d F Y') : '-' }}<br><br>

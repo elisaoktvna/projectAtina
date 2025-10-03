@@ -44,6 +44,8 @@ class ApprovalController extends Controller
             return redirect()->route('approval.index')->with('error', 'Pendaftaran ini sudah diproses.');
         }
 
+        $registration->load('inspector');
+
         // Cukup kirim objek $registration ke view.
         // Data 'draft_data' akan otomatis menjadi array karena properti $casts di Model.
         return view('inspektur.approvals.detail', compact('registration'));
@@ -79,8 +81,8 @@ class ApprovalController extends Controller
                 // 2. Update status pendaftaran
                 $registration->update([
                     'status' => 'approved',
-                    'approved_by' => '1',
-                    // 'approved_by' => Auth::id(),
+                    // 'approved_by' => '1',
+                    'approved_by' => Auth::id(),
                     'approved_at' => now(),
                 ]);
 
@@ -173,7 +175,7 @@ class ApprovalController extends Controller
                 }
 
                 // ================== BAGIAN PDF YANG DIPERBAIKI ==================
-
+                $registration->load('inspector');
                 // 8. Siapkan semua data yang dibutuhkan untuk PDF
                 $pdfData = [
                     'registration' => $registration,

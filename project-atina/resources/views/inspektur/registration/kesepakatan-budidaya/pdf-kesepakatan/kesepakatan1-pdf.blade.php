@@ -14,6 +14,7 @@
         h2 {
             text-align: center;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -76,13 +77,13 @@
 
         {{-- tabel sama persis --}}
         <table>
-                <tr>
-                    <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
-                    <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
-                    <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
-                    <td style="width:25%; font-weight:bold; text-align:center;">DILARANG</td>
-                    <td style="width:25%; font-weight:bold; text-align:center;">SANKSI</td>
-                </tr>
+            <tr>
+                <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
+                <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
+                <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
+                <td style="width:25%; font-weight:bold; text-align:center;">DILARANG</td>
+                <td style="width:25%; font-weight:bold; text-align:center;">SANKSI</td>
+            </tr>
             <tbody>
                 {{-- copy semua isi tabel dari blade utama --}}
 
@@ -98,11 +99,13 @@
                         pengeringan menyesuaikan kualitas tanah tambak.</td>
                     <td style="text-align:center;">-</td>
                     <td>
-                        Tidak mematuhi standar: <br>
-                        ∎ Surat rekomendasi.<br>
-                        ∎ <i>Sanksi Kategori Minor</i><br>
-                        ∎ Tetap menjadi anggota².<br>
-                        ∎ Dilakukan training.
+                        Tidak mematuhi standar:
+                        <ul style="margin:0; padding-left:15px;">
+                            <li>Surat rekomendasi.</li>
+                            <li><i>Sanksi Kategori Minor</i></li>
+                            <li>Tetap menjadi anggota².</li>
+                            <li>Dilakukan training.</li>
+                        </ul>
                     </td>
                 </tr>
 
@@ -110,34 +113,44 @@
                 <tr>
                     <td></td>
                     <td style="font-weight:bold;">1.2. Pengolahan Tanah</td>
-                    <td>Penggunaan bahan penunjang pada saat pengolahan tanah disesuaikan dengan kebutuhan, dicatat
-                        jenis, dosis dan waktunya.
-                        Jenis bahan penunjang yang diperbolehkan: <br>
-                        ∎ Kompos<br>
-                        ∎ Bokasi <br>
-                        ∎ Pupuk organik buatan sendiri/buatan pabrik <br>
-                        ∎ Calcium Carbonate (CaCO3) <br>
-                        ∎ Kapur Ca(OH)2 <br>
-                        ∎ Dolomit CaMg(CO3)2<br>
-                        ∎ Zeolit <br>
-                        ∎ Probiotik yang telah memiliki ijin edar <br>
-                        ∎ Molase/tetes tebu<br>
-                        ∎ Atau bahan yang dibuat dari item diatas
+                    <td>
+                        Penggunaan bahan penunjang pada saat pengolahan tanah disesuaikan dengan kebutuhan, dicatat
+                        jenis, dosis dan waktunya. Jenis bahan penunjang yang diperbolehkan:
+                        <ul style="margin:0; padding-left:15px;">
+                            <li>Kompos</li>
+                            <li>Bokasi</li>
+                            <li>Pupuk organik buatan sendiri/buatan pabrik</li>
+                            <li>Calcium Carbonate (CaCO3)</li>
+                            <li>Kapur Ca(OH)2</li>
+                            <li>Dolomit CaMg(CO3)2</li>
+                            <li>Zeolit</li>
+                            <li>Probiotik yang telah memiliki ijin edar</li>
+                            <li>Molase/tetes tebu</li>
+                            <li>Atau bahan yang dibuat dari item di atas</li>
+                        </ul>
                     </td>
+
                     <td style="vertical-align:top;">
-                        ∎ Kompos yang dibuat dari kotoran ayam dan tinja manusia.<br>
-                        ∎ Jenis Pupuk Kimia Sintetis.<br>
-                        ∎ Jenis Pestisida dan Herbisida.
+                        <ul style="margin:0; padding-left:15px;">
+                            <li>Kompos yang dibuat dari kotoran ayam dan tinja manusia.</li>
+                            <li>Jenis Pupuk Kimia Sintetis.</li>
+                            <li>Jenis Pestisida dan Herbisida.</li>
+                        </ul>
                     </td>
+
                     <td style="vertical-align:top;">
-                        Penggunaan bahan yang dilarang: <br>
-                        ∎ <i>Sanksi Kategori Mayor</i><br>
-                        ∎ Dikeluarkan dari anggota tambak ATINA.<br>
-                        ∎ Berlaku pararel produksi²<br>
-                        Untuk menjadi anggota:<br>
-                        ∎ Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.<br>
-                        ∎ Membuat surat pernyataan.<br>
-                        ∎ Dilakukan inspeksi awal.
+                        Penggunaan bahan yang dilarang:
+                        <ul style="margin:0; padding-left:15px;">
+                            <li><i>Sanksi Kategori Mayor</i></li>
+                            <li>Dikeluarkan dari anggota tambak ATINA.</li>
+                            <li>Berlaku pararel produksi²</li>
+                        </ul>
+                        Untuk menjadi anggota:
+                        <ul style="margin:0; padding-left:15px;">
+                            <li>Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.</li>
+                            <li>Membuat surat pernyataan.</li>
+                            <li>Dilakukan inspeksi awal.</li>
+                        </ul>
                     </td>
                 </tr>
             </tbody>
