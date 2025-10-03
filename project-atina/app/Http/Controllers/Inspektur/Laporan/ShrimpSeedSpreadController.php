@@ -10,7 +10,9 @@ class ShrimpSeedSpreadController extends Controller
 {
     public function index()
     {
-        $spreads = ShrimpSeedSpread::with('pond')->get();
-        return view ('inspektur.laporan.tebar-benih-windu', compact('spreads'));
+        // Gunakan 'pond.registration' untuk memuat relasi pond DAN relasi registration milik pond
+        $spreads = ShrimpSeedSpread::with('pond.registration')->get();
+
+        return view('inspektur.laporan.tebar-benih-windu', compact('spreads'));
     }
 }

@@ -17,32 +17,13 @@
             <table class="table table-bordered align-middle">
             <tr>
                 <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Nama Inspektur & Tanda Tangan:</label>
-                    <input type="text" class="form-control mb-2" name="inspektur_step4">
-                    <div>
-                        <canvas id="signature-pad-inspektur-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-inspektur-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_inspektur_step4">
-                    </div>
-                </td>
-                <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Tanggal:</label>
+                    <label class="form-label">Tanggal Kunjungan:</label>
                     <input type="date" class="form-control mb-2" name="tanggal_step4">
                     <label class="form-label">Jam Kunjungan:</label>
                     <div class="d-flex gap-2 align-items-center">
                         <input type="time" class="form-control" name="jam_mulai_step4">
                         <span>s/d</span>
                         <input type="time" class="form-control" name="jam_selesai_step4">
-                    </div>
-                </td>
-                <td style="width: 34%; vertical-align: top;">
-                    <label class="form-label">Nama Pendega & Tanda Tangan:</label>
-                    {{-- Nama diambil otomatis dari Step 1 --}}
-                    <input type="text" class="form-control mb-2" name="nama_pendega_hadir" >
-                    <div>
-                        <canvas id="signature-pad-pendega-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-pendega-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_pendega_step4">
                     </div>
                 </td>
             </tr>
@@ -65,14 +46,14 @@
                             <div class="col-md-6">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="status_pekerja_step4" value="pendega"><label class="form-check-label">Pendega:</label></div>
                                 <input type="text" class="form-control mb-2 mt-1" name="nama_pendega" placeholder="Nama Pendega">
-                                <label class="form-label">Sejak</label><input type="text" class="form-control mb-2" name="sejak_pendega" placeholder="Tahun">
+                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_pendega" placeholder="Tahun">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_pendega" value="bisa"><label class="form-check-label">Bisa</label></div>
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_pendega" value="tidak"><label class="form-check-label">Tidak</label></div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="status_pekerja_step4" value="kwintalan"><label class="form-check-label">Kwintalan:</label></div>
                                 <input type="text" class="form-control mb-2 mt-1" name="nama_kwintalan" placeholder="Nama Kwintalan">
-                                <label class="form-label">Sejak</label><input type="text" class="form-control mb-2" name="sejak_kwintalan" placeholder="Tahun">
+                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_kwintalan" placeholder="Tahun">
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_kwintalan" value="bisa"><label class="form-check-label">Bisa</label></div>
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_kwintalan" value="tidak"><label class="form-check-label">Tidak</label></div>
                             </div>
@@ -92,11 +73,11 @@
                                     @foreach(['pengelola', 'mandor', 'pendega', 'kwintalan'] as $role)
                                     <tr>
                                         <td>{{ ucfirst($role) }}</td>
-                                        <td><input type="text" class="form-control" name="{{$role}}_windu"></td>
-                                        <td><input type="text" class="form-control" name="{{$role}}_bandeng"></td>
-                                        <td><input type="text" class="form-control" name="{{$role}}_werus"></td>
-                                        <td><input type="text" class="form-control" name="{{$role}}_lain"></td>
-                                        <td><input type="text" class="form-control" name="{{$role}}_ket"></td>
+                                        <td><input type="number" class="form-control" name="{{$role}}_windu"></td>
+                                        <td><input type="number" class="form-control" name="{{$role}}_bandeng"></td>
+                                        <td><input type="number" class="form-control" name="{{$role}}_werus"></td>
+                                        <td><input type="number" class="form-control" name="{{$role}}_lain"></td>
+                                        <td><input type="ket" class="form-control" name="{{$role}}_ket"></td>
                                     </tr>
                                     @endforeach
                                 </tbody>
@@ -109,10 +90,10 @@
                     <td style="width: 50%; vertical-align: top;">
                         <strong>Data Lahan</strong>
                         <div class="mt-2"><label class="form-label">Total Luas:</label><input type="text" class="form-control d-inline-block" name="luas" style="width: 80px;" readonly> ha</div>
-                        <div class="mt-2"><label class="form-label">Luas Efektif:</label><input type="text" class="form-control d-inline-block" name="luas_efektif_ha" style="width: 80px;"> ha</div>
+                        <div class="mt-2"><label class="form-label">Luas Efektif:</label><input type="number" class="form-control d-inline-block" name="luas_efektif_ha" style="width: 80px;"> ha</div>
                         <div class="mt-2">
                             <label class="form-label">Jumlah kedokan:</label>
-                            <div class="d-flex gap-3"><input type="text" class="form-control" name="jumlah_kedokan" placeholder="Kedokan"><input type="text" class="form-control" name="jumlah_jalon" placeholder="Jalon"><input type="text" class="form-control" name="jumlah_gutekan" placeholder="Gutekan"></div>
+                            <div class="d-flex gap-3"><input type="number" class="form-control" name="jumlah_kedokan" placeholder="Kedokan"><input type="number" class="form-control" name="jumlah_jalon" placeholder="Jalon"><input type="number" class="form-control" name="jumlah_gutekan" placeholder="Gutekan"></div>
                         </div>
                         <div class="mt-2"><label class="form-label">Lain-lain (apa dan berapa):</label><textarea class="form-control" name="lahan_lain_lain" rows="2"></textarea></div>
                     </td>
@@ -141,7 +122,31 @@
                         <div class="mt-2"><label class="form-label">Lainnya:</label><input type="text" class="form-control" name="cara_panen_lain" placeholder="Sebutkan cara lain jika ada..."></div>
                     </td>
                 </tr>
+            </table><table class="table table-bordered align-middle">
+            <tr>
+                <td style="width: 33%; vertical-align: top;">
+                    <label class="form-label">Tanda Tangan inspektur:</label>
+                    {{-- <input type="text" class="form-control mb-2" name="inspektur_step4"> --}}
+                    <div>
+                        <canvas id="signature-pad-inspektur-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
+                        <button type="button" id="clear-inspektur-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
+                        <input type="hidden" name="ttd_inspektur_step4">
+                    </div>
+                </td>
+                <td style="width: 34%; vertical-align: top;">
+                    <label class="form-label">Tanda Tangan Pendega</label>
+                    {{-- Nama diambil otomatis dari Step 1 --}}
+                    {{-- <input type="text" class="form-control mb-2" name="nama_pendega_hadir" > --}}
+                    <div>
+                        <canvas id="signature-pad-pendega-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
+                        <button type="button" id="clear-pendega-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
+                        <input type="hidden" name="ttd_pendega_step4">
+                    </div>
+                </td>
+            </tr>
             </table>
+
+
 
             {{-- Tombol Navigasi --}}
             <div class="d-flex justify-content-between mt-4">

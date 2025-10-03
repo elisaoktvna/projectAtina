@@ -10,7 +10,7 @@ class PondController extends Controller
 {
     public function index()
     {
-        $ponds = Pond::with(['farmer','subdistrict', 'inspector'])->latest()->paginate(10);
+        $ponds = Pond::with(['farmer','subdistrict', 'inspector', 'registration'])->latest()->paginate(10);
         return view('inspektur.laporan.tambak', compact('ponds'));
     }
 }

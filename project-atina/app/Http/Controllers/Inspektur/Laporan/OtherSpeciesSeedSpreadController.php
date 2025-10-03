@@ -10,7 +10,7 @@ class OtherSpeciesSeedSpreadController extends Controller
 {
     public function index()
     {
-        $data = OtherSpeciesSeedSpread::with('pond')->paginate(10);
+        $data = OtherSpeciesSeedSpread::with('pond.registration')->paginate(10);
         return view('inspektur.laporan.tebar-benih-lain', compact('data'));
     }
 }

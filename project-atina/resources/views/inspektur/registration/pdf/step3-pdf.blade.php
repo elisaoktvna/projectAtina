@@ -99,7 +99,7 @@
                     @endif
                 </div>
                 <div style="position: absolute; bottom: 4px; left: 0; right: 0;" class="text-center">
-                   ({{ $draftData['nama_pengelola_hadir'] ?? '-' }})
+                   ({{ $draftData['nama_petani'] ?? '-' }})
                    <br>
                    <small><i>{{ $draftData['pemilik_anemer_radio'] ? 'Sebagai ' . ucfirst($draftData['pemilik_anemer_radio']) : '' }}</i></small>
                 </div>

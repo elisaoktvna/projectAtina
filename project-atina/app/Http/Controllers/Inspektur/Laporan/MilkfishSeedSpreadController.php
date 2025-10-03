@@ -10,7 +10,8 @@ class MilkfishSeedSpreadController extends Controller
 {
     public function index()
     {
-        $spreads = MilkfishSeedSpread::with('pond')->latest()->get();
+        // Tambahkan .registration untuk memuat relasi bertingkat
+        $spreads = MilkfishSeedSpread::with('pond.registration')->latest()->get();
         return view('inspektur.laporan.tebar-benih-bandeng', compact('spreads'));
     }
 }

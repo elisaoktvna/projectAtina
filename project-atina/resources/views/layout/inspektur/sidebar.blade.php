@@ -141,7 +141,7 @@
             </a>
             <ul id="penyimpanan-nav" class="nav-content collapse" data-bs-parent="#sidebar-nav">
                 <li>
-                    <a href="/" class="nav-link d-flex align-items-center">
+                    <a href="/lembar-kerja" class="nav-link d-flex align-items-center">
                         <i class="bi bi-filetype-pdf me-2"></i><span>File PDF</span>
                     </a>
                 </li>

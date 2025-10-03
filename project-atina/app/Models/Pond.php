@@ -127,4 +127,9 @@ class Pond extends Model
     {
         return $this->hasOne(SupportingInput::class, 'id_pond')->latestOfMany();
     }
+
+    public function inspections()
+    {
+        return $this->hasMany(Inspection::class, 'pond_id');
+    }
 }
