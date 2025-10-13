@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Inspektur\Registration;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 
 class Step3Controller extends Controller
 {
@@ -98,5 +100,24 @@ class Step3Controller extends Controller
         return redirect()->route('registration.step4.create')->with([
             'success' => 'Data Step 3 berhasil disimpan. Silakan lanjut ke langkah berikutnya.',
         ]);
+    }
+
+    public function preview(Request $request)
+    {
+        // Ambil semua input dari form (tanpa validasi database)
+        $draftData = $request->all();
+
+        // Tambahkan nilai default bila perlu
+        $draftData['tanggal'] = $draftData['tanggal'] ?? now()->format('Y-m-d');
+        $draftData['inspektur'] = $draftData['inspektur'] ?? 'Belum diisi';
+
+        // Generate PDF dari view
+        $pdf = Pdf::loadView('inspektur.registration.pdf.step3-pdf', compact('draftData'))
+            ->setPaper('A4', 'portrait');
+
+        // Tampilkan langsung di browser
+        return $pdf->stream('step3-preview.pdf');
+        // Jika ingin langsung diunduh, pakai baris ini:
+        // return $pdf->download('step3-preview.pdf');
     }
 }

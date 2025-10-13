@@ -67,4 +67,22 @@ class Step1Controller extends Controller
             'success' => 'Data berhasil divalidasi. Silakan lanjut ke langkah berikutnya.',
         ]);
     }
+
+    public function preview(Request $request)
+    {
+        // Ambil semua input dari form (draft), tanpa simpan ke DB
+        $data = $request->all();
+
+        // Jika pakai draft IDB, kamu bisa ambil data dari IDB dulu, tapi untuk awal cukup pakai request.
+        // Pastikan tetap aman: kalau field kosong, isi default.
+        $data['tanggal'] = $data['tanggal'] ?? now()->format('Y-m-d');
+        $data['nama_petani'] = $data['nama_petani'] ?? '-';
+
+        // Buat PDF preview (pakai view khusus pdf)
+        $pdf = Pdf::loadView('inspektur.registration.pdf.step1-pdf', compact('data'));
+
+        // Preview PDF di browser
+        return $pdf->stream("Preview-Step1.pdf");
+    }
+
 }

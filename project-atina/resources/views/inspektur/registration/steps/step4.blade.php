@@ -35,11 +35,11 @@
                 <table class="table table-bordered">
                     {{-- Baris Info Dasar --}}
                     <tr>
-                        <td style="width: 40%;"><label class="form-label">Nama Tambak</label><input type="text"
+                        <td style="width: 10%;"><label class="form-label">Nama Tambak</label><input type="text"
                                 class="form-control" name="nama_tambak" readonly></td>
-                        <td style="width: 30%;"><label class="form-label">Kecamatan</label><input type="text"
+                        <td style="width: 10%;"><label class="form-label">Kecamatan</label><input type="text"
                                 class="form-control" name="nama_kecamatan" readonly></td>
-                        <td style="width: 30%;"><label class="form-label">Desa</label><input type="text"
+                        <td style="width: 80%;"><label class="form-label">Desa</label><input type="text"
                                 class="form-control" name="desa" readonly></td>
                     </tr>
                     {{-- Baris Info Pekerja --}}
@@ -129,11 +129,14 @@
                                     class="form-control d-inline-block" name="luas_efektif_ha" style="width: 80px;"> ha
                             </div>
                             <div class="mt-2">
-                                <label class="form-label">Jumlah kedokan:</label>
-                                <div class="d-flex gap-3"><input type="number" class="form-control" name="jumlah_kedokan"
-                                        placeholder="Kedokan"><input type="number" class="form-control" name="jumlah_jalon"
-                                        placeholder="Jalon"><input type="number" class="form-control" name="jumlah_gutekan"
-                                        placeholder="Gutekan"></div>
+                                <label class="form-label">Jumlah Kedokan:</label>
+                                <input type="number" class="form-control mb-2" name="jumlah_kedokan" placeholder="Masukkan jumlah kedokan">
+
+                                <label class="form-label">Jalon:</label>
+                                <input type="number" class="form-control mb-2" name="jumlah_jalon" placeholder="Masukkan jumlah jalon">
+
+                                <label class="form-label">Gutekan:</label>
+                                <input type="number" class="form-control" name="jumlah_gutekan" placeholder="Masukkan jumlah gutekan">
                             </div>
                             <div class="mt-2"><label class="form-label">Lain-lain (apa dan berapa):</label><textarea
                                     class="form-control" name="lahan_lain_lain" rows="2"></textarea></div>
@@ -210,6 +213,10 @@
                         Step 3</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
+                        <!-- 🔹 Tombol baru: Cetak PDF -->
+                        <button type="button" class="btn btn-success me-2" id="btnPreview">
+                            <i class="bi bi-printer"></i> Cetak / Preview PDF
+                        </button>
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 5 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -248,6 +255,16 @@
                     clearBtn: document.getElementById("clear-pendega-step4"),
                 }
             };
+
+            //untuk tombol Cetak
+            document.getElementById("btnPreview").addEventListener("click", () => {
+                // Ambil semua data form
+                const formData = new FormData(form);
+                const query = new URLSearchParams(formData).toString();
+
+                // Buka tab baru untuk preview PDF
+                window.open(`{{ route('registration.step4.preview') }}?${query}`, '_blank');
+            });
 
             function resizeCanvas(id, w, h) {
                 const canvas = document.getElementById(id);

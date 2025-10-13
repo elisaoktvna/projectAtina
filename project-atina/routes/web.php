@@ -3,6 +3,7 @@
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
@@ -208,7 +209,14 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
-});
+}); 
+
+//route untuk pdf sementara
+Route::get('/registration/step1/preview', [Step1Controller::class, 'preview'])->name('registration.step1.preview');
+Route::get('/registration/step2/preview', [Step2Controller::class, 'preview'])->name('registration.step2.preview');
+Route::get('/registration/step3/preview', [Step3Controller::class, 'preview'])->name('registration.step3.preview');
+Route::get('/registration/step4/preview', [Step4Controller::class, 'preview'])->name('registration.step4.preview');
+
 
 
 
