@@ -6,7 +6,8 @@
     <title>KESEPAKATAN SATANDAR BUDIDAYA UDANG WINDU PT.ATINA TRADE INDONESIA <br>
         WILAYAH SIDOARJO</title>
     <style>
-        < !DOCTYPE html><html><head><meta charset="utf-8"><title>Kesepakatan Budidaya - PDF</title>body {
+        < !DOCTYPE html><html><head><meta charset="utf-8"><title>Kesepakatan Budidaya - PDF</title>
+            body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
         }
@@ -14,7 +15,6 @@
         h2 {
             text-align: center;
         }
-
         table {
             width: 100%;
             border-collapse: collapse;
@@ -25,7 +25,7 @@
         th {
             border: 1px solid black;
             padding: 6px;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         thead td {
@@ -77,18 +77,17 @@
 
         {{-- tabel sama persis --}}
         <table>
-            <tr>
-                <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
-                <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
-                <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
-                <td style="width:25%; font-weight:bold; text-align:center;">DILARANG</td>
-                <td style="width:25%; font-weight:bold; text-align:center;">SANKSI</td>
-            </tr>
+                <tr>
+                    <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
+                    <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">DILARANG</td>
+                    <td style="width:25%; font-weight:bold; text-align:center;">SANKSI</td>
+                </tr>
             <tbody>
-                {{-- copy semua isi tabel dari blade utama --}}
 
                 <tr>
-                    <td style="text-align:center; font-weight:bold;">1</td>
+                    <td style="text-align:center; font-weight:bold; ">1</td>
                     <td colspan="4" style="font-weight:bold;">Persiapan Budidaya</td>
                 </tr>
 
@@ -99,13 +98,13 @@
                         pengeringan menyesuaikan kualitas tanah tambak.</td>
                     <td style="text-align:center;">-</td>
                     <td>
-                        Tidak mematuhi standar:
+                        Tidak mematuhi standar: <br>
                         <ul style="margin:0; padding-left:15px;">
-                            <li>Surat rekomendasi.</li>
-                            <li><i>Sanksi Kategori Minor</i></li>
-                            <li>Tetap menjadi anggota².</li>
-                            <li>Dilakukan training.</li>
-                        </ul>
+                        <li>Surat rekomendasi.<br></li>
+                        <li><i>Sanksi Kategori Minor</i><br></li>
+                        <li>Tetap menjadi anggota².<br></li>
+                        <li>Dilakukan training.</li>
+                        </lu>
                     </td>
                 </tr>
 
@@ -113,45 +112,59 @@
                 <tr>
                     <td></td>
                     <td style="font-weight:bold;">1.2. Pengolahan Tanah</td>
-                    <td>
-                        Penggunaan bahan penunjang pada saat pengolahan tanah disesuaikan dengan kebutuhan, dicatat
-                        jenis, dosis dan waktunya. Jenis bahan penunjang yang diperbolehkan:
+                    <td>Penggunaan bahan penunjang pada saat pengolahan tanah disesuaikan dengan kebutuhan, dicatat
+                        jenis, dosis dan waktunya.
+                        Jenis bahan penunjang yang diperbolehkan: <br>
                         <ul style="margin:0; padding-left:15px;">
-                            <li>Kompos</li>
-                            <li>Bokasi</li>
-                            <li>Pupuk organik buatan sendiri/buatan pabrik</li>
-                            <li>Calcium Carbonate (CaCO3)</li>
-                            <li>Kapur Ca(OH)2</li>
-                            <li>Dolomit CaMg(CO3)2</li>
-                            <li>Zeolit</li>
-                            <li>Probiotik yang telah memiliki ijin edar</li>
-                            <li>Molase/tetes tebu</li>
-                            <li>Atau bahan yang dibuat dari item di atas</li>
+                       <li>Kompos<br></li>
+                       <li>Bokasi <br></li>
+                       <li>Pupuk organik buatan sendiri/buatan pabrik <br></li>
+                       <li>Calcium Carbonate (CaCO3) <br></li>
+                       <li>Kapur Ca(OH)2 <br></li>
+                       <li>Dolomit CaMg(CO3)2<br></li>
+                       <li>Zeolit <br></li>
+                       <li>Probiotik yang telah memiliki ijin edar <br></li>
+                       <li>Molase/tetes tebu<br></li>
+                       <li>Atau bahan yang dibuat dari item diatas</li>
                         </ul>
                     </td>
-
                     <td style="vertical-align:top;">
                         <ul style="margin:0; padding-left:15px;">
-                            <li>Kompos yang dibuat dari kotoran ayam dan tinja manusia.</li>
-                            <li>Jenis Pupuk Kimia Sintetis.</li>
+                            <li>Kompos yang dibuat dari kotoran ayam dan tinja manusia.<br></li>
+                            <li>Jenis Pupuk Kimia Sintetis.<br></li>
                             <li>Jenis Pestisida dan Herbisida.</li>
                         </ul>
                     </td>
-
                     <td style="vertical-align:top;">
-                        Penggunaan bahan yang dilarang:
+                        Penggunaan bahan yang dilarang: <br>
                         <ul style="margin:0; padding-left:15px;">
-                            <li><i>Sanksi Kategori Mayor</i></li>
-                            <li>Dikeluarkan dari anggota tambak ATINA.</li>
-                            <li>Berlaku pararel produksi²</li>
+                            <li><i>Sanksi Kategori Mayor</i><br></li>
+                            <li>Dikeluarkan dari anggota tambak ATINA.<br></li>
+                            <li>Berlaku pararel produksi²<br></li>
                         </ul>
-                        Untuk menjadi anggota:
+                        Untuk menjadi anggota:<br>
                         <ul style="margin:0; padding-left:15px;">
-                            <li>Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.</li>
-                            <li>Membuat surat pernyataan.</li>
+                            <li> Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.<br></li>
+                            <li>Membuat surat pernyataan.<br></li>
                             <li>Dilakukan inspeksi awal.</li>
                         </ul>
                     </td>
+                </tr>
+
+                {{-- Sub 1.3 --}}
+                <tr>
+                     <td></td>
+                    <td style="font-weight:bold;">1.3. Pembasmian hama predator</td>
+                    <td style="vertical-align:top;">Pembasmian hama predator apabila diperlukan menggunakan
+                        bahan tidak berbahaya untuk lingkungan, seperti:</td>
+                    <td style="vertical-align:top;">Bahan penunjang selain yang dicantumkan dikolom rekomendasi, termasuk:</td>
+                    <td style="vertical-align:top;">
+                       Penggunaan bahan yang dilarang: <br>
+                        <ul style="margin:0; padding-left:15px;">
+                        <li><i>Sanksi Kategori Kritis</i></li>
+                        </lu>
+                    </td>
+                </tr>
                 </tr>
             </tbody>
         </table>

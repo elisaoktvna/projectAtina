@@ -3,9 +3,9 @@
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
-use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
@@ -20,10 +20,11 @@ use App\Http\Controllers\Inspektur\Registration\Step7Controller;
 use App\Http\Controllers\Inspektur\Registration\Step8Controller;
 use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
-use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan2Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
@@ -205,11 +206,45 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     });
     // end
 
-    //Kesepakatan Standar
+    //Kesepakatan Standar 1
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
+    // 2
+    Route::get('/kesepakatan2', [Kesepakatan1Controller::class, 'index2'])->name('kesepakatan2.index2');
+    Route::post('/kesepakatan2/pdf', [Kesepakatan1Controller::class, 'store2'])->name('kesepakatan2.store2');
+
+    // 3
+    Route::get('/kesepakatan3', [Kesepakatan1Controller::class, 'index3'])->name('kesepakatan3.index3');
+    Route::post('/kesepakatan3/pdf', [Kesepakatan1Controller::class, 'store3'])->name('kesepakatan3.store3');
+
+    // 4
+    Route::get('/kesepakatan4', [Kesepakatan1Controller::class, 'index4'])->name('kesepakatan4.index4');
+    Route::post('/kesepakatan4/pdf', [Kesepakatan1Controller::class, 'store4'])->name('kesepakatan4.store4');
+
+    //5
+    Route::get('/kesepakatan5', [Kesepakatan1Controller::class, 'index5'])->name('kesepakatan5.index5');
+    Route::post('/kesepakatan5/pdf', [Kesepakatan1Controller::class, 'store5'])->name('kesepakatan5.store5');
+
+    //6
+    Route::get('/kesepakatan6', [Kesepakatan1Controller::class, 'index6'])->name('kesepakatan6.index6');
+    Route::post('/kesepakatan6/pdf', [Kesepakatan1Controller::class, 'store6'])->name('kesepakatan6.store6');
+
+    //7
+    Route::get('/kesepakatan7', [Kesepakatan1Controller::class, 'index7'])->name('kesepakatan7.index7');
+    Route::post('/kesepakatan7/pdf', [Kesepakatan1Controller::class, 'store7'])->name('kesepakatan7.store7');
+
+
+
+
+
+
 });
+
+// kesepakatan Standar2
+
+
+
 
 
 
