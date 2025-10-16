@@ -3,12 +3,13 @@
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
-use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
 use App\Http\Controllers\Inspektur\Registration\Step2Controller;
@@ -20,13 +21,14 @@ use App\Http\Controllers\Inspektur\Registration\Step7Controller;
 use App\Http\Controllers\Inspektur\Registration\Step8Controller;
 use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
-use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
+use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 /*
@@ -190,6 +192,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
 
     // mulai inpeksi
     Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
+        Route::get('/inspeksi', [InspectionController::class, 'index'])->name('index');
 
         // Route untuk menampilkan halaman form step 1, 2, dan 3
         Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
@@ -201,7 +204,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
 
         // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
-        // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+        Route::post('/', [InspectionController::class, 'store'])->name('store');
     });
     // end
 
@@ -209,6 +212,31 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
+Route::middleware(['auth', 'role:inspektur_admin'])->prefix('inspektur')->group(function () {
+    // ... rute admin lain
+    Route::resource('pengguna', PenggunaController::class);
+});
+
+});
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(function () {
+    Route::prefix('inspeksi-approval')->name('inspeksi.approval.')->group(function () {
+        // Menampilkan daftar laporan yang butuh persetujuan (status='pending')
+        // URL: /inspeksi-approval
+        Route::get('/', [InspectionApprovalController::class, 'index'])->name('index');
+
+        // Menampilkan halaman detail satu laporan untuk ditinjau
+        // URL: /inspeksi-approval/123/review (123 adalah ID inspeksi)
+        Route::get('/{inspection}/review', [InspectionApprovalController::class, 'show'])->name('show');
+
+        // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
+        // URL: /inspeksi-approval/123/approve
+        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+
+        // Route untuk memproses penolakan
+        // URL: /inspeksi-approval/123/reject
+        Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+    });
 });
 
 

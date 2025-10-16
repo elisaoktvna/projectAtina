@@ -169,6 +169,19 @@ document.addEventListener("DOMContentLoaded", async function () {
     const form = document.getElementById('form-step4');
     const storeName = "step4";
 
+    function resizeCanvas(canvasElement) {
+        // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+        // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
+        // agar sesuai dengan lebar wadahnya (<td>)
+        canvasElement.width = canvasElement.offsetWidth * ratio;
+        canvasElement.height = canvasElement.offsetHeight * ratio;
+
+        // Skalakan konteks gambar agar goresan sesuai
+        canvasElement.getContext("2d").scale(ratio, ratio);
+    }
+
     // 1. Ambil 'reg' dari URL
     const urlParams = new URLSearchParams(window.location.search);
     const currentReg = urlParams.get('reg');
@@ -179,14 +192,20 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
     const getCurrentReg = () => currentReg;
 
+    const canvasInspektur4 = document.getElementById("signature-pad-inspektur-step4");
+    const canvasHadir4 = document.getElementById("signature-pad-pendega-step4");
+
+    resizeCanvas(canvasInspektur4);
+    resizeCanvas(canvasHadir4);
+
     // 2. Setup Signature Pads
     const signaturePads = {
         ttd_inspektur_step4: {
-            pad: new SignaturePad(document.getElementById("signature-pad-inspektur-step4")),
+            pad: new SignaturePad(canvasInspektur4),
             clearBtn: document.getElementById("clear-inspektur-step4"),
         },
         ttd_pendega_step4: {
-            pad: new SignaturePad(document.getElementById("signature-pad-pendega-step4")),
+            pad: new SignaturePad(canvasHadir4),
             clearBtn: document.getElementById("clear-pendega-step4"),
         }
     };

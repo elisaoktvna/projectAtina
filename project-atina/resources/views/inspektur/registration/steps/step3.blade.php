@@ -181,6 +181,20 @@ document.addEventListener("DOMContentLoaded", async function () {
     const form = document.getElementById('form-step3');
     const storeName = "step3";
 
+     // ================== FUNGSI BARU UNTUK MENGATUR CANVAS ==================
+    function resizeCanvas(canvasElement) {
+        // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+        // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
+        // agar sesuai dengan lebar wadahnya (<td>)
+        canvasElement.width = canvasElement.offsetWidth * ratio;
+        canvasElement.height = canvasElement.offsetHeight * ratio;
+
+        // Skalakan konteks gambar agar goresan sesuai
+        canvasElement.getContext("2d").scale(ratio, ratio);
+    }
+
     // 1. Ambil 'reg' dari URL
     const urlParams = new URLSearchParams(window.location.search);
     const currentReg = urlParams.get('reg');
@@ -191,14 +205,20 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
     const getCurrentReg = () => currentReg;
 
+    const canvasInspektur = document.getElementById("signature-pad-inspektur");
+    const canvasHadir = document.getElementById("signature-pad-hadir");
+
+    resizeCanvas(canvasInspektur);
+    resizeCanvas(canvasHadir);
+
     // 2. Setup Signature Pads
     const signaturePads = {
         ttd_inspektur: {
-            pad: new SignaturePad(document.getElementById("signature-pad-inspektur")),
+            pad: new SignaturePad(canvasInspektur),
             clearBtn: document.getElementById("clear-inspektur"),
         },
         ttd_hadir: {
-            pad: new SignaturePad(document.getElementById("signature-pad-hadir")),
+            pad: new SignaturePad(canvasHadir),
             clearBtn: document.getElementById("clear-hadir"),
         }
     };
