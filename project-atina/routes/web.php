@@ -240,5 +240,18 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 });
 
 
+//route untuk pdf sementara
+Route::get('/registration/step1/preview', [Step1Controller::class, 'preview'])->name('registration.step1.preview');
+Route::get('/registration/step2/preview', [Step2Controller::class, 'preview'])->name('registration.step2.preview');
+Route::get('/registration/step3/preview', [Step3Controller::class, 'preview'])->name('registration.step3.preview');
+Route::get('/registration/step4/preview', [Step4Controller::class, 'preview'])->name('registration.step4.preview');
+Route::post('/registration/step5/preview', [Step5Controller::class, 'preview'])->name('registration.step5.previewPdf');
+Route::get('/registration/step6/preview', [Step6Controller::class, 'preview'])->name('registration.step6.preview');
+Route::get('/registration/step7/preview', [Step7Controller::class, 'preview'])->name('registration.step7.preview');
+Route::get('/registration/step8/preview', [Step8Controller::class, 'preview'])->name('registration.step8.preview');
+Route::get('/registration/step9/preview', [Step9Controller::class, 'preview'])->name('registration.step9.preview');
+
+
+
 
 

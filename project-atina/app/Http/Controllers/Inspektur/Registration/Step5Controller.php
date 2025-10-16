@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Inspektur\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use Barryvdh\DomPDF\Facade\Pdf; // Pastikan kamu sudah install barryvdh/laravel-dompdf
+
 
 class Step5Controller extends Controller
 {
@@ -81,4 +83,15 @@ class Step5Controller extends Controller
         // Jika validasi berhasil, arahkan ke Step 7
         return redirect()->route('registration.step7.create')->with('success', 'Data Step 6 berhasil divalidasi!');
     }
+
+    public function preview(Request $request)
+    {
+        $draftData = $request->all();
+
+        $pdf = PDF::loadView('inspektur.registration.pdf.step5-pdf', compact('draftData'))
+            ->setPaper('A4', 'portrait');
+
+        return $pdf->stream('preview-step5.pdf');
+    }
+
 }

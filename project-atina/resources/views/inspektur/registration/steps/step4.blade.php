@@ -1,173 +1,238 @@
 @extends('inspektur.registration.index')
 
 @section('registration-content')
-<div class="card">
-    <div class="card-body">
-        <h3 class="card-title text-center">
-            DAFTAR PERTANYAAN AWAL UNTUK <br>
-            TAMBAK BUDIDAYA UDANG WINDU ECOSHRIMP<br>
-            <small class="text-muted">-untuk pendega-</small>
-        </h3>
-        <hr>
-        <form id="form-step4" class="row g-3" method="POST" action="{{ route('registration.step4.store') }}" novalidate>
-            @csrf
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title text-center">
+                DAFTAR PERTANYAAN AWAL UNTUK <br>
+                TAMBAK BUDIDAYA UDANG WINDU ECOSHRIMP<br>
+                <small class="text-muted">-untuk pendega-</small>
+            </h3>
+            <hr>
+            <form id="form-step4" class="row g-3" method="POST" action="{{ route('registration.step4.store') }}" novalidate>
+                @csrf
 
-            {{-- Bagian 1: Detail Inspeksi --}}
-            <strong>1. Detail dari Inspeksi</strong>
-            <table class="table table-bordered align-middle">
-            <tr>
-                <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Tanggal Kunjungan:</label>
-                    <input type="date" class="form-control mb-2" name="tanggal_step4">
-                    <label class="form-label">Jam Kunjungan:</label>
-                    <div class="d-flex gap-2 align-items-center">
-                        <input type="time" class="form-control" name="jam_mulai_step4">
-                        <span>s/d</span>
-                        <input type="time" class="form-control" name="jam_selesai_step4">
-                    </div>
-                </td>
-            </tr>
-            </table>
-
-            {{-- Bagian 2: Operasional --}}
-            <strong class="mt-4">2. Operasional</strong>
-            <table class="table table-bordered">
-                {{-- Baris Info Dasar --}}
-                <tr>
-                    <td style="width: 40%;"><label class="form-label">Nama Tambak</label><input type="text" class="form-control" name="nama_tambak" readonly></td>
-                    <td style="width: 30%;"><label class="form-label">Kecamatan</label><input type="text" class="form-control" name="nama_kecamatan" readonly></td>
-                    <td style="width: 30%;"><label class="form-label">Desa</label><input type="text" class="form-control" name="desa" readonly></td>
-                </tr>
-                {{-- Baris Info Pekerja --}}
-                <tr>
-                    <td colspan="3">
-                        <label class="form-label">Nama, sejak kapan, dan kemampuan baca tulis dari:</label>
-                        <div class="row mt-2">
-                            <div class="col-md-6">
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="status_pekerja_step4" value="pendega"><label class="form-check-label">Pendega:</label></div>
-                                <input type="text" class="form-control mb-2 mt-1" name="nama_pendega" placeholder="Nama Pendega">
-                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_pendega" placeholder="Tahun">
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_pendega" value="bisa"><label class="form-check-label">Bisa</label></div>
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_pendega" value="tidak"><label class="form-check-label">Tidak</label></div>
+                {{-- Bagian 1: Detail Inspeksi --}}
+                <strong>1. Detail dari Inspeksi</strong>
+                <table class="table table-bordered align-middle">
+                    <tr>
+                        <td style="width: 33%; vertical-align: top;">
+                            <label class="form-label">Tanggal Kunjungan:</label>
+                            <input type="date" class="form-control mb-2" name="tanggal_step4"
+                                value="{{ old('tanggal_step4', date('Y-m-d')) }}">
+                            <label class="form-label">Jam Kunjungan:</label>
+                            <div class="d-flex gap-2 align-items-center">
+                                <input type="time" class="form-control" name="jam_mulai_step4">
+                                <span>s/d</span>
+                                <input type="time" class="form-control" name="jam_selesai_step4">
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="status_pekerja_step4" value="kwintalan"><label class="form-check-label">Kwintalan:</label></div>
-                                <input type="text" class="form-control mb-2 mt-1" name="nama_kwintalan" placeholder="Nama Kwintalan">
-                                <label class="form-label">Sejak</label><input type="date" class="form-control mb-2" name="sejak_kwintalan" placeholder="Tahun">
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_kwintalan" value="bisa"><label class="form-check-label">Bisa</label></div>
-                                <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="kemampuan_kwintalan" value="tidak"><label class="form-check-label">Tidak</label></div>
+                        </td>
+                    </tr>
+                </table>
+
+                {{-- Bagian 2: Operasional --}}
+                <strong class="mt-4">2. Operasional</strong>
+                <table class="table table-bordered">
+                    {{-- Baris Info Dasar --}}
+                    <tr>
+                        <td style="width: 10%;"><label class="form-label">Nama Tambak</label><input type="text"
+                                class="form-control" name="nama_tambak" readonly></td>
+                        <td style="width: 10%;"><label class="form-label">Kecamatan</label><input type="text"
+                                class="form-control" name="nama_kecamatan" readonly></td>
+                        <td style="width: 80%;"><label class="form-label">Desa</label><input type="text"
+                                class="form-control" name="desa" readonly></td>
+                    </tr>
+                    {{-- Baris Info Pekerja --}}
+                    <tr>
+                        <td colspan="3">
+                            <label class="form-label">Nama, sejak kapan, dan kemampuan baca tulis dari:</label>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="status_pekerja_step4" value="pendega"><label
+                                            class="form-check-label">Pendega:</label></div>
+                                    <input type="text" class="form-control mb-2 mt-1" name="nama_pendega"
+                                        placeholder="Nama Pendega">
+                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
+                                        name="sejak_pendega" placeholder="Tahun">
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="kemampuan_pendega" value="bisa"><label
+                                            class="form-check-label">Bisa</label></div>
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="kemampuan_pendega" value="tidak"><label
+                                            class="form-check-label">Tidak</label></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="status_pekerja_step4" value="kwintalan"><label
+                                            class="form-check-label">Kwintalan:</label></div>
+                                    <input type="text" class="form-control mb-2 mt-1" name="nama_kwintalan"
+                                        placeholder="Nama Kwintalan">
+                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
+                                        name="sejak_kwintalan" placeholder="Tahun">
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="kemampuan_kwintalan" value="bisa"><label
+                                            class="form-check-label">Bisa</label></div>
+                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                            name="kemampuan_kwintalan" value="tidak"><label
+                                            class="form-check-label">Tidak</label></div>
+                                </div>
                             </div>
-                        </div>
-                    </td>
-                </tr>
-                {{-- Baris Bagi Hasil --}}
-                <tr>
-                    <td colspan="3">
-                        <label class="form-label">Bagi hasil antara pemilik/penyewa, mandor, pendega, kwintalan dari:</label><br>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="pendapatan" value="bersih"><label class="form-check-label">Pendapatan Bersih</label></div>
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="pendapatan" value="kotor"><label class="form-check-label">Pendapatan Kotor</label></div>
-                        <div class="table-responsive mt-2">
-                            <table class="table table-bordered">
-                                <thead class="text-center"><tr><th></th><th>Windu</th><th>Bandeng</th><th>Werus</th><th>Lain-lain</th><th>Keterangan</th></tr></thead>
-                                <tbody>
-                                    @foreach(['pengelola', 'mandor', 'pendega', 'kwintalan'] as $role)
-                                    <tr>
-                                        <td>{{ ucfirst($role) }}</td>
-                                        <td><input type="number" class="form-control" name="{{$role}}_windu"></td>
-                                        <td><input type="number" class="form-control" name="{{$role}}_bandeng"></td>
-                                        <td><input type="number" class="form-control" name="{{$role}}_werus"></td>
-                                        <td><input type="number" class="form-control" name="{{$role}}_lain"></td>
-                                        <td><input type="ket" class="form-control" name="{{$role}}_ket"></td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </td>
-                </tr>
-                {{-- Baris Data Lahan --}}
-                <tr>
-                    <td style="width: 50%; vertical-align: top;">
-                        <strong>Data Lahan</strong>
-                        <div class="mt-2"><label class="form-label">Total Luas:</label><input type="text" class="form-control d-inline-block" name="luas" style="width: 80px;" readonly> ha</div>
-                        <div class="mt-2"><label class="form-label">Luas Efektif:</label><input type="number" class="form-control d-inline-block" name="luas_efektif_ha" style="width: 80px;"> ha</div>
-                        <div class="mt-2">
-                            <label class="form-label">Jumlah kedokan:</label>
-                            <div class="d-flex gap-3"><input type="number" class="form-control" name="jumlah_kedokan" placeholder="Kedokan"><input type="number" class="form-control" name="jumlah_jalon" placeholder="Jalon"><input type="number" class="form-control" name="jumlah_gutekan" placeholder="Gutekan"></div>
-                        </div>
-                        <div class="mt-2"><label class="form-label">Lain-lain (apa dan berapa):</label><textarea class="form-control" name="lahan_lain_lain" rows="2"></textarea></div>
-                    </td>
-                    <td style="width: 50%; vertical-align: top;">
-                        <strong>Sistem Budidaya</strong>
-                        <div class="form-check mt-2"><input class="form-check-input" type="radio" name="sistem_budidaya" value="sekali"><label class="form-check-label">Sekali tebar sekali panen</label></div>
-                        <div class="form-check"><input class="form-check-input" type="radio" name="sistem_budidaya" value="lain"><label class="form-check-label">Lain-lain, jelaskan:</label></div>
-                        <textarea class="form-control mt-1" name="sistem_budidaya_lain_ket" rows="2"></textarea>
-                    </td>
-                </tr>
-                {{-- Baris Pasca Panen --}}
-                <tr>
-                    <td style="width: 50%; vertical-align: top;">
-                        <strong>Pasca Panen (Penanganan)</strong>
-                        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="penanganan_disimpan_sementara"><label class="form-check-label">Disimpan sementara di bok (bagaimana dan berapa lama)</label></div>
-                        <textarea class="form-control mt-1" name="penanganan_disimpan_sementara_ket" rows="3"></textarea>
-                        <div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="penanganan_langsung_gudang"><label class="form-check-label">Langsung dibawa ke gudang (bagaimana, berapa lama, penanganan jumlah kecil)</label></div>
-                        <textarea class="form-control mt-1" name="penanganan_langsung_gudang_ket" rows="3"></textarea>
-                    </td>
-                    <td style="width: 50%; vertical-align: top;">
-                        <strong>Pasca Panen (Cara Panen)</strong>
-                        <label class="form-label mt-2">Cara panen yang pernah dilakukan (pilihan ganda OK):</label>
-                        @foreach(['payang', 'ragah', 'jala', 'kondom', 'elektrik'] as $cara)
-                        <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="cara_panen[]" value="{{$cara}}"><label class="form-check-label">{{ ucfirst($cara) }}</label></div>
-                        @endforeach
-                        <div class="mt-2"><label class="form-label">Lainnya:</label><input type="text" class="form-control" name="cara_panen_lain" placeholder="Sebutkan cara lain jika ada..."></div>
-                    </td>
-                </tr>
-            </table><table class="table table-bordered align-middle">
-            <tr>
-                <td style="width: 33%; vertical-align: top;">
-                    <label class="form-label">Tanda Tangan inspektur:</label>
-                    {{-- <input type="text" class="form-control mb-2" name="inspektur_step4"> --}}
+                        </td>
+                    </tr>
+                    {{-- Baris Bagi Hasil --}}
+                    <tr>
+                        <td colspan="3">
+                            <label class="form-label">Bagi hasil antara pemilik/penyewa, mandor, pendega, kwintalan
+                                dari:</label><br>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                    name="pendapatan" value="bersih"><label class="form-check-label">Pendapatan
+                                    Bersih</label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
+                                    name="pendapatan" value="kotor"><label class="form-check-label">Pendapatan Kotor</label>
+                            </div>
+                            <div class="table-responsive mt-2">
+                                <table class="table table-bordered">
+                                    <thead class="text-center">
+                                        <tr>
+                                            <th></th>
+                                            <th>Windu</th>
+                                            <th>Bandeng</th>
+                                            <th>Werus</th>
+                                            <th>Lain-lain</th>
+                                            <th>Keterangan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach(['pengelola', 'mandor', 'pendega', 'kwintalan'] as $role)
+                                            <tr>
+                                                <td>{{ ucfirst($role) }}</td>
+                                                <td><input type="text" class="form-control" name="{{$role}}_windu"></td>
+                                                <td><input type="text" class="form-control" name="{{$role}}_bandeng"></td>
+                                                <td><input type="text" class="form-control" name="{{$role}}_werus"></td>
+                                                <td><input type="text" class="form-control" name="{{$role}}_lain"></td>
+                                                <td><input type="ket" class="form-control" name="{{$role}}_ket"></td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    {{-- Baris Data Lahan --}}
+                    <tr>
+                        <td style="width: 50%; vertical-align: top;">
+                            <strong>Data Lahan</strong>
+                            <div class="mt-2"><label class="form-label">Total Luas:</label><input type="text"
+                                    class="form-control d-inline-block" name="luas" style="width: 80px;" readonly> ha</div>
+                            <div class="mt-2"><label class="form-label">Luas Efektif:</label><input type="text"
+                                    class="form-control d-inline-block" name="luas_efektif_ha" style="width: 80px;"> ha
+                            </div>
+                            <div class="mt-2">
+                                <label class="form-label">Jumlah Kedokan:</label>
+                                <input type="number" class="form-control mb-2" name="jumlah_kedokan" placeholder="Masukkan jumlah kedokan">
+
+                                <label class="form-label">Jalon:</label>
+                                <input type="number" class="form-control mb-2" name="jumlah_jalon" placeholder="Masukkan jumlah jalon">
+
+                                <label class="form-label">Gutekan:</label>
+                                <input type="number" class="form-control" name="jumlah_gutekan" placeholder="Masukkan jumlah gutekan">
+                            </div>
+                            <div class="mt-2"><label class="form-label">Lain-lain (apa dan berapa):</label><textarea
+                                    class="form-control" name="lahan_lain_lain" rows="2"></textarea></div>
+                        </td>
+                        <td style="width: 50%; vertical-align: top;">
+                            <strong>Sistem Budidaya</strong>
+                            <div class="form-check mt-2"><input class="form-check-input" type="radio" name="sistem_budidaya"
+                                    value="sekali"><label class="form-check-label">Sekali tebar sekali panen</label></div>
+                            <div class="form-check"><input class="form-check-input" type="radio" name="sistem_budidaya"
+                                    value="lain"><label class="form-check-label">Lain-lain, jelaskan:</label></div>
+                            <textarea class="form-control mt-1" name="sistem_budidaya_lain_ket" rows="2"></textarea>
+                        </td>
+                    </tr>
+                    {{-- Baris Pasca Panen --}}
+                    <tr>
+                        <td style="width: 50%; vertical-align: top;">
+                            <strong>Pasca Panen (Penanganan)</strong>
+                            <div class="form-check mt-2"><input class="form-check-input" type="checkbox"
+                                    name="penanganan_disimpan_sementara"><label class="form-check-label">Disimpan sementara
+                                    di bok (bagaimana dan berapa lama)</label></div>
+                            <textarea class="form-control mt-1" name="penanganan_disimpan_sementara_ket"
+                                rows="3"></textarea>
+                            <div class="form-check mt-2"><input class="form-check-input" type="checkbox"
+                                    name="penanganan_langsung_gudang"><label class="form-check-label">Langsung dibawa ke
+                                    gudang (bagaimana, berapa lama, penanganan jumlah kecil)</label></div>
+                            <textarea class="form-control mt-1" name="penanganan_langsung_gudang_ket" rows="3"></textarea>
+                        </td>
+                        <td style="width: 50%; vertical-align: top;">
+                            <strong>Pasca Panen (Cara Panen)</strong>
+                            <label class="form-label mt-2">Cara panen yang pernah dilakukan (pilihan ganda OK):</label><br>
+                            @foreach(['prayang', 'ragah', 'jala', 'kondom', 'elektrik'] as $cara)
+                                <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
+                                        name="cara_panen[]" value="{{$cara}}"><label
+                                        class="form-check-label">{{ ucfirst($cara) }}</label></div>
+                            @endforeach
+                            <div class="mt-2"><label class="form-label">Lainnya:</label><input type="text"
+                                    class="form-control" name="cara_panen_lain"
+                                    placeholder="Sebutkan cara lain jika ada..."></div>
+                        </td>
+                    </tr>
+                </table>
+                <table class="table table-bordered align-middle">
+                    <tr>
+                        <td style="width: 33%; vertical-align: top; text-align: center;">
+                            <label class="form-label d-block mb-2">Tanda Tangan Inspektur:</label>
+                            <div>
+                                <canvas id="signature-pad-inspektur-step4"
+                                    style="border:1px solid #ccc; display:block; margin:0 auto;"></canvas>
+                                <button type="button" id="clear-inspektur-step4"
+                                    class="btn btn-warning btn-sm mt-2">Hapus</button>
+                                <input type="hidden" name="ttd_inspektur_step4">
+                            </div>
+                        </td>
+
+                        <td style="width: 34%; vertical-align: top; text-align: center;">
+                            <label class="form-label d-block mb-2">Tanda Tangan Pendega</label>
+                            <div>
+                                <canvas id="signature-pad-pendega-step4"
+                                    style="border:1px solid #ccc; display:block; margin:0 auto;"></canvas>
+                                <button type="button" id="clear-pendega-step4"
+                                    class="btn btn-warning btn-sm mt-2">Hapus</button>
+                                <input type="hidden" name="ttd_pendega_step4">
+                            </div>
+                        </td>
+
+                    </tr>
+                </table>
+
+
+
+                {{-- Tombol Navigasi --}}
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke
+                        Step 3</button>
                     <div>
-                        <canvas id="signature-pad-inspektur-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-inspektur-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_inspektur_step4">
+                        <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
+                        <!-- 🔹 Tombol baru: Cetak PDF -->
+                        <button type="button" class="btn btn-success me-2" id="btnPreview">
+                            <i class="bi bi-printer"></i> Cetak / Preview PDF
+                        </button>
+                        <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 5 <i
+                                class="bi bi-arrow-right"></i></button>
                     </div>
-                </td>
-                <td style="width: 34%; vertical-align: top;">
-                    <label class="form-label">Tanda Tangan Pendega</label>
-                    {{-- Nama diambil otomatis dari Step 1 --}}
-                    {{-- <input type="text" class="form-control mb-2" name="nama_pendega_hadir" > --}}
-                    <div>
-                        <canvas id="signature-pad-pendega-step4" style="border:1px solid #ccc; width:100%; height:100px;"></canvas>
-                        <button type="button" id="clear-pendega-step4" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd_pendega_step4">
-                    </div>
-                </td>
-            </tr>
-            </table>
-
-
-
-            {{-- Tombol Navigasi --}}
-            <div class="d-flex justify-content-between mt-4">
-                <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 3</button>
-                <div>
-                    <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                    <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 5 <i class="bi bi-arrow-right"></i></button>
                 </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
-<script src="{{ asset('js/idb.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="{{ asset('js/idb.js') }}"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded", async function () {
-    const form = document.getElementById('form-step4');
-    const storeName = "step4";
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const form = document.getElementById('form-step4');
+            const storeName = "step4";
 
     function resizeCanvas(canvasElement) {
         // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
@@ -210,75 +275,97 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     };
 
-    // 3. Inisialisasi & Muat Data Draf
-    await idb.initDraft();
-    await idb.restoreDraftToForm(form, currentReg, ['step1', storeName], signaturePads);
+            //untuk tombol Cetak
+            document.getElementById("btnPreview").addEventListener("click", () => {
+                // Ambil semua data form
+                const formData = new FormData(form);
+                const query = new URLSearchParams(formData).toString();
 
-    // 4. Atur Auto-Save
-    idb.setupAutoSave(form, getCurrentReg, storeName);
-    for (const name in signaturePads) {
-        const { pad, clearBtn } = signaturePads[name];
-        idb.setupSignaturePad(pad, clearBtn, getCurrentReg, name, storeName);
-    }
+                // Buka tab baru untuk preview PDF
+                window.open(`{{ route('registration.step4.preview') }}?${query}`, '_blank');
+            });
 
-    // 5. Logika Tombol Navigasi dengan SweetAlert
-    document.getElementById("btnBack").addEventListener("click", () => {
-        window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
-    });
+            function resizeCanvas(id, w, h) {
+                const canvas = document.getElementById(id);
+                canvas.width = w;   // ukuran asli canvas
+                canvas.height = h;
+                canvas.style.width = w + "px";   // ukuran tampilan CSS
+                canvas.style.height = h + "px";
+            }
 
-    document.getElementById("btnNext").addEventListener("click", async () => {
-        if (!form.checkValidity()) {
-            form.reportValidity();
-            Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
-            return;
-        }
+            // Atur ukuran biar pas
+            resizeCanvas("signature-pad-inspektur-step4", 400, 120);
+            resizeCanvas("signature-pad-pendega-step4", 400, 120);
 
-        const confirm = await Swal.fire({
-            title: "Lanjut ke Step 5?",
-            text: `Data untuk REG ${currentReg} akan disimpan sebagai draf.`,
-            icon: "question",
-            showCancelButton: true,
-            confirmButtonText: "Ya, Lanjut",
-            cancelButtonText: "Batal",
-        });
+            // 3. Inisialisasi & Muat Data Draf
+            await idb.initDraft();
+            await idb.restoreDraftToForm(form, currentReg, ['step1', storeName], signaturePads);
 
-        if (confirm.isConfirmed) {
-            window.location.href = `{{ route('registration.step5.create') }}?reg=${encodeURIComponent(currentReg)}`;
-        }
-    });
+            // 4. Atur Auto-Save
+            idb.setupAutoSave(form, getCurrentReg, storeName);
+            for (const name in signaturePads) {
+                const { pad, clearBtn } = signaturePads[name];
+                idb.setupSignaturePad(pad, clearBtn, getCurrentReg, name, storeName);
+            }
 
-    document.getElementById("btnReset").addEventListener("click", () => {
-        Swal.fire({
-            title: 'Reset Form?',
-            text: "Semua isian di halaman ini akan dibersihkan.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Reset',
-            cancelButtonText: 'Batal'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                // Simpan data readonly sebelum reset
-                const readonlyData = {};
-                form.querySelectorAll('input[readonly]').forEach(input => {
-                    readonlyData[input.name] = input.value;
+            // 5. Logika Tombol Navigasi dengan SweetAlert
+            document.getElementById("btnBack").addEventListener("click", () => {
+                window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
+            });
+
+            document.getElementById("btnNext").addEventListener("click", async () => {
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+                    return;
+                }
+
+                const confirm = await Swal.fire({
+                    title: "Lanjut ke Step 5?",
+                    text: `Data untuk REG ${currentReg} akan disimpan sebagai draf.`,
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Lanjut",
+                    cancelButtonText: "Batal",
                 });
 
-                form.reset();
-                for (const name in signaturePads) {
-                    signaturePads[name].pad.clear();
+                if (confirm.isConfirmed) {
+                    window.location.href = `{{ route('registration.step5.create') }}?reg=${encodeURIComponent(currentReg)}`;
                 }
+            });
 
-                // Kembalikan data readonly
-                for (const name in readonlyData) {
-                    const input = form.querySelector(`input[name="${name}"]`);
-                    if(input) input.value = readonlyData[name];
-                }
+            document.getElementById("btnReset").addEventListener("click", () => {
+                Swal.fire({
+                    title: 'Reset Form?',
+                    text: "Semua isian di halaman ini akan dibersihkan.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Reset',
+                    cancelButtonText: 'Batal'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Simpan data readonly sebelum reset
+                        const readonlyData = {};
+                        form.querySelectorAll('input[readonly]').forEach(input => {
+                            readonlyData[input.name] = input.value;
+                        });
 
-                // Hapus draf step ini dari IDB
-                idb.saveDraft(currentReg, null, null, storeName, true); // Opsi `true` untuk menghapus
-            }
+                        form.reset();
+                        for (const name in signaturePads) {
+                            signaturePads[name].pad.clear();
+                        }
+
+                        // Kembalikan data readonly
+                        for (const name in readonlyData) {
+                            const input = form.querySelector(`input[name="${name}"]`);
+                            if (input) input.value = readonlyData[name];
+                        }
+
+                        // Hapus draf step ini dari IDB
+                        idb.saveDraft(currentReg, null, null, storeName, true); // Opsi `true` untuk menghapus
+                    }
+                });
+            });
         });
-    });
-});
-</script>
+    </script>
 @endsection

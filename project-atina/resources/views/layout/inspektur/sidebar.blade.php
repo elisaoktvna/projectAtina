@@ -85,7 +85,7 @@
                     <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
                 <ul id="inspeksiRoutin-nav"
-                    class="nav-content collapse {{ Route::is('inspeksi.*') || Route::is('standar-budidaya.*') ? 'show' : '' }}"
+                    class="nav-content collapse {{ Route::is('inspeksi.*') || Route::is('kesepakatan.*') ? 'show' : '' }}"
                     data-bs-parent="#sidebar-nav">
 
                     {{-- Menu Inspeksi - Mengarah ke step 1 sebagai halaman awal --}}
@@ -97,10 +97,10 @@
                         </a>
                     </li>
 
-                    {{-- Menu Standar Budidaya (tidak ada route, link dipertahankan) --}}
+                    {{-- Menu Standar Budidaya --}}
                     <li>
-                        <a href="#"
-                            class="nav-link d-flex align-items-center {{ Route::is('standar-budidaya.*') ? 'active' : '' }}">
+                        <a href="{{ route('kesepakatan.index') }}"
+                            class="nav-link d-flex align-items-center {{ Route::is('kesepakatan.*') ? 'active' : '' }}">
                             <i class="bi bi-file-earmark-text me-2"></i>
                             <span>Kesepakatan Standar Budidaya</span>
                         </a>
