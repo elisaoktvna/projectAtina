@@ -64,6 +64,10 @@
             font-size: 11px;
             width: 120px;
         }
+
+         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
+    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
+    .footer-bottom td { border: 1px solid #000; padding: 3px; }
     </style>
 </head>
 
@@ -223,5 +227,16 @@
             </tr>
         </tbody>
     </table>
+
+        {{-- footer --}}
+        <div class="footer-bottom">
+        <table>
+            <tr>
+                <td style="width: 33.3%;">Dokumen No:INS.1KK.01.03</td>
+                <td style="text-align: center; width: 33.3%;">02 Januari 2023</td>
+                <td style="text-align: right" style="width: 33.3%;">Halaman 4 dari 7</td>
+            </tr>
+        </table>
+    </div>
 </body>
 </html>

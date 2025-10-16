@@ -37,6 +37,10 @@
     .header-table td { border: 1px solid black; }
     .signature { height: 100px; width: 100%; border: 1px solid #000; text-align: center; }
     table, tr, td { page-break-inside: avoid; }
+
+     .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
+    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
+    .footer-bottom td { border: 1px solid #000; padding: 3px; }
 </style>
 </head>
 <body>
@@ -129,36 +133,37 @@
             </tr>
         </thead>
         <tbody>
-            <tr style="height:120px;">
-                <td>
-                    @if(!empty($data['ttd_petambak']))
-                        <img src="{{ $data['ttd_petambak'] }}" style="width:100%; height:100px;">
-                    @else
-                        <div class="signature"></div>
-                    @endif
-                </td>
-                <td>
-                    @if(!empty($data['ttd_istri']))
-                        <img src="{{ $data['ttd_istri'] }}" style="width:100%; height:100px;">
-                    @else
-                        <div class="signature"></div>
-                    @endif
-                </td>
-                <td>
-                    @if(!empty($data['ttd_penjaga']))
-                        <img src="{{ $data['ttd_penjaga'] }}" style="width:100%; height:100px;">
-                    @else
-                        <div class="signature"></div>
-                    @endif
-                </td>
-                <td>
-                    @if(!empty($data['ttd_pt']))
-                        <img src="{{ $data['ttd_pt'] }}" style="width:100%; height:100px;">
-                    @else
-                        <div class="signature"></div>
-                    @endif
-                </td>
-            </tr>
+           <tr style="height:120px;">
+    <td>
+        @if(!empty($data['ttd_petambak']))
+            <img src="{!! $data['ttd_petambak'] !!}" style="width:100%; height:100px;">
+        @else
+            <div class="signature"></div>
+        @endif
+    </td>
+    <td>
+        @if(!empty($data['ttd_istri']))
+            <img src="{!! $data['ttd_istri'] !!}" style="width:100%; height:100px;">
+        @else
+            <div class="signature"></div>
+        @endif
+    </td>
+    <td>
+        @if(!empty($data['ttd_penjaga']))
+            <img src="{!! $data['ttd_penjaga'] !!}" style="width:100%; height:100px;">
+        @else
+            <div class="signature"></div>
+        @endif
+    </td>
+    <td>
+        @if(!empty($data['ttd_pt']))
+            <img src="{!! $data['ttd_pt'] !!}" style="width:100%; height:100px;">
+        @else
+            <div class="signature"></div>
+        @endif
+    </td>
+</tr>
+
 
             <tr>
                 <td style="text-align:left;">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
@@ -185,5 +190,15 @@
         </i>
     </p>
 
+        {{-- footer --}}
+        <div class="footer-bottom">
+        <table>
+            <tr>
+                <td style="width: 33.3%;">Dokumen No:INS.1KK.01.03</td>
+                <td style="text-align: center; width: 33.3%;">02 Januari 2023</td>
+                <td style="text-align: right" style="width: 33.3%;">Halaman 7 dari 7</td>
+            </tr>
+        </table>
+    </div>
 </body>
 </html>
