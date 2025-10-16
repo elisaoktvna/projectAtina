@@ -306,17 +306,7 @@
                 window.open(`{{ route('registration.step3.preview') }}?${query}`, '_blank');
             });
 
-            function resizeCanvas(id, w, h) {
-                const canvas = document.getElementById(id);
-                canvas.width = w;   // ukuran asli (agar coretan sesuai kursor)
-                canvas.height = h;
-                canvas.style.width = w + "px";   // ukuran tampilan
-                canvas.style.height = h + "px";
-            }
-
-            // Atur ukuran canvas biar pas
-            resizeCanvas("signature-pad-inspektur", 400, 120);
-            resizeCanvas("signature-pad-hadir", 400, 120);
+           
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();

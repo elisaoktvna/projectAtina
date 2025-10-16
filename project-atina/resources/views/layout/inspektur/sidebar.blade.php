@@ -1,5 +1,4 @@
 <aside id="sidebar" class="sidebar">
-
     <ul class="sidebar-nav" id="sidebar-nav">
 
         <li class="nav-item">
@@ -9,7 +8,6 @@
                 <span>Dashboard</span>
             </a>
         </li>
-
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
 
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))

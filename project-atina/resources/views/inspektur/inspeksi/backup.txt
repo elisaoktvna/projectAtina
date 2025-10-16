@@ -82,7 +82,7 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 {{-- Pastikan idb-inspeksi.js sudah dimuat di layout utama (app.blade.php) --}}
-
+{{-- Pastikan idb-inspeksi.js sudah dimuat di layout utama (app.blade.php) --}}
 <script>
     $(document).ready(async function() {
         const container = $('#draft-list-container');

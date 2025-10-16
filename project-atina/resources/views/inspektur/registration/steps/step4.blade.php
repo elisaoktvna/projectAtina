@@ -285,17 +285,6 @@
                 window.open(`{{ route('registration.step4.preview') }}?${query}`, '_blank');
             });
 
-            function resizeCanvas(id, w, h) {
-                const canvas = document.getElementById(id);
-                canvas.width = w;   // ukuran asli canvas
-                canvas.height = h;
-                canvas.style.width = w + "px";   // ukuran tampilan CSS
-                canvas.style.height = h + "px";
-            }
-
-            // Atur ukuran biar pas
-            resizeCanvas("signature-pad-inspektur-step4", 400, 120);
-            resizeCanvas("signature-pad-pendega-step4", 400, 120);
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();
