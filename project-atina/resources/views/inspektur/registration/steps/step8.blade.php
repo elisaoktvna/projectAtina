@@ -40,6 +40,9 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 7</button>
                 <div>
                     <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
+                    <button type="button" class="btn btn-success me-2" id="btnPreview">
+                        <i class="bi bi-printer"></i> Cetak / Preview PDF
+                    </button>
                     <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 9 <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
@@ -146,6 +149,22 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
         });
     });
+});
+
+// untuk button Cetak
+document.getElementById("btnPreview").addEventListener("click", async () => {
+    // Jika kamu pakai IndexedDB untuk simpan draft
+    if (typeof saveData === "function") {
+        await saveData();
+    }
+
+    // Ambil semua data dari form
+    const form = document.querySelector("form");
+    const formData = new FormData(form);
+    const query = new URLSearchParams(formData).toString();
+
+    // Buka tab baru untuk preview PDF Step 8
+    window.open(`{{ route('registration.step8.preview') }}?${query}`, '_blank');
 });
 </script>
 @endsection

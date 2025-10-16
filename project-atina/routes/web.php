@@ -9,6 +9,7 @@ use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
 use App\Http\Controllers\Inspektur\Registration\Step2Controller;
@@ -24,10 +25,10 @@ use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
 use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
-use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan2Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
+use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 /*
@@ -191,6 +192,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
 
     // mulai inpeksi
     Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
+        Route::get('/inspeksi', [InspectionController::class, 'index'])->name('index');
 
         // Route untuk menampilkan halaman form step 1, 2, dan 3
         Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
@@ -202,7 +204,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
 
         // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
-        // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+        Route::post('/', [InspectionController::class, 'store'])->name('store');
     });
     // end
 
@@ -239,11 +241,49 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
 
 
 
+Route::middleware(['auth', 'role:inspektur_admin'])->prefix('inspektur')->group(function () {
+    // ... rute admin lain
+    Route::resource('pengguna', PenggunaController::class);
+});
+
+});
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(function () {
+    Route::prefix('inspeksi-approval')->name('inspeksi.approval.')->group(function () {
+        // Menampilkan daftar laporan yang butuh persetujuan (status='pending')
+        // URL: /inspeksi-approval
+        Route::get('/', [InspectionApprovalController::class, 'index'])->name('index');
+
+        // Menampilkan halaman detail satu laporan untuk ditinjau
+        // URL: /inspeksi-approval/123/review (123 adalah ID inspeksi)
+        Route::get('/{inspection}/review', [InspectionApprovalController::class, 'show'])->name('show');
+
+        // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
+        // URL: /inspeksi-approval/123/approve
+        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+
+        // Route untuk memproses penolakan
+        // URL: /inspeksi-approval/123/reject
+        Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+    });
 });
 
 // kesepakatan Standar2
 
 
+
+
+
+//route untuk pdf sementara
+Route::get('/registration/step1/preview', [Step1Controller::class, 'preview'])->name('registration.step1.preview');
+Route::get('/registration/step2/preview', [Step2Controller::class, 'preview'])->name('registration.step2.preview');
+Route::get('/registration/step3/preview', [Step3Controller::class, 'preview'])->name('registration.step3.preview');
+Route::get('/registration/step4/preview', [Step4Controller::class, 'preview'])->name('registration.step4.preview');
+Route::post('/registration/step5/preview', [Step5Controller::class, 'preview'])->name('registration.step5.previewPdf');
+Route::get('/registration/step6/preview', [Step6Controller::class, 'preview'])->name('registration.step6.preview');
+Route::get('/registration/step7/preview', [Step7Controller::class, 'preview'])->name('registration.step7.preview');
+Route::get('/registration/step8/preview', [Step8Controller::class, 'preview'])->name('registration.step8.preview');
+Route::get('/registration/step9/preview', [Step9Controller::class, 'preview'])->name('registration.step9.preview');
 
 
 

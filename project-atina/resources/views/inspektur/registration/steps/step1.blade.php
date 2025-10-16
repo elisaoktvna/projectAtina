@@ -210,6 +210,11 @@
       <div class="text-center mt-4">
         <button type="button" class="btn btn-primary" id="btnNext">Next</button>
         <button type="button" class="btn btn-secondary" id="btnReset">Reset</button>
+        <div class="text-center mt-3">
+          <button type="button" class="btn btn-success" id="btnPreview">
+              <i class="fa fa-print"></i> Cetak Draft
+          </button>
+        </div>
       </div>
     </form>
   </div>
@@ -236,6 +241,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             clearBtn: document.getElementById("clear-f2"),
         },
     };
+
+    //untuk hubungkan tombol Cetak
+    document.getElementById("btnPreview").addEventListener("click", () => {
+        const queryString = new URLSearchParams(new FormData(form)).toString();
+        window.open("{{ route('registration.step1.preview') }}?" + queryString, "_blank");
+    });
 
     // --- 2. FUNGSI-FUNGSI BANTU ---
     const getCurrentReg = () => regInput.value.trim();

@@ -66,7 +66,9 @@
   <!-- Template Main JS File -->
   <script src="{{ asset('asset/js/main.js') }}"></script>
   <!-- Library SignaturePad -->
-   <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="{{ asset('js/idb-inspeksi.js') }}"></script>
   @stack('scripts')
 
 </body>

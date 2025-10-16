@@ -1,12 +1,12 @@
 <style>
-    /* CSS KHUSUS UNTUK STEP 2 SESUAI CONTOH ANDA */
+    /* CSS KHUSUS UNTUK STEP 2 (font Times New Roman) */
     @page {
         margin: 15mm;
     }
 
     body {
-        font-family: DejaVu Sans, sans-serif;
-        font-size: 11px;
+        font-family: "Times New Roman", Times, serif;
+        font-size: 13px;
         margin: 0;
         line-height: 1.3;
     }
@@ -15,17 +15,20 @@
     h4 {
         margin: 0;
         padding: 0;
+        font-family: "Times New Roman", Times, serif;
     }
 
     .step2-table {
         border-collapse: collapse;
         width: 100%;
+        font-family: "Times New Roman", Times, serif;
     }
 
     .step2-table th,
     .step2-table td {
         border: 1px solid #000;
         padding: 4px;
+        font-family: "Times New Roman", Times, serif;
     }
 
     .text-center {
@@ -39,6 +42,7 @@
     .no-border td {
         border: none !important;
         padding: 2px 4px;
+        font-family: "Times New Roman", Times, serif;
     }
 
     .footer {
@@ -47,6 +51,7 @@
         left: 0;
         right: 0;
         font-size: 9px;
+        font-family: "Times New Roman", Times, serif;
     }
 </style>
 
@@ -66,18 +71,22 @@
 
     <p style="margin-top: 5px;">Saya yang bertanda tangan di bawah ini menyatakan:</p>
 
-    <table class="no-border">
+    <table class="no-border" style="width: 100%; border-collapse: collapse;">
         <tr>
             <td width="20%">Nama Tambak</td>
             <td>: {{ $draftData['nama_tambak'] ?? '-' }}</td>
+
             <td width="15%">Reg/Kode</td>
-            <td>: {{ $registration->reg ?? '-' }} / {{ $pond->code ?? '-' }}</td>
+            <td style="width: 25%;">:
+                {{ $registration->reg ?? '-' }} &nbsp;/&nbsp; {{ $pond->code ?? '-' }}
+            </td>
         </tr>
         <tr>
             <td>Kecamatan</td>
             <td>: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
+
             <td>Desa</td>
-            <td>: {{ $draftData['desa'] ?? '-' }}</td>
+            <td>:{{ $draftData['desa'] ?? '-' }}</td>
         </tr>
         <tr>
             <td>Pemilik / Pengelola</td>
@@ -86,16 +95,19 @@
         <tr>
             <td>Anemer</td>
             <td>: {{ $farmer->assistant_of_farmer ?? '-' }}</td>
+
             <td>Pendega</td>
             <td>: {{ $farmer->name_of_caretaker ?? '-' }}</td>
         </tr>
     </table>
 
-    <p style="margin-top: 5px; margin-bottom: 5px;">
+    <p style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
         Bahwa dalam proses budidaya udang saya sanggup akan melaksanakan fungsi hubungan sosial kemanusiaan dan
         masyarakat dan administratif yang meliputi sebagai berikut:
-        <br>Berilah tanda [ √ ] untuk jawaban yang benar pada kolom jawaban.
+        <br>Berilah tanda [ <span style="font-family: 'DejaVu Sans', 'Arial Unicode MS', sans-serif;">&#10003;</span> ] 
+        untuk jawaban yang benar pada kolom jawaban.
     </p>
+   
 
     <table class="step2-table">
         <thead>
@@ -109,44 +121,32 @@
                 <th width="10%">Tidak</th>
             </tr>
         </thead>
-        <tbody>
+        <tbody style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
             @php
-                // Definisikan pertanyaan di sini agar rapi
                 $pertanyaan = [
                     ['no' => 1, 'teks' => 'Tidak menggunakan tenaga kerja di bawah umur.', 'key' => 'q1'],
                     ['no' => 2, 'teks' => 'Semua tenaga kerja resmi dan menerima upah dengan layak.', 'key' => 'q2'],
-                    [
-                        'no' => 3,
-                        'teks' => 'Tidak ada diskriminasi dalam bentuk apapun di lingkungan kerja.',
-                        'key' => 'q3',
-                    ],
+                    ['no' => 3, 'teks' => 'Tidak ada diskriminasi dalam bentuk apapun di lingkungan kerja.', 'key' => 'q3'],
                     ['no' => 4, 'teks' => 'Tidak ada kekerasan fisik atau verbal terhadap pekerja.', 'key' => 'q4'],
-                    [
-                        'no' => 5,
-                        'teks' => 'Pekerja berhak mendapatkan pelatihan K3 dan kebebasan berserikat.',
-                        'key' => 'q5',
-                    ],
+                    ['no' => 5, 'teks' => 'Pekerja berhak mendapatkan pelatihan K3 dan kebebasan berserikat.', 'key' => 'q5'],
                     ['no' => 6, 'teks' => 'Tidak ada konflik dengan masyarakat sekitar terkait lahan.', 'key' => 'q6'],
-                    [
-                        'no' => 7,
-                        'teks' => 'Memiliki fungsi administratif untuk pencatatan produksi dan lacak balak.',
-                        'key' => 'q7',
-                    ],
+                    ['no' => 7, 'teks' => 'Memiliki fungsi administratif untuk pencatatan produksi dan lacak balak.', 'key' => 'q7'],
                 ];
             @endphp
-            {{-- ... di dalam <tbody> tabel pertanyaan ... --}}
 
             @foreach ($pertanyaan as $p)
                 <tr>
                     <td class="text-center">{{ $p['no'] }}</td>
                     <td>{{ $p['teks'] }}</td>
-                    <td class="text-center" style="font-family: DejaVu Sans, sans-serif;">
-                        {{-- [PERBAIKAN] Ganti '√' dengan kode entitas HTML untuk centang --}}
-                        {!! strtolower($draftData[$p['key']] ?? '') === 'ya' ? '&#10003;' : '' !!}
+                    <td class="text-center">
+                        @if(strtolower($draftData[$p['key']] ?? '') === 'ya')
+                            <span style="font-family: 'DejaVu Sans', 'Arial Unicode MS', sans-serif;">&#10003;</span>
+                        @endif
                     </td>
-                    <td class="text-center" style="font-family: DejaVu Sans, sans-serif;">
-                        {{-- [PERBAIKAN] Ganti '√' dengan kode entitas HTML untuk centang --}}
-                        {!! strtolower($draftData[$p['key']] ?? '') === 'tidak' ? '&#10003;' : '' !!}
+                    <td class="text-center">
+                        @if(strtolower($draftData[$p['key']] ?? '') === 'tidak')
+                            <span style="font-family: 'DejaVu Sans', 'Arial Unicode MS', sans-serif;">&#10003;</span>
+                        @endif
                     </td>
                 </tr>
             @endforeach

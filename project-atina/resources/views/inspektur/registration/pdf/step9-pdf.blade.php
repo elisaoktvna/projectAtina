@@ -1,30 +1,116 @@
 <style>
-    /* CSS KHUSUS UNTUK STEP 9 SESUAI CONTOH ANDA */
+    /* 🎨 CSS KHUSUS UNTUK STEP 9 (Versi Perbaikan Font 13px) */
     @page { margin: 15mm; }
-    body { font-family: "Times New Roman", serif; font-size: 12px; line-height: 1.4; }
-    .header-table { width: 100%; border-collapse: collapse; border: 1px solid #000; }
-    .header-table td { border: 1px solid #000; padding: 6px; }
-    .header-logo { width: 20%; text-align: center; }
-    .header-logo img { width: 80px; height: auto; }
-    .header-title { text-align: center; font-size: 18px; font-weight: bold; }
-    .info-table { width: 100%; margin: 10px 0; border-collapse: collapse; }
-    .info-table td { padding: 2px 4px; font-size: 11px; }
-    .main-box { border: 1px solid #000; padding: 8px; position: relative; }
-    .canvas-img { margin-top: 10px; max-width: 100%; border: 1px solid #ccc; }
-    .luas-table { border-collapse: collapse; margin-top: 12px; font-size: 11px; width: 65%; }
-    .luas-table td { border: 1px solid #000; padding: 4px; }
-    .compass { position: absolute; top: 10px; right: 10px; }
-    .compass img { width: 70px; height: auto; }
-    .footer-icons { border: 1px solid #000; padding: 6px; margin-top: 12px; }
-    .footer-icons table { width: 100%; border-collapse: collapse; font-size: 10px; }
-    .footer-icons td { padding: 2px 4px; }
-    .footer-bottom { position: fixed; bottom: -10mm; left: 0; right: 0; }
-    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
-    .footer-bottom td { border: 1px solid #000; padding: 3px; }
+
+    body {
+        font-family: "Times New Roman", serif;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #000;
+    }
+
+    .header-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid #000;
+    }
+    .header-table td {
+        border: 1px solid #000;
+        padding: 6px;
+    }
+    .header-logo {
+        width: 20%;
+        text-align: center;
+    }
+    .header-logo img {
+        width: 80px;
+        height: auto;
+    }
+    .header-title {
+        text-align: center;
+        font-size: 19px;
+        font-weight: bold;
+    }
+
+    .info-table {
+        width: 100%;
+        margin: 10px 0;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+    .info-table td {
+        padding: 3px 5px;
+    }
+
+    .main-box {
+        border: 1px solid #000;
+        padding: 10px;
+        position: relative;
+        margin-top: 5px;
+    }
+
+    .canvas-img {
+        margin-top: 12px;
+        max-width: 100%;
+        border: 1px solid #ccc;
+    }
+
+    .luas-table {
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 13px;
+        width: 65%;
+    }
+    .luas-table td {
+        border: 1px solid #000;
+        padding: 5px;
+    }
+
+    .compass {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+    }
+    .compass img {
+        width: 70px;
+        height: auto;
+    }
+
+    .footer-icons {
+        border: 1px solid #000;
+        padding: 8px;
+        margin-top: 15px;
+        font-size: 13px;
+    }
+    .footer-icons table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .footer-icons td {
+        padding: 2px 6px;
+    }
+
+    .footer-bottom {
+        position: fixed;
+        bottom: -10mm;
+        left: 0;
+        right: 0;
+    }
+    .footer-bottom table {
+        width: 100%;
+        border: 1px solid #000;
+        border-collapse: collapse;
+        font-size: 12px;
+    }
+    .footer-bottom td {
+        border: 1px solid #000;
+        padding: 4px;
+    }
+
     .text-right { text-align: right; }
 </style>
 
-{{-- KONTEN STEP 9 --}}
+{{-- 🧾 KONTEN STEP 9 --}}
 <div>
     <table class="header-table">
         <tr>
@@ -63,7 +149,9 @@
 
     <div class="main-box">
         <table class="luas-table">
-            <tr><td colspan="2" style="font-weight:bold; background-color: #f2f2f2;">Luas per petak</td></tr>
+            <tr>
+                <td colspan="2" style="font-weight:bold; background-color: #f2f2f2; text-align:center;">Luas per Petak</td>
+            </tr>
             <tr>
                 <td>Petak 1 : ± {{ $draftData['luas_petak_1'] ?? 0 }} m²</td>
                 <td>Tandon : ± {{ $draftData['luas_tandon'] ?? 0 }} m²</td>
@@ -83,7 +171,7 @@
         </div>
 
         @if(!empty($draftData['gambar_peta_tambak']))
-            <div style="margin-top: 15px; text-align:center;">
+            <div style="margin-top: 18px; text-align:center;">
                 <img src="{{ $draftData['gambar_peta_tambak'] }}" class="canvas-img" alt="Peta Tambak">
             </div>
         @endif
@@ -92,7 +180,7 @@
     <div class="footer-icons">
         <table>
             <tr>
-                <td width="15%">Keterangan: </td>
+                <td width="15%">Keterangan:</td>
                 <td>○: No. Petakan</td>
                 <td>🏠: Gubuk</td>
                 <td>⛩️: Pintu air utama</td>
