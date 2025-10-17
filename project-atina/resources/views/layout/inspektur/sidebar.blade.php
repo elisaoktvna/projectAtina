@@ -63,13 +63,29 @@
                     </li>
                 </ul>
             </li>
+            
 
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('regencies.*') ? '' : 'collapsed' }}"
+                    href="{{ route('regencies.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Kabupaten</span>
+                </a>
+            </li>
 
             <li class="nav-item">
                 <a class="nav-link {{ Route::is('kecamatan.*') ? '' : 'collapsed' }}"
                     href="{{ route('kecamatan.index') }}">
                     <i class="bi bi-geo-alt"></i>
                     <span>Kecamatan</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('village.*') ? 'active' : 'collapsed' }}"
+                    href="{{ route('villages.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Desa</span>
                 </a>
             </li>
         @endif

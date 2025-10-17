@@ -3,9 +3,11 @@
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RegencyController;
+use App\Http\Controllers\VillagesController;
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
-use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
@@ -20,10 +22,10 @@ use App\Http\Controllers\Inspektur\Registration\Step7Controller;
 use App\Http\Controllers\Inspektur\Registration\Step8Controller;
 use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
-use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
@@ -210,6 +212,13 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
 });
+
+Route::resource('regencies', RegencyController::class)->except(['show']);
+
+Route::resource('villages', VillagesController::class)->except(['show']);
+Route::get('/get-subdistricts/{regency_id}', [App\Http\Controllers\VillagesController::class, 'getSubdistricts']);
+
+
 
 
 

@@ -6,25 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('ponds', function (Blueprint $table) {
             $table->id();
 
-            // Kunci relasi
-            $table->foreignId('registration_id')->unique()->constrained('registrations');
-            $table->foreignId('farmer_id')->constrained('farmers');
-            $table->foreignId('subdistrict_id')->constrained('subdistricts');
-            $table->foreignId('inspector_id')->nullable()->constrained('users');
+            // Foreign Keys
+            $table->foreignId('registration_id')->unique()->constrained('registrations')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreignId('farmer_id')->constrained('farmers')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreignId('village_id')->constrained('villages')->onDelete('cascade')->onUpdate('cascade');
+            $table->foreignId('inspector_id')->nullable()->constrained('users')->onDelete('set null')->onUpdate('cascade');
 
             // Data Identitas Tambak
             $table->string('code')->unique(); // Kode final dari approval
             $table->string('name_of_farm');
-            $table->string('village');
-            $table->string('regency');
 
             // Data Lokasi & Luas
             $table->string('coordinates')->nullable(); // Penambahan field Koordinat
@@ -32,23 +27,20 @@ return new class extends Migration
             $table->decimal('effective_area', 10, 2)->nullable();
 
             // Data Status & Lainnya
-            $table->enum('farm_status', ['active', 'inactive', 'other'])->default('active'); // Penambahan Status Tambak
+            $table->enum('farm_status', ['active', 'inactive', 'other'])->default('active');
             $table->string('legality_of_farm')->nullable();
             $table->string('path_pdf')->nullable();
-            $table->date('registration_date')->nullable(); // Tanggal pendaftaran resmi (bisa diisi saat approval)
+            $table->date('registration_date')->nullable();
 
             // Data dari Form Approval
-            $table->string('registered_by_initials')->nullable(); // Penambahan Inisial Internal
-            $table->dateTime('activity_start_hour')->nullable(); // Penambahan Jam Mulai
-            $table->dateTime('activity_end_hour')->nullable(); // Penambahan Jam Selesai
+            $table->string('registered_by_initials')->nullable();
+            $table->dateTime('activity_start_hour')->nullable();
+            $table->dateTime('activity_end_hour')->nullable();
 
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('ponds');

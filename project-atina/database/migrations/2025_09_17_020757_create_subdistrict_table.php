@@ -11,18 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('subdistricts', function (Blueprint $table) {
+         Schema::create('subdistricts', function (Blueprint $table) {
             $table->id();
-            $table->string('subdistrict_name'); 
+            $table->foreignId('regency_id')->constrained('regencies')->onDelete('cascade')->onUpdate('cascade');;
+            $table->string('subdistrict_name');
             $table->timestamps();
         });
     }
+    
 
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::dropIfExists('subdistricts');
+        Schema::dropIfExists('subdistrict');
     }
 };
