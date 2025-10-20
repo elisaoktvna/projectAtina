@@ -154,7 +154,7 @@ class ApprovalController extends Controller
                             'type_of_stock' => $item['tipe'],
                             'total_release' => $item['jumlah_tebar'],
                             'number_of_pond' => $item['kedokan'],
-                            'name_of_supplier' => $item['beli_dari'],
+                            'source_of_stock' => $item['beli_dari'],
                             'estimated_harvest_kg' => ($item['jumlah_tebar'] ?? 0) * 2,
                         ]);
                     }

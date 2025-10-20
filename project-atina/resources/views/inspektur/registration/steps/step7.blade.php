@@ -9,27 +9,25 @@
         <form id="form-step7" method="POST" action="{{ route('registration.step7.store') }}" novalidate>
             @csrf
             {{-- Bagian HTML Form Anda tidak berubah, tetap sama seperti sebelumnya --}}
-            <h5 class="fw-bold mt-4">● Pencatatan</h5>
+            <strongg>● Pencatatan</strong><p>
             <table class="table table-bordered" style="width: 100%;">
                 <tbody>
                     <tr>
-                        <td style="width: 20%; vertical-align: top;"><b>Catatan Harian</b></td>
-                        <td style="width: 20%; vertical-align: top;">
-                            Nama orang yang mengisi:<br>
-                            <input type="text" name="catatan_harian_nama" class="form-control mt-1">
+                        <td style="width:20%;"><b>Catatan Harian</b></td>
+
+                        <td style="width:20%;">Nama pengisi: {{ $draftData['catatan_harian_nama'] ?? '-' }}</td>
+
+                        <td style="width:20%;">
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik" {{ in_array('baik', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> baik</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="cukup" {{ in_array('cukup', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> cukup</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="kurang" {{ in_array('kurang', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> kurang</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada" {{ in_array('tidak ada', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> tidak ada</label>
                         </td>
-                        <td style="width: 20%; vertical-align: top;">
-                            Status:<br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik"> baik</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="cukup"> cukup</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="kurang"> kurang</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada"> tidak ada</label>
-                        </td>
-                        <td style="width: 40%; vertical-align: top;">
-                            Keterangan:<br>
-                            <textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3"></textarea>
-                        </td>
+
+
+                        <td style="width:40%;">Keterangan: {{ $draftData['catatan_harian_keterangan'] ?? '-' }}</td>
                     </tr>
+
                     <tr>
                         <td><b>Kegiatan Harian</b></td>
                         <td><input type="text" name="kegiatan_harian_nama" class="form-control mt-1"></td>
@@ -43,7 +41,7 @@
                     </tr>
                     <tr>
                         <td>
-                            <b>Data Panen</b><br><small>(siklus sebelumnya)</small>
+                            <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
                         </td>
                         <td><input type="text" name="data_panen_nama" class="form-control mt-1"></td>
                         <td>
@@ -57,7 +55,7 @@
                 </tbody>
             </table>
 
-            <h5 class="fw-bold mt-4">● Lingkungan & Kebersihan</h5>
+            <strong>3 Lingkungan & Kebersihan</strong><p></p>
             <table class="table table-bordered" style="width:100%;">
                 <tbody>
                     <tr>
@@ -153,6 +151,9 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 6</button>
                 <div>
                     <button type="reset" class="btn btn-danger me-2" id="btnReset">Reset</button>
+                    <button type="button" class="btn btn-success me-2" id="btnPreview">
+                        <i class="bi bi-printer"></i> Cetak / Preview PDF
+                    </button>
                     <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 8 <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
@@ -240,6 +241,21 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
         });
     });
+}); 
+
+document.getElementById("btnPreview").addEventListener("click", async () => {
+    // Simpan dulu data draft (kalau kamu pakai IndexedDB)
+    if (typeof saveData === "function") {
+        await saveData();
+    }
+
+    // Ambil semua data form
+    const form = document.querySelector("form");
+    const formData = new FormData(form);
+    const query = new URLSearchParams(formData).toString();
+
+    // Buka tab baru untuk preview PDF
+    window.open(`{{ route('registration.step7.preview') }}?${query}`, '_blank');
 });
 </script>
 @endsection

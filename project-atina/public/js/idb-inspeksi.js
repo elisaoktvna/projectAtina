@@ -1,25 +1,19 @@
 /**
- * idb-inspeksi.js
- * Pustaka pembantu khusus untuk menangani IndexedDB
- * untuk draft Inspeksi dan Monitoring.
+ * untuk draft Inspeksi dan Monitoring (offline-ready).
  *
- * Fitur Utama:
- * - Menggunakan database terpisah 'InspeksiMonitoringDB'.
- * - Fungsi updateData() untuk menggabungkan data antar step.
- * - Siap menangani beberapa "lemari" (Object Store) yang berbeda.
- * - Logika yang disempurnakan untuk menangani checkbox ganda dan input multi-nilai.
- * - Kode dimodernisasi menggunakan async/await secara penuh untuk keterbacaan.
+ * Fitur:
+ * - Otomatis upgrade database jika ada store baru.
+ * - Siap menangani banyak object store: draft_inspeksi, draft_monitoring, master_tambak.
+ * - Menggunakan async/await penuh.
  */
+
 const idbInspeksi = {
     db: null,
     dbName: 'InspeksiMonitoringDB',
-    version: 1, // Naikkan versi ini jika Anda mengubah struktur (menambah/menghapus store)
+    version: 4, // ⬅️ Versi baru, otomatis upgrade jika sebelumnya v3
 
     /**
-     * Membungkus permintaan IndexedDB dalam sebuah Promise.
-     * @private
-     * @param {IDBRequest} request - Permintaan yang akan di-promisify.
-     * @returns {Promise<any>}
+     * Utility untuk membungkus IDBRequest dalam Promise
      */
     _promisifyRequest(request) {
         return new Promise((resolve, reject) => {
@@ -29,44 +23,45 @@ const idbInspeksi = {
     },
 
     /**
-     * Inisialisasi koneksi ke database IndexedDB.
-     * @param {string[]} requiredStores - Array nama Object Store yang dibutuhkan.
-     * @returns {Promise<void>}
+     * Inisialisasi IndexedDB dan pastikan semua object store tersedia.
+     * @param {string[]} requiredStores - daftar store yang dibutuhkan
      */
     async init(requiredStores = []) {
-        if (this.db) {
-            return;
-        }
+        if (this.db) return; // sudah ada koneksi
+
+        // Default store untuk semua step
+        const defaultStores = ['drafts_inspeksi', 'draft_monitoring', 'master_tambak'];
+        const allStores = Array.from(new Set([...defaultStores, ...requiredStores]));
 
         return new Promise((resolve, reject) => {
             const request = indexedDB.open(this.dbName, this.version);
 
             request.onerror = (event) => {
-                console.error(`IndexedDB error: ${event.target.errorCode}`);
-                reject(`IndexedDB error: ${event.target.errorCode}`);
+                console.error('❌ IndexedDB gagal dibuka:', event.target.errorCode);
+                reject(event.target.errorCode);
             };
 
             request.onupgradeneeded = (event) => {
                 const db = event.target.result;
-                requiredStores.forEach(storeName => {
+                console.log(`⚙️ Upgrade DB ke versi ${this.version}`);
+
+                allStores.forEach(storeName => {
                     if (!db.objectStoreNames.contains(storeName)) {
                         db.createObjectStore(storeName, { keyPath: 'id' });
-                        console.log(`Object store '${storeName}' dibuat di DB '${this.dbName}'.`);
+                        console.log(`📦 Object store '${storeName}' dibuat`);
                     }
                 });
             };
 
             request.onsuccess = (event) => {
                 this.db = event.target.result;
-                console.log(`IndexedDB '${this.dbName}' berhasil dibuka.`);
+                console.log(`✅ IndexedDB '${this.dbName}' berhasil dibuka.`);
 
-                // PERBAIKAN: Verifikasi bahwa semua store yang dibutuhkan benar-benar ada.
-                // Ini penting jika DB sudah ada dengan versi yang sama tetapi store-nya hilang.
-                const missingStores = requiredStores.filter(name => !this.db.objectStoreNames.contains(name));
-                if (missingStores.length > 0) {
-                    console.error(`Inisialisasi gagal: Object store berikut tidak ditemukan: ${missingStores.join(', ')}`);
-                    // Anda bisa mencoba upgrade versi di sini atau melempar error.
-                    return reject(`Object store yang dibutuhkan tidak ada: ${missingStores.join(', ')}`);
+                // Validasi apakah semua store tersedia
+                const missing = allStores.filter(name => !this.db.objectStoreNames.contains(name));
+                if (missing.length > 0) {
+                    console.error('⚠️ Store hilang:', missing.join(', '));
+                    return reject(`Store tidak ditemukan: ${missing.join(', ')}`);
                 }
 
                 resolve();
@@ -75,142 +70,136 @@ const idbInspeksi = {
     },
 
     /**
-     * Menyimpan data dengan cara menimpa (overwrite).
-     * @param {string} storeName - Nama Object Store.
-     * @param {string} id - ID unik untuk draf.
-     * @param {object} data - Objek data yang akan disimpan.
-     * @returns {Promise<void>}
+     * Menyimpan data (overwrite by id)
      */
     async saveData(storeName, id, data) {
-        if (!this.db) throw new Error("Database belum diinisialisasi.");
-
-        const transaction = this.db.transaction(storeName, 'readwrite');
-        const store = transaction.objectStore(storeName);
-        const request = store.put({ id: id, data: data }); // Struktur data tetap {id, data}
+        if (!this.db) throw new Error('Database belum diinisialisasi.');
+        const tx = this.db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        // Simpan data dengan menyertakan ID di dalam objek data itu sendiri untuk konsistensi
+        const dataToStore = { ...data, id: id };
+        const request = store.put(dataToStore);
         return this._promisifyRequest(request);
     },
 
     /**
-     * FUNGSI KUNCI: Menggabungkan data baru dengan data lama yang sudah ada.
-     * @param {string} storeName - Nama Object Store.
-     * @param {string} id - ID unik untuk draf.
-     * @param {object} newData - Objek data baru dari form saat ini.
-     * @returns {Promise<void>}
+     * Menggabungkan data lama dan baru
      */
     async updateData(storeName, id, newData) {
-        const existingData = await this.restoreData(storeName, id) || {};
-        // Gabungkan data lama dengan data baru, data baru akan menimpa jika key sama
-        const mergedData = { ...existingData, ...newData };
-        return this.saveData(storeName, id, mergedData);
+        const oldData = await this.restoreData(storeName, id) || {};
+        const merged = { ...oldData, ...newData };
+        return this.saveData(storeName, id, merged);
     },
 
     /**
-     * Mengambil data draf dari IndexedDB.
-     * @param {string} storeName - Nama Object Store.
-     * @param {string} id - ID unik draf yang ingin diambil.
-     * @returns {Promise<object|null>}
+     * Mengambil data dari store berdasarkan id
      */
     async restoreData(storeName, id) {
         if (!this.db || !id) return null;
-
-        const transaction = this.db.transaction(storeName, 'readonly');
-        const store = transaction.objectStore(storeName);
+        const tx = this.db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
         const result = await this._promisifyRequest(store.get(id));
-
-        // Kembalikan hanya bagian 'data' dari objek yang disimpan
-        return result ? result.data : null;
+        return result ? result : null; // Langsung return seluruh objek
     },
 
     /**
-     * Mengkonversi FormData menjadi objek JavaScript, dengan penanganan khusus
-     * untuk checkbox ganda.
-     * @private
-     * @param {FormData} formData
-     * @returns {object}
+     * FUNGSI BARU: Mengambil semua data dari sebuah store.
+     * @param {string} storeName - Nama Object Store
+     * @returns {Promise<any[]>} - Sebuah array dari semua objek data.
+     */
+    async getAll(storeName) {
+        if (!this.db) throw new Error("Database belum diinisialisasi.");
+        const transaction = this.db.transaction(storeName, 'readonly');
+        const store = transaction.objectStore(storeName);
+        const request = store.getAll();
+        return this._promisifyRequest(request); // Hasilnya sudah berupa array objek
+    },
+
+    /**
+     * Konversi FormData ke objek JavaScript
+     * (termasuk penanganan checkbox & field ganda)
      */
     _formDataToObject(formData) {
-        const dataObject = {};
-        // Gunakan getAll untuk menangani input dengan nama yang sama (misal, checkbox)
+        const data = {};
         const keys = [...new Set(formData.keys())];
 
         keys.forEach(key => {
             const values = formData.getAll(key);
-            if (values.length > 1) {
-                // Jika ada lebih dari satu nilai, simpan sebagai array
-                dataObject[key] = values;
-            } else {
-                // Jika hanya satu nilai, simpan sebagai string biasa
-                dataObject[key] = values[0];
-            }
+            data[key] = values.length > 1 ? values : values[0];
         });
 
-        return dataObject;
+        return data;
     },
 
     /**
-     * Menjalankan auto-save yang secara otomatis MENGGABUNGKAN data.
-     * @param {HTMLFormElement} formElement - Elemen form yang akan dipantau.
-     * @param {function(): string} getIdCallback - Fungsi untuk mendapatkan ID unik draf.
-     * @param {string} storeName - Nama Object Store tujuan.
+     * Auto-save form setiap ada perubahan input
      */
     setupAutoSave(formElement, getIdCallback, storeName) {
-        formElement.addEventListener('input', async (event) => {
+        formElement.addEventListener('input', async () => {
             const formData = new FormData(formElement);
-            // PERBAIKAN: Gunakan fungsi konversi khusus yang menangani checkbox ganda
-            const dataObject = this._formDataToObject(formData);
-
+            const data = this._formDataToObject(formData);
             const id = getIdCallback();
+
             if (id) {
                 try {
-                    // Menggunakan 'updateData' agar data lama tidak hilang
-                    await this.updateData(storeName, id, dataObject);
-                    console.log(`Auto-update berhasil ke '${storeName}' untuk ID: ${id}`);
-                } catch (error) {
-                    console.error(`Auto-update gagal untuk ID: ${id}`, error);
+                    await this.updateData(storeName, id, data);
+                    console.log(`💾 Auto-save ke '${storeName}' untuk ID: ${id}`);
+                } catch (err) {
+                    console.error(`Auto-save gagal (${storeName} / ${id})`, err);
                 }
             }
         });
     },
 
     /**
-     * Mengisi form HTML dari objek data.
-     * @param {HTMLFormElement} formElement - Elemen form yang akan diisi.
-     * @param {object} data - Objek data dari IndexedDB.
+     * Menghapus 1 data berdasarkan ID dari store tertentu.
+     * @param {string} storeName - Nama Object Store
+     * @param {string} id - ID data yang ingin dihapus
+    */
+    async deleteData(storeName, id) {
+        if (!this.db) throw new Error("Database belum diinisialisasi.");
+        const transaction = this.db.transaction(storeName, 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.delete(id);
+        return this._promisifyRequest(request);
+    },
+
+    /**
+     * Menghapus seluruh isi store (semua record dihapus)
+     * @param {string} storeName - Nama Object Store
+    */
+    async clearStore(storeName) {
+        if (!this.db) throw new Error("Database belum diinisialisasi.");
+        const transaction = this.db.transaction(storeName, 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.clear();
+        return this._promisifyRequest(request);
+    },
+
+    /**
+     * Mengisi form HTML dari objek data
      */
     async restoreToForm(formElement, data) {
         if (!data) return;
 
         for (const key in data) {
-            if (Object.prototype.hasOwnProperty.call(data, key)) {
-                const value = data[key];
-                const fields = formElement.querySelectorAll(`[name="${key}"]`);
+            if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+            const value = data[key];
+            const fields = formElement.querySelectorAll(`[name="${key}"]`);
 
-                fields.forEach(field => {
-                    if (field.type === 'radio') {
-                        // Untuk radio, cek value-nya
-                        if (field.value === value) {
-                            field.checked = true;
-                        }
-                    } else if (field.type === 'checkbox') {
-                        // PERBAIKAN: Logika yang lebih andal untuk checkbox
-                        // Sekarang sudah sinkron dengan cara penyimpanan data
-                        if (Array.isArray(value)) {
-                            // Jika data adalah array (multiple checkbox)
-                            if (value.includes(field.value)) {
-                                field.checked = true;
-                            }
-                        } else {
-                            // Jika data adalah string (single checkbox)
-                            if (field.value === value) {
-                                field.checked = true;
-                            }
-                        }
+            fields.forEach(field => {
+                if (field.type === 'radio') {
+                    field.checked = (field.value === value);
+                } else if (field.type === 'checkbox') {
+                    if (Array.isArray(value)) {
+                        field.checked = value.includes(field.value);
                     } else {
-                        // Untuk input lain (text, select, textarea, dll)
-                        field.value = value;
+                        field.checked = (field.value === value);
                     }
-                });
-            }
+                } else {
+                    field.value = value ?? '';
+                }
+            });
         }
     }
 };

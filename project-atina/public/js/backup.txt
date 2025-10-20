@@ -1,0 +1,147 @@
+/**
+ * idb-inspeksi.js
+ * Pustaka pembantu khusus untuk menangani IndexedDB
+ * untuk draft Inspeksi dan Monitoring.
+ */
+const idbInspeksi = {
+    db: null,
+    dbName: 'InspeksiMonitoringDB',
+    // ▼▼▼ PERUBAHAN 1: Naikkan versi database ▼▼▼
+    version: 2,
+
+    _promisifyRequest(request) {
+        return new Promise((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+    },
+
+    async init(requiredStores = []) {
+        if (this.db) {
+            return;
+        }
+
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open(this.dbName, this.version);
+
+            request.onerror = (event) => {
+                console.error(`IndexedDB error: ${event.target.errorCode}`);
+                reject(`IndexedDB error: ${event.target.errorCode}`);
+            };
+
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                requiredStores.forEach(storeName => {
+                    if (!db.objectStoreNames.contains(storeName)) {
+                        // ▼▼▼ PERUBAHAN 2: Hapus 'keyPath' ▼▼▼
+                        db.createObjectStore(storeName);
+                        console.log(`Object store '${storeName}' dibuat di DB '${this.dbName}'.`);
+                    }
+                });
+            };
+
+            request.onsuccess = (event) => {
+                this.db = event.target.result;
+                console.log(`IndexedDB '${this.dbName}' berhasil dibuka.`);
+
+                const missingStores = requiredStores.filter(name => !this.db.objectStoreNames.contains(name));
+                if (missingStores.length > 0) {
+                    console.error(`Inisialisasi gagal: Object store berikut tidak ditemukan: ${missingStores.join(', ')}`);
+                    return reject(`Object store yang dibutuhkan tidak ada: ${missingStores.join(', ')}`);
+                }
+
+                resolve();
+            };
+        });
+    },
+
+    /**
+     * Menyimpan data.
+     */
+    async saveData(storeName, id, data) {
+        if (!this.db) throw new Error("Database belum diinisialisasi.");
+
+        const transaction = this.db.transaction(storeName, 'readwrite');
+        const store = transaction.objectStore(storeName);
+
+        // ▼▼▼ PERUBAHAN 3: Sederhanakan cara penyimpanan ▼▼▼
+        // Simpan objek 'data' secara langsung dengan 'id' sebagai kuncinya.
+        const request = store.put(data, id);
+
+        return this._promisifyRequest(request);
+    },
+
+    /**
+     * FUNGSI KUNCI: Menggabungkan data baru dengan data lama.
+     */
+    async updateData(storeName, id, newData) {
+        const existingData = await this.restoreData(storeName, id) || {};
+        const mergedData = { ...existingData, ...newData };
+        // saveData sudah diperbaiki, jadi baris ini sekarang berfungsi dengan benar.
+        return this.saveData(storeName, id, mergedData);
+    },
+
+    /**
+     * Mengambil data draf dari IndexedDB.
+     */
+    async restoreData(storeName, id) {
+        if (!this.db || !id) return null;
+
+        const transaction = this.db.transaction(storeName, 'readonly');
+        const store = transaction.objectStore(storeName);
+        const result = await this._promisifyRequest(store.get(id));
+
+        // ▼▼▼ PERUBAHAN 4: Kembalikan hasil secara langsung ▼▼▼
+        return result || null;
+    },
+
+    // (Fungsi lainnya seperti _formDataToObject, setupAutoSave, restoreToForm, dll. tidak perlu diubah)
+    // ...SALIN SEMUA FUNGSI LAINNYA DARI FILE LAMA ANDA KE SINI...
+
+    // Contoh fungsi lain yang harus tetap ada:
+    _formDataToObject(formData) {
+        const dataObject = {};
+        const keys = [...new Set(formData.keys())];
+        keys.forEach(key => {
+            const values = formData.getAll(key);
+            if (values.length > 1) {
+                dataObject[key] = values;
+            } else {
+                dataObject[key] = values[0];
+            }
+        });
+        return dataObject;
+    },
+
+    setupAutoSave(formElement, getIdCallback, storeName) {
+        formElement.addEventListener('input', async (event) => {
+            const formData = new FormData(formElement);
+            const dataObject = this._formDataToObject(formData);
+            const id = getIdCallback();
+            if (id) {
+                try {
+                    await this.updateData(storeName, id, dataObject);
+                    console.log(`Auto-update berhasil ke '${storeName}' untuk ID: ${id}`);
+                } catch (error) {
+                    console.error(`Auto-update gagal untuk ID: ${id}`, error);
+                }
+            }
+        });
+    },
+
+    async restoreToForm(formElement, data) {
+        if (!data) return;
+        // ... (seluruh isi fungsi ini tidak perlu diubah)
+    },
+
+    // Fungsi untuk menghapus draf (PENTING untuk step 3)
+    async deleteData(storeName, id) {
+        if (!this.db) throw new Error("Database belum diinisialisasi.");
+
+        const transaction = this.db.transaction(storeName, 'readwrite');
+        const store = transaction.objectStore(storeName);
+        const request = store.delete(id);
+
+        return this._promisifyRequest(request);
+    }
+};

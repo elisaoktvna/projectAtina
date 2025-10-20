@@ -1,5 +1,4 @@
 <aside id="sidebar" class="sidebar">
-
     <ul class="sidebar-nav" id="sidebar-nav">
 
         <li class="nav-item">
@@ -9,7 +8,6 @@
                 <span>Dashboard</span>
             </a>
         </li>
-
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
 
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
@@ -37,9 +35,9 @@
                 <ul id="setting-nav" class="nav-content collapse {{ Request::is('setting*') ? 'show' : '' }}"
                     data-bs-parent="#sidebar-nav">
                     <li>
-                        {{-- Sebaiknya href diubah menjadi /setting/pengguna agar konsisten dengan pengecekan active --}}
-                        <a href="/pengguna"
-                            class="nav-link d-flex align-items-center {{ Request::is('setting/pengguna') ? 'active' : '' }}">
+                        {{-- Menggunakan helper route() untuk memanggil rute bernama 'pengguna.index' --}}
+                        <a href="{{ route('pengguna.index') }}" {{-- Menggunakan Route::is() agar menu tetap aktif di halaman create/edit --}}
+                            class="nav-link d-flex align-items-center {{ Route::is('pengguna.*') ? 'active' : '' }}">
                             <i class="bi bi-people me-2"></i><span>Pengguna</span>
                         </a>
                     </li>
@@ -106,7 +104,7 @@
 
                     {{-- Menu Inspeksi - Mengarah ke step 1 sebagai halaman awal --}}
                     <li>
-                        <a href="{{ route('inspeksi.step1.create') }}"
+                        <a href="{{ route('inspeksi.index') }}"
                             class="nav-link d-flex align-items-center {{ Route::is('inspeksi.*') ? 'active' : '' }}">
                             <i class="bi bi-journal-check me-2"></i>
                             <span>Form Inspeksi Routin</span>

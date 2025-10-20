@@ -320,7 +320,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pengelola:</strong>
-                                        <p class="mb-1">{{ $registration->draft_data['nama_pengelola_hadir'] ?? 'N/A' }}
+                                        <p class="mb-1">{{ $registration->draft_data['nama_petani'] ?? 'N/A' }}
                                         </p>
                                         @if (!empty($registration->draft_data['ttd_hadir']))
                                             <img src="{{ $registration->draft_data['ttd_hadir'] }}" class="img-thumbnail"
@@ -330,7 +330,7 @@
                                 </div>
 
                                 {{-- Bagian 2: Operasional --}}
-                                <h4>2. Operasional</h4>
+                                <h4>2. Operasional</h4> 
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-sm table-borderless">
@@ -505,7 +505,7 @@
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pendega:</strong>
-                                        <p class="mb-1">{{ $registration->draft_data['nama_pendega_hadir'] ?? 'N/A' }}
+                                        <p class="mb-1">{{ $registration->draft_data['nama_pendega'] ?? 'N/A' }}
                                         </p>
                                         @if (!empty($registration->draft_data['ttd_pendega_step4']))
                                             <img src="{{ $registration->draft_data['ttd_pendega_step4'] }}"

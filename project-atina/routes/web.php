@@ -11,6 +11,7 @@ use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
 use App\Http\Controllers\Inspektur\Registration\Step2Controller;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
+use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 /*
@@ -192,6 +194,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
 
     // mulai inpeksi
     Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
+        Route::get('/inspeksi', [InspectionController::class, 'index'])->name('index');
 
         // Route untuk menampilkan halaman form step 1, 2, dan 3
         Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
@@ -203,14 +206,46 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
 
         // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
-        // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+        Route::post('/', [InspectionController::class, 'store'])->name('store');
     });
     // end
 
-    //Kesepakatan Standar
+    //Kesepakatan Standar 1
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
+    // 2
+    Route::get('/kesepakatan2', [Kesepakatan1Controller::class, 'index2'])->name('kesepakatan2.index2');
+    Route::post('/kesepakatan2/pdf', [Kesepakatan1Controller::class, 'store2'])->name('kesepakatan2.store2');
+
+    // 3
+    Route::get('/kesepakatan3', [Kesepakatan1Controller::class, 'index3'])->name('kesepakatan3.index3');
+    Route::post('/kesepakatan3/pdf', [Kesepakatan1Controller::class, 'store3'])->name('kesepakatan3.store3');
+
+    // 4
+    Route::get('/kesepakatan4', [Kesepakatan1Controller::class, 'index4'])->name('kesepakatan4.index4');
+    Route::post('/kesepakatan4/pdf', [Kesepakatan1Controller::class, 'store4'])->name('kesepakatan4.store4');
+
+    //5
+    Route::get('/kesepakatan5', [Kesepakatan1Controller::class, 'index5'])->name('kesepakatan5.index5');
+    Route::post('/kesepakatan5/pdf', [Kesepakatan1Controller::class, 'store5'])->name('kesepakatan5.store5');
+
+    //6
+    Route::get('/kesepakatan6', [Kesepakatan1Controller::class, 'index6'])->name('kesepakatan6.index6');
+    Route::post('/kesepakatan6/pdf', [Kesepakatan1Controller::class, 'store6'])->name('kesepakatan6.store6');
+
+    //7
+    Route::get('/kesepakatan7', [Kesepakatan1Controller::class, 'index7'])->name('kesepakatan7.index7');
+    Route::post('/kesepakatan7/pdf', [Kesepakatan1Controller::class, 'store7'])->name('kesepakatan7.store7');
+
+
+
+
+
+
+Route::middleware(['auth', 'role:inspektur_admin'])->prefix('inspektur')->group(function () {
+    // ... rute admin lain
+    Route::resource('pengguna', PenggunaController::class);
 });
 
 Route::resource('regencies', RegencyController::class)->except(['show']);
@@ -218,6 +253,46 @@ Route::resource('regencies', RegencyController::class)->except(['show']);
 Route::resource('villages', VillagesController::class)->except(['show']);
 Route::get('/get-subdistricts/{regency_id}', [App\Http\Controllers\VillagesController::class, 'getSubdistricts']);
 
+
+
+});
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(function () {
+    Route::prefix('inspeksi-approval')->name('inspeksi.approval.')->group(function () {
+        // Menampilkan daftar laporan yang butuh persetujuan (status='pending')
+        // URL: /inspeksi-approval
+        Route::get('/', [InspectionApprovalController::class, 'index'])->name('index');
+
+        // Menampilkan halaman detail satu laporan untuk ditinjau
+        // URL: /inspeksi-approval/123/review (123 adalah ID inspeksi)
+        Route::get('/{inspection}/review', [InspectionApprovalController::class, 'show'])->name('show');
+
+        // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
+        // URL: /inspeksi-approval/123/approve
+        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+
+        // Route untuk memproses penolakan
+        // URL: /inspeksi-approval/123/reject
+        Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+    });
+});
+
+// kesepakatan Standar2
+
+
+
+
+
+//route untuk pdf sementara
+Route::get('/registration/step1/preview', [Step1Controller::class, 'preview'])->name('registration.step1.preview');
+Route::get('/registration/step2/preview', [Step2Controller::class, 'preview'])->name('registration.step2.preview');
+Route::get('/registration/step3/preview', [Step3Controller::class, 'preview'])->name('registration.step3.preview');
+Route::get('/registration/step4/preview', [Step4Controller::class, 'preview'])->name('registration.step4.preview');
+Route::post('/registration/step5/preview', [Step5Controller::class, 'preview'])->name('registration.step5.previewPdf');
+Route::get('/registration/step6/preview', [Step6Controller::class, 'preview'])->name('registration.step6.preview');
+Route::get('/registration/step7/preview', [Step7Controller::class, 'preview'])->name('registration.step7.preview');
+Route::get('/registration/step8/preview', [Step8Controller::class, 'preview'])->name('registration.step8.preview');
+Route::get('/registration/step9/preview', [Step9Controller::class, 'preview'])->name('registration.step9.preview');
 
 
 

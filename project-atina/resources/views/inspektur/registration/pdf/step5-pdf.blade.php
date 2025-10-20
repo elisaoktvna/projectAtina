@@ -1,7 +1,7 @@
 <style>
     /* CSS KHUSUS UNTUK STEP 5 SESUAI CONTOH ANDA */
     @page { margin: 15mm; }
-    body { font-family: "Times New Roman", Times, serif; font-size: 11px; }
+    body { font-family: "Times New Roman", Times, serif; font-size: 13px; }
     table { border-collapse: collapse; width: 100%; margin-bottom: 15px; }
     th, td { border: 1px solid #000; padding: 4px; font-size: 11px; vertical-align: top; }
     th { text-align: center; font-weight: bold; }
@@ -22,7 +22,12 @@
 
     <div class="section-title">• Tebar Benih</div>
 
-    <div class="sub-title">➔ Windu (yang sudah ditebar dan rencana)</div>
+    <div class="sub-title" style="margin-left: 20px;">
+        <span style="font-family: 'DejaVu Sans';">➤</span>
+        <span style="font-family: 'Times New Roman', Times, serif; font-weight: bold;"> Windu </span>
+        <span style="font-family: 'Times New Roman', Times, serif; font-weight: normal;">(yang sudah ditebar dan rencana)</span>
+    </div>
+
     <table>
         <thead>
             <tr>
@@ -55,7 +60,11 @@
         </tbody>
     </table>
 
-    <div class="sub-title">➔ Bandeng (yang sudah ditebar dan rencana)</div>
+    <div class="sub-title" style="margin-left: 20px;">
+        <span style="font-family: 'DejaVu Sans';">➤</span>
+        <span style="font-family: 'Times New Roman', Times, serif; font-weight: bold;"> Bandeng </span>
+        <span style="font-family: 'Times New Roman', Times, serif; font-weight: normal;">(yang sudah ditebar dan rencana)</span>
+    </div>
     <table>
         <thead>
             <tr>
@@ -85,7 +94,10 @@
         </tbody>
     </table>
 
-    <div class="section-title">• Pengeringan (yang sudah dilakukan dan rencana)</div>
+    <div class="section-title">
+        <span style="font-weight: bold;">• Pengeringan </span>
+        <span style="font-weight: normal;">(yang sudah dilakukan dan rencana)</span>
+    </div>
     <table>
         <thead>
             <tr>
