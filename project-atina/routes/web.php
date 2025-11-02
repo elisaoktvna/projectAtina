@@ -3,6 +3,8 @@
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RegencyController;
+use App\Http\Controllers\VillagesController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
@@ -155,6 +157,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
 });
 
+<<<<<<< Updated upstream
 Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
     Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
         Route::get('/', [SubdistrictController::class, 'index'])->name('index');
@@ -164,6 +167,15 @@ Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
         Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
         Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
     });
+=======
+Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
+    Route::get('/kecamatan', [SubdistrictController::class, 'index'])->name('index');
+    Route::get('/addKecamatan', [SubdistrictController::class, 'create'])->name('create');
+    Route::post('/', [SubdistrictController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [SubdistrictController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
+    Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
+>>>>>>> Stashed changes
 });
 
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
@@ -247,6 +259,13 @@ Route::middleware(['auth', 'role:inspektur_admin'])->prefix('inspektur')->group(
     // ... rute admin lain
     Route::resource('pengguna', PenggunaController::class);
 });
+
+Route::resource('regencies', RegencyController::class)->except(['show']);
+
+Route::resource('villages', VillagesController::class)->except(['show']);
+Route::get('/get-subdistricts/{regency_id}', [App\Http\Controllers\VillagesController::class, 'getSubdistricts']);
+
+
 
 });
 
