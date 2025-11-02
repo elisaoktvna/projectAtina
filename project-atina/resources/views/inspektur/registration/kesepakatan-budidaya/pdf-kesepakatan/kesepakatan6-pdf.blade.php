@@ -1,14 +1,4 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Kesepakatan Budidaya - Tahap 6 (Sosial)</title>
     <style>
-        @page {
-            size: A4 landscape;
-            margin: 50px 20px;
-        }
-
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11px;
@@ -65,11 +55,13 @@
          .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
-    </style>
-</head>
-<body>
+    .page-sheet {
+        page-break-after: always;
+    }
+   </style>
 
     <!-- Header -->
+    <div class="page-sheet">
     <table class="header-table">
         <tr>
             <td style="width:18%; text-align:center; vertical-align:middle;">
@@ -155,12 +147,14 @@
                 <td>
                     <ul>
                         <li>Semua pekerja resmi dan mendapat upah layak.</li>
-                        <li>
+                         <li>
                             Sistem pengupahan dengan: <em>(coret yang tidak perlu)</em><br>
-                            Bulanan/harian : Rp {{ $data->upah_nominal ?? '................' }} / {{ $data->upah_periode ?? '...........' }}<br>
-                            Persentase hasil: Udang {{ $data->persen_udang ?? '...' }}% ({{ ucfirst($data->jenis_udang ?? '...') }});
-                            Ikan {{ $data->persen_ikan ?? '...' }}% ({{ ucfirst($data->jenis_ikan ?? '...') }})<br>
-                            Lainnya: {{ $data->lainnya ?? '.............................................................' }}
+
+                            {{-- INI BAGIAN PENTINGNYA: Memanggil data sebagai Array $data['nama_input'] --}}
+                            Bulanan/harian : Rp {{ $data['upah_nominal'] ?? '................' }} / {{ $data['upah_periode'] ?? '...........' }}<br>
+                            Persentase hasil: Udang {{ $data['persen_udang'] ?? '...' }}% ({{ ucfirst($data['jenis_udang'] ?? '...') }});
+                            Ikan {{ $data['persen_ikan'] ?? '...' }}% ({{ ucfirst($data['jenis_ikan'] ?? '...') }})<br>
+                            Lainnya: {{ $data['lainnya'] ?? '.............................................................' }}
                         </li>
                         <li>Sistem pinjaman disepakati antar pemberi dan penerima kerja dalam dokumen terpisah.</li>
                         <li>Pekerja mendapat Jaminan Kesehatan.</li>
@@ -239,5 +233,4 @@
             </tr>
         </table>
     </div>
-</body>
-</html>
+    </div>

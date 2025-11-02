@@ -208,6 +208,8 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     });
     // end
 
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
     //Kesepakatan Standar 1
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
@@ -235,7 +237,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     //7
     Route::get('/kesepakatan7', [Kesepakatan1Controller::class, 'index7'])->name('kesepakatan7.index7');
     Route::post('/kesepakatan7/pdf', [Kesepakatan1Controller::class, 'store7'])->name('kesepakatan7.store7');
-
+});
 
 
 
