@@ -231,6 +231,52 @@
         }
     }
 
+    async function renameAllDraftsForReg(oldReg, newReg) {
+        if (!oldReg || !newReg) return Promise.reject("REG lama dan baru tidak valid.");
+
+        try {
+            ensureDBInitialized();
+            const storeNames = Array.from(db.objectStoreNames);
+            const tx = db.transaction(storeNames, "readwrite");
+            let promises = [];
+
+            for (const storeName of storeNames) {
+                const store = tx.objectStore(storeName);
+
+                // 1. Ambil data dengan kunci lama
+                const getRequest = store.get(oldReg);
+
+                const processPromise = new Promise((resolve, reject) => {
+                    getRequest.onsuccess = () => {
+                        const data = getRequest.result;
+                        if (data) {
+                            // 2. Hapus draf lama
+                            store.delete(oldReg);
+
+                            // 3. Ubah properti 'reg' di dalam objek data
+                            data.reg = newReg;
+
+                            // 4. Simpan kembali data yang sudah diubah (IndexedDB akan menggunakan keyPath 'reg' yang baru)
+                            store.put(data);
+                        }
+                        resolve();
+                    };
+                    getRequest.onerror = (event) => reject(event.target.error);
+                });
+                promises.push(processPromise);
+            }
+
+            // Tunggu semua operasi get, delete, dan put selesai
+            await Promise.all(promises);
+            console.log(`Semua draf untuk REG ${oldReg} berhasil diubah menjadi ${newReg}.`);
+            return Promise.resolve();
+
+        } catch (error) {
+            console.error(`Gagal mengubah nama draf dari ${oldReg} ke ${newReg}:`, error);
+            return Promise.reject(error);
+        }
+    }
+
     // FUNGSI BARU: MENDAPATKAN SEMUA OBJEK DATA DARI SEBUAH STORE
     function getAllDrafts(storeName) {
         return new Promise((resolve, reject) => {
@@ -247,6 +293,6 @@
         });
     }
 
-    global.idb = { initDraft, saveDraft, getDraft, getCombinedDraft, restoreDraftToForm, setupAutoSave, setupSignaturePad, getAllDraftKeys, deleteDatabase, deleteAllDraftsForReg, getAllDrafts };
+    global.idb = { initDraft, saveDraft, getDraft, getCombinedDraft, restoreDraftToForm, setupAutoSave, setupSignaturePad, getAllDraftKeys, deleteDatabase, deleteAllDraftsForReg, getAllDrafts, renameAllDraftsForReg };
 
 })(window);

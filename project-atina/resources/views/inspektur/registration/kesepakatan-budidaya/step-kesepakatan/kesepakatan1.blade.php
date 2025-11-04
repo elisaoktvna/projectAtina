@@ -38,9 +38,9 @@
                     <tr>
                         <td style="border:1px solid black; width:5%;">No</td>
                         <td style="border:1px solid black; width:20%;">TAHAPAN</td>
-                        <td style="border:1px solid black; width:25%;">STANDAR</td>
-                        <td style="border:1px solid black; width:25%;">DILARANG</td>
-                        <td style="border:1px solid black; width:25%;">SANKSI</td>
+                        <td style="border:1px solid black; width:30%;">STANDAR</td>
+                        <td style="border:1px solid black; width:15%;">DILARANG</td>
+                        <td style="border:1px solid black; width:30%;">SANKSI</td>
                     </tr>
                 </thead>
 
@@ -144,46 +144,25 @@
                         </td>
                         <td style="border:1px solid black; padding:8px; background:#ffffff;">
                             Pembasmian hama predator apabila diperlukan menggunakan bahan tidak berbahaya untuk lingkungan,
-                            seperti: <br>
-                            <div style="padding-left:12px;">
-                                ∎ Saponin (berasal dari biji teh)<br>
-                                ∎ Tembakau <br>
-                                ∎ Tuba <br>
-                            </div>
-                            Penggunaan selain bahan diatas harus melalui ijin
+                            seperti:
                         </td>
                         <td style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top; ">
                             Bahan penunjang selain yang dicantumkan dikolom rekomendasi, termasuk:
-                            <div style="padding-left:12px;">
-                                ∎ Akodan®, Tiodan®, Bristan® dan Jenis pestisida lainnya.<br>
-                                ∎ Decis®, Pegasus®, dan Jenis insektisida lainnya<br>
-                                ∎ Sianida <br>
-                                ∎ Bahan kimia sintetis lainnya
                         </td>
                         <td style="border:1px solid black; padding:8px; background:#ffffff;  vertical-align:top;">
                             Penggunaan bahan yang dilarang: <br>
                             <div style="padding-left:12px;">
                                 ∎ <i><b>Sanksi Kategori Kritis</b></i><br>
-                                ∎ Dikeluarkan dari anggota tambak ATINA.<br>
-                                ∎ Berlaku pararel produksi²<br>
-                            </div>
-                            Untuk menjadi anggota:<br>
-                            <div style="padding-left:12px;">
-                                ∎ Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang.<br>
-                                ∎ Membuat surat pernyataan.<br>
-                                ∎ Dilakukan inspeksi awal.
-                            </div>
                         </td>
                     </tr>
                 </tbody>
             </table>
-            <div class="d-flex justify-content-end mt-4 gap-2">
-        <button type="submit" name="action" value="save" class="btn btn-success">
-            Cetak PDF
-        </button>
-        <button type="submit" name="action" value="pdf" class="btn btn-primary">
-            Next
-        </button>
-    </div>
+
+            {{-- button --}}
+           <div class="d-flex justify-content-end mt-4 gap-2">
+    <button type="submit" class="btn btn-primary">
+        Lanjut
+    </button>
+</div>
 </form>
         @endsection

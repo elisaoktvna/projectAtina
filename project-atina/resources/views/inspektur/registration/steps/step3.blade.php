@@ -12,7 +12,7 @@
             <form id="form-step3" class="row g-3" method="POST" action="{{ route('registration.step3.store') }}" novalidate>
                 @csrf
 
-                {{-- Bagian 1: Detail Inspeksi --}}
+                {{-- vb;Bagian 1: Detail Inspeksi --}}
                 <strong>1. Detail dari Inspeksi</strong>
                 <table class="table table-bordered align-middle">
                     <tr>
@@ -80,7 +80,7 @@
                     <tr>
                         <td colspan="3">
                             <label class="form-label">Pengambil Keputusan dalam Manajemen Lahan</label><br>
-                            @foreach(['pengelola', 'anemer', 'pendega', 'kwintalan'] as $role)
+                            @foreach (['pengelola', 'anemer', 'pendega', 'kwintalan'] as $role)
                                 <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox"
                                         name="keputusan[]" value="{{ $role }}"><label
                                         class="form-check-label">{{ ucfirst($role) }}</label></div>
@@ -102,7 +102,7 @@
                                             class="form-label">Keterangan Lainnya</label><input type="text"
                                             class="form-control" name="status_tanah_lainnya"></div>
                                     <label class="form-label mt-2">Cara Pembuktian:</label><br>
-                                    @foreach(['fotokopi' => 'Fotokopi', 'bppn' => 'Konfirmasi dari BPPN'] as $val => $label)
+                                    @foreach (['fotokopi' => 'Fotokopi', 'bppn' => 'Konfirmasi dari BPPN'] as $val => $label)
                                         <div class="form-check"><input class="form-check-input" type="checkbox"
                                                 name="pembuktian[]" value="{{ $val }}"><label
                                                 class="form-check-label">{{ $label }}</label></div>
@@ -112,8 +112,8 @@
                                     <div class="row mt-2">
                                         <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input
                                                 type="number" class="form-control" name="luas" readonly></div>
-                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input type="number"
-                                                class="form-control" name="tahun_dibuka"></div>
+                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input
+                                                type="number" class="form-control" name="tahun_dibuka"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -129,8 +129,8 @@
                                             class="form-label">Nama Perusahaan</label><input type="text"
                                             class="form-control" name="nama_perusahaan"></div>
                                     <div class="mt-2" id="sewa_wrapper" style="display:none;">
-                                        <label class="form-label">Disewa dari</label><input type="text" class="form-control"
-                                            name="disewa_dari">
+                                        <label class="form-label">Disewa dari</label><input type="text"
+                                            class="form-control" name="disewa_dari">
                                         <label class="form-label mt-2">Masa Sewa</label>
                                         <div class="row">
                                             <div class="col"><input type="date" class="form-control"
@@ -152,8 +152,8 @@
                                         class="form-control" name="hatchery_pl">
                                     <label class="form-label mt-1">b) Gelondongan</label><input type="text"
                                         class="form-control" name="gelondongan">
-                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input type="text"
-                                        class="form-control" name="nener">
+                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input
+                                        type="text" class="form-control" name="nener">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Penjualan</label>
@@ -166,8 +166,8 @@
                                     <div id="penjualanLainnyaWrapper" style="display: none; margin-top:10px;"><label
                                             class="form-label">Sebutkan Lainnya</label><input type="text"
                                             class="form-control" name="penjualan_lainnya"></div>
-                                    <label class="form-label mt-2">Jelaskan cara & metode penjualan</label><textarea
-                                        class="form-control mt-2" name="penjualan_keterangan"></textarea>
+                                    <label class="form-label mt-2">Jelaskan cara & metode penjualan</label>
+                                    <textarea class="form-control mt-2" name="penjualan_keterangan"></textarea>
                                 </div>
                             </div>
                         </td>
@@ -177,29 +177,82 @@
                 {{-- Bagian 3: Pencatatan --}}
                 <strong class="mt-4">3. Pencatatan</strong>
                 <table class="table table-bordered">
+                    {{-- GANTI KODE <TR> UNTUK PERTANYAAN (a) DENGAN INI --}}
                     <tr>
                         <td>
                             <label class="form-label">a) Apakah pembelian barang seperti benih, kapur, pupuk
                                 dicatat?</label><br>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                    name="pencatatan_pembelian" value="tidak"><label class="form-check-label">Tidak</label>
+
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
+                                    value="tidak" id="pembelian_tidak">
+                                <label class="form-check-label" for="pembelian_tidak">Tidak</label>
                             </div>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                    name="pencatatan_pembelian" value="ya"><label class="form-check-label">Ya</label></div>
-                            <input type="text" class="form-control mt-2" name="pencatatan_pembelian_keterangan"
-                                placeholder="Jelaskan bagaimana jika Ya">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
+                                    value="ya" id="pembelian_ya">
+                                <label class="form-check-label" for="pembelian_ya">Ya</label>
+                            </div>
+
+                            <div id="pencatatan_pembelian_wrapper"
+                                style="display: none; margin-top: 10px; padding: 10px; border: 1px dashed #ccc; border-radius: 5px;">
+                                <label class="form-label">Jelaskan bagaimana:</label>
+                                <input type="text" class="form-control" name="pencatatan_pembelian_keterangan"
+                                    placeholder="Jelaskan bagaimana jika Ya">
+
+                                <label class="form-label mt-2">Upload Bukti Catatan Kertas (Opsional):</label>
+                                <input type="file" class="form-control form-control-sm" id="file_pembelian"
+                                    accept="image/*">
+
+                                <input type="hidden" name="pencatatan_pembelian_base64"
+                                    id="pencatatan_pembelian_base64">
+
+                                <div id="preview_pembelian_wrapper" class="mt-2"
+                                    style="display: none; position: relative; max-width: 150px;">
+                                    <img id="preview_pembelian_img" src="" alt="Preview" class="img-thumbnail">
+                                    <button type="button" id="clear_pembelian" class="btn btn-danger btn-sm"
+                                        style="position: absolute; top: 5px; right: 5px;">&times;</button>
+                                </div>
+                            </div>
                         </td>
                     </tr>
+
+                    {{-- GANTI KODE <TR> UNTUK PERTANYAAN (b) DENGAN INI --}}
                     <tr>
                         <td>
                             <label class="form-label">b) Apakah hasil panen/penjualan dicatat?</label><br>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                    name="pencatatan_penjualan" value="tidak"><label class="form-check-label">Tidak</label>
+
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
+                                    value="tidak" id="penjualan_tidak">
+                                <label class="form-check-label" for="penjualan_tidak">Tidak</label>
                             </div>
-                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                    name="pencatatan_penjualan" value="ya"><label class="form-check-label">Ya</label></div>
-                            <input type="text" class="form-control mt-2" name="pencatatan_penjualan_keterangan"
-                                placeholder="Jelaskan bagaimana jika Ya">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
+                                    value="ya" id="penjualan_ya">
+                                <label class="form-check-label" for="penjualan_ya">Ya</label>
+                            </div>
+
+                            <div id="pencatatan_penjualan_wrapper"
+                                style="display: none; margin-top: 10px; padding: 10px; border: 1px dashed #ccc; border-radius: 5px;">
+                                <label class="form-label">Jelaskan bagaimana:</label>
+                                <input type="text" class="form-control" name="pencatatan_penjualan_keterangan"
+                                    placeholder="Jelaskan bagaimana jika Ya">
+
+                                <label class="form-label mt-2">Upload Bukti Catatan Kertas (Opsional):</label>
+                                <input type="file" class="form-control form-control-sm" id="file_penjualan"
+                                    accept="image/*">
+
+                                <input type="hidden" name="pencatatan_penjualan_base64"
+                                    id="pencatatan_penjualan_base64">
+
+                                <div id="preview_penjualan_wrapper" class="mt-2"
+                                    style="display: none; position: relative; max-width: 150px;">
+                                    <img id="preview_penjualan_img" src="" alt="Preview" class="img-thumbnail">
+                                    <button type="button" id="clear_penjualan" class="btn btn-danger btn-sm"
+                                        style="position: absolute; top: 5px; right: 5px;">&times;</button>
+                                </div>
+                            </div>
                         </td>
                     </tr>
                 </table>
@@ -222,7 +275,8 @@
                             <div>
                                 <canvas id="signature-pad-hadir"
                                     style="border:1px solid #ccc; display:block; margin:0 auto;"></canvas>
-                                <button type="button" id="clear-hadir" class="btn btn-warning btn-sm mt-2">Hapus</button>
+                                <button type="button" id="clear-hadir"
+                                    class="btn btn-warning btn-sm mt-2">Hapus</button>
                                 <input type="hidden" name="ttd_hadir">
                             </div>
                         </td>
@@ -232,12 +286,15 @@
 
                 {{-- Tombol Navigasi --}}
                 <div class="d-flex justify-content-between mt-4">
-                    <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke
+                    <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i>
+                        Kembali ke
                         Step 2</button>
                     <div>
                         <button type="reset" class="btn btn-danger me-2">Reset</button>
-                        <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 
-                            <i class="bi bi-arrow-right"></i></button>
+                        <button type="button" class="btn btn-success me-2" id="btnPreview"><i
+                                class="bi bi-printer"></i> Cetak PDF</button>
+                        <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 <i
+                                class="bi bi-arrow-right"></i></button>
                     </div>
                 </div>
             </form>
@@ -249,78 +306,236 @@
     <script src="{{ asset('js/idb.js') }}"></script>
 
     <script>
-        document.addEventListener("DOMContentLoaded", async function () {
+        function setupFileUpload(fileInputId, hiddenInputId, previewWrapperId, previewImgId, clearBtnId) {
+            const fileInput = document.getElementById(fileInputId);
+            const hiddenInput = document.getElementById(hiddenInputId);
+            const previewWrapper = document.getElementById(previewWrapperId);
+            const previewImg = document.getElementById(previewImgId);
+            const clearBtn = document.getElementById(clearBtnId);
+
+            fileInput.addEventListener('change', e => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = re => {
+                    const base64 = re.target.result;
+                    hiddenInput.value = base64; // Simpan Base64 di input tersembunyi
+                    previewImg.src = base64;
+                    previewWrapper.style.display = 'block';
+
+                    // Picu auto-save dari idb.js
+                    hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                };
+                reader.readAsDataURL(file);
+            });
+
+            clearBtn.addEventListener('click', () => {
+                fileInput.value = null; // Hapus file dari input
+                hiddenInput.value = ''; // Hapus Base64
+                previewImg.src = '';
+                previewWrapper.style.display = 'none';
+
+                // Picu auto-save dari idb.js
+                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", async function() {
             const form = document.getElementById('form-step3');
             const storeName = "step3";
+
+            // ================== FUNGSI BARU UNTUK MENGATUR CANVAS ==================
+            function resizeCanvas(canvasElement) {
+                // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+
+                // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
+                // agar sesuai dengan lebar wadahnya (<td>)
+                canvasElement.width = canvasElement.offsetWidth * ratio;
+                canvasElement.height = canvasElement.offsetHeight * ratio;
+
+                // Skalakan konteks gambar agar goresan sesuai
+                canvasElement.getContext("2d").scale(ratio, ratio);
+            }
 
             // 1. Ambil 'reg' dari URL
             const urlParams = new URLSearchParams(window.location.search);
             const currentReg = urlParams.get('reg');
             if (!currentReg) {
-                Swal.fire({ title: 'Error!', text: 'Nomor Pendaftaran (REG) tidak ditemukan.', icon: 'error' })
-                    .then(() => { window.location.href = `{{ route('registration.step1.create') }}`; });
+                Swal.fire({
+                        title: 'Error!',
+                        text: 'Nomor Pendaftaran (REG) tidak ditemukan.',
+                        icon: 'error'
+                    })
+                    .then(() => {
+                        window.location.href = `{{ route('registration.step1.create') }}`;
+                    });
                 return;
             }
             const getCurrentReg = () => currentReg;
 
+            const canvasInspektur = document.getElementById("signature-pad-inspektur");
+            const canvasHadir = document.getElementById("signature-pad-hadir");
+
+            resizeCanvas(canvasInspektur);
+            resizeCanvas(canvasHadir);
+
             // 2. Setup Signature Pads
             const signaturePads = {
                 ttd_inspektur: {
-                    pad: new SignaturePad(document.getElementById("signature-pad-inspektur")),
+                    pad: new SignaturePad(canvasInspektur),
                     clearBtn: document.getElementById("clear-inspektur"),
                 },
                 ttd_hadir: {
-                    pad: new SignaturePad(document.getElementById("signature-pad-hadir")),
+                    pad: new SignaturePad(canvasHadir),
                     clearBtn: document.getElementById("clear-hadir"),
                 }
             };
 
-            function resizeCanvas(id, w, h) {
-                const canvas = document.getElementById(id);
-                canvas.width = w;   // ukuran asli (agar coretan sesuai kursor)
-                canvas.height = h;
-                canvas.style.width = w + "px";   // ukuran tampilan
-                canvas.style.height = h + "px";
-            }
+            //untuk tombol Cetak
+            document.getElementById("btnPreview").addEventListener("click", () => {
+                // Ambil semua data form
+                const formData = new FormData(form);
+                const query = new URLSearchParams(formData).toString();
 
-            // Atur ukuran canvas biar pas
-            resizeCanvas("signature-pad-inspektur", 400, 120);
-            resizeCanvas("signature-pad-hadir", 400, 120);
+                // Buka tab baru untuk preview PDF
+                window.open(`{{ route('registration.step3.preview') }}?${query}`, '_blank');
+            });
+
+
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();
             await idb.restoreDraftToForm(form, currentReg, ['step1', storeName], signaturePads);
 
+            setupFileUpload(
+                'file_pembelian',
+                'pencatatan_pembelian_base64',
+                'preview_pembelian_wrapper',
+                'preview_pembelian_img',
+                'clear_pembelian'
+            );
+
+            setupFileUpload(
+                'file_penjualan',
+                'pencatatan_penjualan_base64',
+                'preview_penjualan_wrapper',
+                'preview_penjualan_img',
+                'clear_penjualan'
+            );
+
+            // --- Logika Tambahan untuk Restore Tampilan ---
+
+            // 1. Tampilkan wrapper jika 'ya' terpilih
+            const pembelianYa = document.querySelector('input[name="pencatatan_pembelian"][value="ya"]');
+            if (pembelianYa && pembelianYa.checked) {
+                document.getElementById('pencatatan_pembelian_wrapper').style.display = 'block';
+            }
+
+            const penjualanYa = document.querySelector('input[name="pencatatan_penjualan"][value="ya"]');
+            if (penjualanYa && penjualanYa.checked) {
+                document.getElementById('pencatatan_penjualan_wrapper').style.display = 'block';
+            }
+
+            // 2. Tampilkan preview gambar dari Base64
+            const base64Pembelian = document.getElementById('pencatatan_pembelian_base64').value;
+            if (base64Pembelian) {
+                document.getElementById('preview_pembelian_img').src = base64Pembelian;
+                document.getElementById('preview_pembelian_wrapper').style.display = 'block';
+            }
+
+            const base64Penjualan = document.getElementById('pencatatan_penjualan_base64').value;
+            if (base64Penjualan) {
+                document.getElementById('preview_penjualan_img').src = base64Penjualan;
+                document.getElementById('preview_penjualan_wrapper').style.display = 'block';
+            }
+
             // 4. Atur Auto-Save
             idb.setupAutoSave(form, getCurrentReg, storeName);
             for (const name in signaturePads) {
-                const { pad, clearBtn } = signaturePads[name];
+                const {
+                    pad,
+                    clearBtn
+                } = signaturePads[name];
                 idb.setupSignaturePad(pad, clearBtn, getCurrentReg, name, storeName);
             }
 
             // 5. Event Listeners untuk Tampilan (Toggle)
-            document.getElementById('status_tanah').addEventListener('change', function () {
-                document.getElementById('lainnyaInput').style.display = (this.value === 'Lainnya') ? 'block' : 'none';
+            document.getElementById('status_tanah').addEventListener('change', function() {
+                document.getElementById('statusTanahLainnya').style.display = (this.value === 'Lainnya') ?
+                    'block' : 'none';
             });
-            document.getElementById('status_kepemilikan').addEventListener('change', function () {
-                document.getElementById('nama_perusahaan_wrapper').style.display = (this.value === 'Perusahaan') ? 'block' : 'none';
-                document.getElementById('sewa_wrapper').style.display = (this.value === 'Sewa') ? 'block' : 'none';
+            document.getElementById('status_kepemilikan').addEventListener('change', function() {
+                document.getElementById('nama_perusahaan_wrapper').style.display = (this.value ===
+                    'Perusahaan') ? 'block' : 'none';
+                document.getElementById('sewa_wrapper').style.display = (this.value === 'Sewa') ?
+                    'block' : 'none';
             });
-            document.getElementById('penjualanSelect').addEventListener('change', function () {
-                document.getElementById('penjualanLainnyaWrapper').style.display = (this.value === 'lainnya') ? 'block' : 'none';
+            document.getElementById('penjualanSelect').addEventListener('change', function() {
+                document.getElementById('penjualanLainnyaWrapper').style.display = (this.value ===
+                    'lainnya') ? 'block' : 'none';
+            });
+
+            // Listener untuk Pencatatan Pembelian
+            const radioPembelian = document.querySelectorAll('input[name="pencatatan_pembelian"]');
+            const wrapperPembelian = document.getElementById('pencatatan_pembelian_wrapper');
+            radioPembelian.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    wrapperPembelian.style.display = (this.value === 'ya') ? 'block' : 'none';
+                });
+            });
+
+            // Listener untuk Pencatatan Penjualan
+            const radioPenjualan = document.querySelectorAll('input[name="pencatatan_penjualan"]');
+            const wrapperPenjualan = document.getElementById('pencatatan_penjualan_wrapper');
+            radioPenjualan.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    wrapperPenjualan.style.display = (this.value === 'ya') ? 'block' : 'none';
+                });
             });
 
             // 6. Logika Tombol Navigasi
             document.getElementById("btnBack").addEventListener("click", () => {
-                window.location.href = `{{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)}`;
+                window.location.href =
+                    `{{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)}`;
             });
             document.getElementById("btnNext").addEventListener("click", async () => {
                 if (!form.checkValidity()) {
                     form.reportValidity();
-                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).',
+                        'warning');
                     return;
                 }
-                window.location.href = `{{ route('registration.step4.create') }}?reg=${encodeURIComponent(currentReg)}`;
+
+                // --- MODIFIKASI DIMULAI DI SINI ---
+
+                // Tambahkan konfirmasi SweetAlert
+                const confirm = await Swal.fire({
+                    title: "Lanjut ke Step 4?",
+                    text: "Data untuk Step 3 akan disimpan dalam draf.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Ya, Lanjut",
+                    cancelButtonText: "Batal",
+                });
+
+                if (confirm.isConfirmed) {
+
+                    // --- 👇 PENERAPAN DI SINI 👇 ---
+                    // 'storeName' adalah "step3"
+                    // 'currentReg' diambil dari URL
+                    await idb.saveDraft(currentReg, 'step3_completed', true, storeName);
+                    // --- 👆 BATAS PENERAPAN 👆 ---
+
+                    // Lanjut ke Step 4
+                    window.location.href =
+                        `{{ route('registration.step4.create') }}?reg=${encodeURIComponent(currentReg)}`;
+                }
+
+                // ini kondisi awalnya
+                // window.location.href =
+                //     `{{ route('registration.step4.create') }}?reg=${encodeURIComponent(currentReg)}`;
             });
         });
     </script>

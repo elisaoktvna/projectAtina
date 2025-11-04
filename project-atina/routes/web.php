@@ -2,13 +2,17 @@
 
 use App\Models\Pond;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RegencyController;
+use App\Http\Controllers\VillagesController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
 use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
 use App\Http\Controllers\Inspektur\Registration\Step2Controller;
@@ -20,13 +24,14 @@ use App\Http\Controllers\Inspektur\Registration\Step7Controller;
 use App\Http\Controllers\Inspektur\Registration\Step8Controller;
 use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
-use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
+use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
+use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationPdfController;
 
@@ -130,6 +135,31 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         // URL: /registration/finalize (Method: POST)
         Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
 
+        Route::get('/reverse-geocode', function (Request $request) {
+
+            $lat = $request->query('lat');
+            $lon = $request->query('lon');
+
+            // Ganti dengan email Anda, ini wajib oleh OSM
+            $email = 'elisaoktaviana985@@gmail.com';
+
+            $response = Http::withHeaders([
+                // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
+                'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
+            ])->get('https://nominatim.openstreetmap.org/reverse', [
+                'format' => 'jsonv2', // jsonv2 lebih simpel
+                'lat' => $lat,
+                'lon' => $lon,
+            ]);
+
+            if ($response->successful()) {
+                return $response->json(); // Kirim datanya kembali ke JavaScript
+            }
+
+            // Jika gagal, kirim error
+            return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
+        });
+
     });
 });
 // end
@@ -155,6 +185,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
 });
 
+<<<<<<< Updated upstream
 Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
     Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
         Route::get('/', [SubdistrictController::class, 'index'])->name('index');
@@ -164,6 +195,15 @@ Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
         Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
         Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
     });
+=======
+Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
+    Route::get('/kecamatan', [SubdistrictController::class, 'index'])->name('index');
+    Route::get('/addKecamatan', [SubdistrictController::class, 'create'])->name('create');
+    Route::post('/', [SubdistrictController::class, 'store'])->name('store');
+    Route::get('/{id}/edit', [SubdistrictController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
+    Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
+>>>>>>> Stashed changes
 });
 
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
@@ -192,6 +232,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
 
     // mulai inpeksi
     Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
+        Route::get('/inspeksi', [InspectionController::class, 'index'])->name('index');
 
         // Route untuk menampilkan halaman form step 1, 2, dan 3
         Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
@@ -203,15 +244,84 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         Route::get('/get-pond-details', [InspectionController::class, 'getPondDetails'])->name('getPondDetails');
 
         // Nanti Anda bisa tambahkan route POST untuk menyimpan data final di sini
-        // Route::post('/store', [InspectionController::class, 'store'])->name('store');
+        Route::post('/', [InspectionController::class, 'store'])->name('store');
     });
     // end
 
-    //Kesepakatan Standar
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
+    //Kesepakatan Standar 1
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
 
-}); 
+    // 2
+    Route::get('/kesepakatan2', [Kesepakatan1Controller::class, 'index2'])->name('kesepakatan2.index2');
+    Route::post('/kesepakatan2/pdf', [Kesepakatan1Controller::class, 'store2'])->name('kesepakatan2.store2');
+
+    // 3
+    Route::get('/kesepakatan3', [Kesepakatan1Controller::class, 'index3'])->name('kesepakatan3.index3');
+    Route::post('/kesepakatan3/pdf', [Kesepakatan1Controller::class, 'store3'])->name('kesepakatan3.store3');
+
+    // 4
+    Route::get('/kesepakatan4', [Kesepakatan1Controller::class, 'index4'])->name('kesepakatan4.index4');
+    Route::post('/kesepakatan4/pdf', [Kesepakatan1Controller::class, 'store4'])->name('kesepakatan4.store4');
+
+    //5
+    Route::get('/kesepakatan5', [Kesepakatan1Controller::class, 'index5'])->name('kesepakatan5.index5');
+    Route::post('/kesepakatan5/pdf', [Kesepakatan1Controller::class, 'store5'])->name('kesepakatan5.store5');
+
+    //6
+    Route::get('/kesepakatan6', [Kesepakatan1Controller::class, 'index6'])->name('kesepakatan6.index6');
+    Route::post('/kesepakatan6/pdf', [Kesepakatan1Controller::class, 'store6'])->name('kesepakatan6.store6');
+
+    //7
+    Route::get('/kesepakatan7', [Kesepakatan1Controller::class, 'index7'])->name('kesepakatan7.index7');
+    Route::post('/kesepakatan7/pdf', [Kesepakatan1Controller::class, 'store7'])->name('kesepakatan7.store7');
+});
+
+
+
+
+
+Route::middleware(['auth', 'role:inspektur_admin'])->prefix('inspektur')->group(function () {
+    // ... rute admin lain
+    Route::resource('pengguna', PenggunaController::class);
+});
+
+Route::resource('regencies', RegencyController::class)->except(['show']);
+
+Route::resource('villages', VillagesController::class)->except(['show']);
+Route::get('/get-subdistricts/{regency_id}', [App\Http\Controllers\VillagesController::class, 'getSubdistricts']);
+
+
+
+});
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(function () {
+    Route::prefix('inspeksi-approval')->name('inspeksi.approval.')->group(function () {
+        // Menampilkan daftar laporan yang butuh persetujuan (status='pending')
+        // URL: /inspeksi-approval
+        Route::get('/', [InspectionApprovalController::class, 'index'])->name('index');
+
+        // Menampilkan halaman detail satu laporan untuk ditinjau
+        // URL: /inspeksi-approval/123/review (123 adalah ID inspeksi)
+        Route::get('/{inspection}/review', [InspectionApprovalController::class, 'show'])->name('show');
+
+        // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
+        // URL: /inspeksi-approval/123/approve
+        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+
+        // Route untuk memproses penolakan
+        // URL: /inspeksi-approval/123/reject
+        Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+    });
+});
+
+// kesepakatan Standar2
+
+
+
+
 
 
 //route baru

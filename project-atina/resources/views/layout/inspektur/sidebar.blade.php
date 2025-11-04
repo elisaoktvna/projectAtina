@@ -1,5 +1,4 @@
 <aside id="sidebar" class="sidebar">
-
     <ul class="sidebar-nav" id="sidebar-nav">
 
         <li class="nav-item">
@@ -9,9 +8,9 @@
                 <span>Dashboard</span>
             </a>
         </li>
-
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
 
+<<<<<<< Updated upstream
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
             <li class="nav-item">
                 {{-- Mengarahkan ke halaman utama pendaftaran dan aktif selama proses pendaftaran --}}
@@ -22,6 +21,24 @@
                 </a>
             </li>
         @endif
+=======
+        <li class="nav-item">
+            <a class="nav-link {{ Request::routeIs('dashboard.inspektur') ? 'active' : 'collapsed' }}"
+                href="{{ route('') }}">
+                <i class="bi bi-grid"></i>
+                <span>Kecamatan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            {{-- Arahkan href ke route 'registration.start' yang baru --}}
+            <a class="nav-link {{ Request::routeIs('registration.*') ? 'active' : '' }}"
+                href="{{ route('registration.start') }}">
+                <i class="bi bi-clipboard-plus"></i>
+                <span>Pendaftaran Tambak</span>
+            </a>
+        </li>
+>>>>>>> Stashed changes
 
         {{-- Tampil hanya untuk ADMIN --}}
         @if (auth()->user()->role->name == 'inspektur_admin')
@@ -37,9 +54,9 @@
                 <ul id="setting-nav" class="nav-content collapse {{ Request::is('setting*') ? 'show' : '' }}"
                     data-bs-parent="#sidebar-nav">
                     <li>
-                        {{-- Sebaiknya href diubah menjadi /setting/pengguna agar konsisten dengan pengecekan active --}}
-                        <a href="/pengguna"
-                            class="nav-link d-flex align-items-center {{ Request::is('setting/pengguna') ? 'active' : '' }}">
+                        {{-- Menggunakan helper route() untuk memanggil rute bernama 'pengguna.index' --}}
+                        <a href="{{ route('pengguna.index') }}" {{-- Menggunakan Route::is() agar menu tetap aktif di halaman create/edit --}}
+                            class="nav-link d-flex align-items-center {{ Route::is('pengguna.*') ? 'active' : '' }}">
                             <i class="bi bi-people me-2"></i><span>Pengguna</span>
                         </a>
                     </li>
@@ -63,13 +80,29 @@
                     </li>
                 </ul>
             </li>
+            
 
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('regencies.*') ? '' : 'collapsed' }}"
+                    href="{{ route('regencies.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Kabupaten</span>
+                </a>
+            </li>
 
             <li class="nav-item">
                 <a class="nav-link {{ Route::is('kecamatan.*') ? '' : 'collapsed' }}"
                     href="{{ route('kecamatan.index') }}">
                     <i class="bi bi-geo-alt"></i>
                     <span>Kecamatan</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('village.*') ? 'active' : 'collapsed' }}"
+                    href="{{ route('villages.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Desa</span>
                 </a>
             </li>
         @endif
@@ -90,7 +123,7 @@
 
                     {{-- Menu Inspeksi - Mengarah ke step 1 sebagai halaman awal --}}
                     <li>
-                        <a href="{{ route('inspeksi.step1.create') }}"
+                        <a href="{{ route('inspeksi.index') }}"
                             class="nav-link d-flex align-items-center {{ Route::is('inspeksi.*') ? 'active' : '' }}">
                             <i class="bi bi-journal-check me-2"></i>
                             <span>Form Inspeksi Routin</span>

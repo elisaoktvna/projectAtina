@@ -10,11 +10,26 @@ class Subdistrict extends Model
     use HasFactory;
 
     protected $fillable = [
+        'regency_id',
         'subdistrict_name',
     ];
 
-    public function pond()
+    public function regency()
     {
-        return $this->hasMany(Pond::class, 'id_subdistrict');
+        return $this->belongsTo(Regency::class);
     }
+
+    /**
+     * Relasi: Satu subdistrict punya banyak villages
+     */
+    public function villages()
+    {
+        return $this->hasMany(Village::class);
+    }
+
+    // public function pond()
+    // {
+    //     return $this->hasMany(Pond::class, 'id_subdistrict');
+    // }
+
 }

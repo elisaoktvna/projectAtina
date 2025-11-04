@@ -16,9 +16,9 @@
         <form method="GET" action="{{ route('dashboard.inspektur') }}">
             <select name="tahun" style="padding:6px; border-radius:4px; border:1px solid #ccc; min-width:100px;">
                 <option value="">Semua Tahun</option>
-                @foreach($tahunList as $t)
-                    <option value="{{ $t }}" {{ $tahun == $t ? 'selected' : '' }}>{{ $t }}</option>
-                @endforeach
+                {{-- @foreach($tahunList as $t) --}}
+                    <option value="#</option>
+                {{-- @endforeach --}}
             </select>
             <button type="submit" style="background:#3f51b5; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
                 Tampilkan
@@ -38,28 +38,28 @@
             </tr>
         </thead>
         <tbody>
-            @forelse($data as $row)
+            {{-- @forelse($data as $row) --}}
                 <tr>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->subdistrict_name }}</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->total_petani }}</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ $row->total_tambak }}</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ number_format($row->total_luas, 2) }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
                 </tr>
-            @empty
+            {{-- @empty --}}
                 <tr>
                     <td colspan="4" style="padding:8px; border:1px solid #ddd;">Tidak ada data</td>
                 </tr>
-            @endforelse
+            {{-- @endforelse --}}
 
             {{-- Grand total --}}
-            @if($data->isNotEmpty())
+            {{-- @if($data->isNotEmpty()) --}}
                 <tr style="font-weight:bold; background:#f7f7f7;">
                     <td style="padding:8px; border:1px solid #ddd;">Total</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ $data->sum('total_petani') }}</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ $data->sum('total_tambak') }}</td>
-                    <td style="padding:8px; border:1px solid #ddd;">{{ number_format($data->sum('total_luas'), 2) }}</td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
+                    <td style="padding:8px; border:1px solid #ddd;"></td>
                 </tr>
-            @endif
+            {{-- @endif --}}
         </tbody>
     </table>
 </div>

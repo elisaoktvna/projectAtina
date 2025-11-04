@@ -228,39 +228,57 @@
             const form = document.getElementById('form-step4');
             const storeName = "step4";
 
-            // 1. Ambil 'reg' dari URL
-            const urlParams = new URLSearchParams(window.location.search);
-            const currentReg = urlParams.get('reg');
-            if (!currentReg) {
-                Swal.fire({ title: 'Error!', text: 'Nomor Pendaftaran (REG) tidak ditemukan.', icon: 'error' })
-                    .then(() => { window.location.href = `{{ route('registration.step1.create') }}`; });
-                return;
-            }
-            const getCurrentReg = () => currentReg;
+    function resizeCanvas(canvasElement) {
+        // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
 
-            // 2. Setup Signature Pads
-            const signaturePads = {
-                ttd_inspektur_step4: {
-                    pad: new SignaturePad(document.getElementById("signature-pad-inspektur-step4")),
-                    clearBtn: document.getElementById("clear-inspektur-step4"),
-                },
-                ttd_pendega_step4: {
-                    pad: new SignaturePad(document.getElementById("signature-pad-pendega-step4")),
-                    clearBtn: document.getElementById("clear-pendega-step4"),
-                }
-            };
+        // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
+        // agar sesuai dengan lebar wadahnya (<td>)
+        canvasElement.width = canvasElement.offsetWidth * ratio;
+        canvasElement.height = canvasElement.offsetHeight * ratio;
 
-            function resizeCanvas(id, w, h) {
-                const canvas = document.getElementById(id);
-                canvas.width = w;   // ukuran asli canvas
-                canvas.height = h;
-                canvas.style.width = w + "px";   // ukuran tampilan CSS
-                canvas.style.height = h + "px";
-            }
+        // Skalakan konteks gambar agar goresan sesuai
+        canvasElement.getContext("2d").scale(ratio, ratio);
+    }
 
-            // Atur ukuran biar pas
-            resizeCanvas("signature-pad-inspektur-step4", 400, 120);
-            resizeCanvas("signature-pad-pendega-step4", 400, 120);
+    // 1. Ambil 'reg' dari URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentReg = urlParams.get('reg');
+    if (!currentReg) {
+        Swal.fire({ title: 'Error!', text: 'Nomor Pendaftaran (REG) tidak ditemukan.', icon: 'error' })
+           .then(() => { window.location.href = `{{ route('registration.step1.create') }}`; });
+        return;
+    }
+    const getCurrentReg = () => currentReg;
+
+    const canvasInspektur4 = document.getElementById("signature-pad-inspektur-step4");
+    const canvasHadir4 = document.getElementById("signature-pad-pendega-step4");
+
+    resizeCanvas(canvasInspektur4);
+    resizeCanvas(canvasHadir4);
+
+    // 2. Setup Signature Pads
+    const signaturePads = {
+        ttd_inspektur_step4: {
+            pad: new SignaturePad(canvasInspektur4),
+            clearBtn: document.getElementById("clear-inspektur-step4"),
+        },
+        ttd_pendega_step4: {
+            pad: new SignaturePad(canvasHadir4),
+            clearBtn: document.getElementById("clear-pendega-step4"),
+        }
+    };
+
+            //untuk tombol Cetak
+            document.getElementById("btnPreview").addEventListener("click", () => {
+                // Ambil semua data form
+                const formData = new FormData(form);
+                const query = new URLSearchParams(formData).toString();
+
+                // Buka tab baru untuk preview PDF
+                window.open(`{{ route('registration.step4.preview') }}?${query}`, '_blank');
+            });
+
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();
@@ -279,9 +297,9 @@
             });
 
             document.getElementById("btnNext").addEventListener("click", async () => {
-                if (!form.checkValidity()) {
+                if (!form.checkValidity() || signaturePads.ttd_inspektur_step4.pad.isEmpty() || signaturePads.ttd_pendega_step4.pad.isEmpty()) {
                     form.reportValidity();
-                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*) dan kedua tanda tangan.', 'warning');
                     return;
                 }
 
@@ -295,6 +313,8 @@
                 });
 
                 if (confirm.isConfirmed) {
+                    // tambahan
+                    await idb.saveDraft(currentReg, 'step4_completed', true, storeName);
                     window.location.href = `{{ route('registration.step5.create') }}?reg=${encodeURIComponent(currentReg)}`;
                 }
             });

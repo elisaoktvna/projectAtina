@@ -3,16 +3,23 @@
 namespace App\Http\Controllers\Inspektur\Inspeksi;
 
 use App\Models\Pond;
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
+use App\Models\Inspection;
 use App\Models\Registration;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class InspectionController extends Controller
 {
-    /**
-     * Menampilkan form Step 1 dan mengirimkan data registrasi
-     * yang sudah disetujui untuk pilihan dropdown.
-     */
+
+    // Menampilkan form step 1 dan mengirimkan data registrasi yang sudah disetujui untuk pilihan dropdown
+    public function index()
+    {
+        // Arahkan ke halaman hub/indeks yang baru kita buat
+        return view('inspektur.inspeksi.start');
+    }
     public function createStep1()
     {
         // Ambil pendaftaran yang statusnya 'approved' dan sudah punya data 'pond'
@@ -24,17 +31,14 @@ class InspectionController extends Controller
         return view('inspektur.inspeksi.step1-rutin', compact('registrations'));
     }
 
-    /**
-     * Menampilkan halaman form Inspeksi Step 2.
-     */
+
+    // menampilkan halaman form inspeksi step 2
     public function createStep2()
     {
         return view('inspektur.inspeksi.step2');
     }
 
-    /**
-     * Menampilkan halaman form Inspeksi Step 3.
-     */
+    // menampilkan halaman form inspeksi step 3
     public function createStep3()
     {
         return view('inspektur.inspeksi.step3');
@@ -79,5 +83,54 @@ class InspectionController extends Controller
         }
 
         return response()->json(['success' => false, 'message' => 'Data tambak tidak ditemukan.'], 404);
+    }
+
+    public function store(Request $request)
+    {
+        // 1. Validasi data yang masuk
+        $validator = Validator::make($request->all(), [
+            'id_pond' => 'required|exists:ponds,id', // Pastikan id_pond ada dan valid di tabel ponds
+            'tanggal_kunjungan' => 'nullable|date',
+            // Tambahkan validasi lain jika perlu
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data tidak valid.',
+                'errors' => $validator->errors()
+            ], 422); // 422 Unprocessable Entity
+        }
+
+        // Gunakan transaksi untuk keamanan
+        DB::beginTransaction();
+        try {
+            $allData = $request->all();
+
+            $inspection = Inspection::create([
+                'pond_id' => $allData['id_pond'],
+                'user_id' => Auth::id(),
+                'kode_inspeksi' => 'INSP-' . time(),
+                'status' => 'pending',
+                'tanggal_kunjungan' => $allData['tanggal_kunjungan'] ?? null,
+                'full_form_data' => $allData, // Eloquent akan menangani json_encode secara otomatis
+            ]);
+
+            DB::commit(); // Konfirmasi transaksi jika berhasil
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Laporan berhasil diajukan untuk ditinjau.',
+                'inspection_code' => $inspection->kode_inspeksi
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Batalkan transaksi jika ada error
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan server: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

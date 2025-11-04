@@ -11,28 +11,30 @@ return new class extends Migration
         // Tabel utama untuk setiap laporan inspeksi rutin
         Schema::create('inspections', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_inspeksi')->unique()->nullable();
+            $table->string('kode_inspeksi')->unique()->comment('Kode unik untuk setiap laporan inspeksi');
             $table->foreignId('pond_id')->constrained('ponds')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // ID Inspektur
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade')->comment('ID user inspektur yang membuat laporan');
             $table->date('tanggal_kunjungan')->nullable();
-            $table->string('model_inspeksi')->nullable();
+            $table->string('status')->default('pending')->comment('pending, approved_by_supervisor, approved, rejected');
+
+            // === Kolom untuk Data Form Lengkap (Solusi PDF) ===
+            $table->json('full_form_data')->nullable()->comment('Menyimpan semua data input dari form sebagai JSON');
+            $table->string('path_pdf')->nullable()->comment('Path ke file PDF hasil inspeksi yang disimpan');
+            // === Kolom untuk Pelacakan Persetujuan (Opsional tapi Sangat Direkomendasikan) ===
+            $table->foreignId('supervisor_id')->nullable()->constrained('users')->onDelete('set null')->comment('ID user supervisor yang memverifikasi');
+            $table->timestamp('supervisor_approved_at')->nullable();
+
+            $table->foreignId('manager_id')->nullable()->constrained('users')->onDelete('set null')->comment('ID user manajer yang menyetujui');
+            $table->timestamp('manager_approved_at')->nullable();
+
             $table->timestamps();
         });
 
-        // Tabel untuk data panen yang dicatat selama inspeksi rutin
-        Schema::create('inspection_harvests', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('inspection_id')->constrained('inspections')->onDelete('cascade');
-            $table->date('date')->nullable();
-            $table->text('penanganan')->nullable();
-            $table->text('cara')->nullable();
-            $table->timestamps();
-        });
+
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('inspection_harvests');
         Schema::dropIfExists('inspections');
     }
 };

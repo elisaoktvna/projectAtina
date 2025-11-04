@@ -17,7 +17,7 @@ return new class extends Migration
             $table->date('date')->nullable();
             $table->string('name_of_input');
             $table->string('number_of_pond')->nullable();
-            $table->integer('quantity')->nullable();
+            $table->string('quantity')->nullable();
             $table->string('unit')->nullable();
             $table->string('name_of_supplier')->nullable();
             $table->timestamps();

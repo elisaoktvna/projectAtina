@@ -20,9 +20,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ApprovalController extends Controller
 {
-    /**
-     * Menampilkan daftar semua pendaftaran yang butuh approval.
-     */
+    // Manampilkan daftar semua pendaftaran yang butuh approval.
     public function index()
     {
         $registrations = Registration::where('status', 'pending_approval')
@@ -33,9 +31,8 @@ class ApprovalController extends Controller
         return view('inspektur.approvals.index', compact('registrations'));
     }
 
-    /**
-     * Menampilkan halaman detail lengkap pendaftaran (read-only).
-     */
+
+    // Menampilkan halaman detail lengkap pendaftaran (read-only).
     public function detail(Registration $registration)
     {
         // dd($registration);
@@ -51,9 +48,8 @@ class ApprovalController extends Controller
         return view('inspektur.approvals.detail', compact('registration'));
     }
 
-    /**
-     * Menampilkan form persetujuan yang ringkas untuk diisi oleh approver.
-     */
+
+    // Menampilkan form persetujuan yang ringkas untuk diisi oleh approver.
     public function showApproveForm(Registration $registration)
     {
         if ($registration->status !== 'pending_approval') {
@@ -63,25 +59,24 @@ class ApprovalController extends Controller
         return view('inspektur.approvals.approval', compact('registration'));
     }
 
-    /**
-     * Memproses formulir persetujuan, membuat data master, dan generate PDF.
-     */
+    // memproses formulir persetujuan, membuat data master, dan generate PDF
     public function approve(Request $request, Registration $registration)
     {
-        // 1. Validasi Input dari Form Approval
-        $validatedApproval = $request->validate([
-            'code' => 'required|string|unique:ponds,code',
-            'farm_status' => 'nullable|string|in:active,inactive,other',
-            'registered_by_initials' => 'nullable|string|max:10',
-        ]);
+        $farmer = null;
+        $pond = null;
 
         try {
-            DB::transaction(function () use ($registration, $validatedApproval) {
+            DB::transaction(function () use ($request, $registration, &$farmer, &$pond) {
+
+                $validatedApproval = $request->validate([
+                    'code' => 'required|string|unique:ponds,code',
+                    'farm_status' => 'nullable|string|in:active,inactive,other',
+                    'registered_by_initials' => 'nullable|string|max:10',
+                ]);
 
                 // 2. Update status pendaftaran
                 $registration->update([
                     'status' => 'approved',
-                    // 'approved_by' => '1',
                     'approved_by' => Auth::id(),
                     'approved_at' => now(),
                 ]);
@@ -154,7 +149,7 @@ class ApprovalController extends Controller
                             'type_of_stock' => $item['tipe'],
                             'total_release' => $item['jumlah_tebar'],
                             'number_of_pond' => $item['kedokan'],
-                            'name_of_supplier' => $item['beli_dari'],
+                            'source_of_stock' => $item['beli_dari'],
                             'estimated_harvest_kg' => ($item['jumlah_tebar'] ?? 0) * 2,
                         ]);
                     }
@@ -174,8 +169,20 @@ class ApprovalController extends Controller
                     }
                 }
 
-                // ================== BAGIAN PDF YANG DIPERBAIKI ==================
-                $registration->load('inspector');
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+        // [BARU] Tangkap error validasi (termasuk 'unique code') secara spesifik
+        return redirect()->back()->withErrors($e->errors())->withInput(); // <-- TITIK KOMA DI SINI
+
+        } catch (\Exception $e) {
+        // Tangkap semua error lain (gagal query, dll)
+        return redirect()->back()->with('error', 'Gagal memproses approval: ' . $e->getMessage())->withInput(); // <-- DAN DI SINI
+        }
+
+        if ($pond) {
+           try {
+             $registration->load('inspector');
+             $draftData = $registration->draft_data;
                 // 8. Siapkan semua data yang dibutuhkan untuk PDF
                 $pdfData = [
                     'registration' => $registration,
@@ -198,19 +205,17 @@ class ApprovalController extends Controller
                 $publicUrl = Storage::url($pdfPath);
                 $pond->update(['path_pdf' => $publicUrl]);
 
-                // ===============================================================
-
-            });
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Gagal memproses approval: ' . $e->getMessage())->withInput();
+           } catch (\Exception $e) {
+              return redirect()->route('approval.index')->with('success', 'Pendaftaran berhasil disetujui, TETAPI gagal membuat file PDF: ' . $e->getMessage());
+           }
         }
+
 
         return redirect()->route('approval.index')->with('success', 'Pendaftaran berhasil disetujui dan laporan PDF telah dibuat!');
     }
 
-    /**
-     * Memproses penolakan pendaftaran.
-     */
+
+    // memproses penolakan pendaftaran
     public function reject(Request $request, Registration $registration)
     {
         $validated = $request->validate([
