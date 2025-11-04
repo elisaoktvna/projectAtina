@@ -5,7 +5,9 @@
     <div class="card-body">
         <h3 class="card-title text-center">Data Final & Peta Tambak</h3>
 
-        <form id="form-step9" novalidate>
+            {{-- tambahan --}}
+            <form id="form-step9" action="{{ route('registration.finalize') }}" method="POST">
+            <!-- <form id="form-registration" action="{{ route('registration.previewPdf') }}" method="POST" target="_blank">  -->
             @csrf
 
             {{-- Bagian Atas: Info Umum --}}
@@ -100,11 +102,14 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 8</button>
                 <div>
                     <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                    <button type="button" class="btn btn-success me-2" id="btnPreview">
-                        <i class="bi bi-printer"></i> Cetak / Preview PDF
-                    </button>
                     <button type="button" class="btn btn-success" id="btnFinalSubmit"><i class="bi bi-check-circle-fill"></i> Simpan & Selesaikan</button>
-                </div>
+                    {{-- tambahan --}}
+                     <button type="submit" 
+                            formaction="{{ route('registration.previewPdf') }}" 
+                            formtarget="_blank"
+                            class="btn btn-info">
+                        Preview PDF
+                    </button>
             </div>
         </form>
     </div>
@@ -364,18 +369,9 @@ document.getElementById("btnFinalSubmit").addEventListener("click", async () => 
     }
 });
 
-    // end
+//end
 });
 
-// untuk button Cetak
-document.getElementById("btnPreview").addEventListener("click", () => {
-    // Ambil semua data form
-    const form = document.querySelector("form");
-    const formData = new FormData(form);
-    const query = new URLSearchParams(formData).toString();
 
-    // Buka tab baru untuk preview PDF step 9
-    window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
-});
 </script>
 @endsection

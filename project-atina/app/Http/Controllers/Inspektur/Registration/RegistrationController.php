@@ -118,4 +118,7 @@ class RegistrationController extends Controller
 //         'message' => 'Pendaftaran berhasil dikirim dan menunggu approval!'
 //     ], 200);
 // }
+
+
 }
+

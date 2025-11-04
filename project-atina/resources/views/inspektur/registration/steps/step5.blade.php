@@ -18,7 +18,7 @@
                             <tr>
                                 <th>Tanggal</th>
                                 <th>Tipe & Umur (hari)</th>
-                                <th>Jumlah Tebar</th>
+                                <th>Jumlah Tebar (ekor)</th>
                                 <th>Kedokan No.</th>
                                 <th>Beli Dari</th>
                                 <th>Keterangan</th>
@@ -43,7 +43,7 @@
                             <tr>
                                 <th>Tanggal</th>
                                 <th>Tipe</th>
-                                <th>Jumlah Tebar</th>
+                                <th>Jumlah Tebar (ekor)</th>
                                 <th>Kedokan No.</th>
                                 <th>Beli Dari</th>
                                 <th>Keterangan</th>
@@ -112,9 +112,6 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 4</button>
                 <div>
                     <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                    <button type="button" class="btn btn-success me-2" id="btnPreviewPdf">
-                        <i class="bi bi-printer"></i> Cetak / Preview PDF
-                    </button>
                     <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 6 <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
@@ -357,46 +354,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     });
 });
-
-document.getElementById("btnPreviewPdf").addEventListener("click", (e) => {
-        e.preventDefault();
-
-        // Simpan data ke IndexedDB kalau ada
-        if (typeof saveAllTables === "function") {
-            saveAllTables();
-        }
-
-        // Ambil form utama
-        const form = document.getElementById("form-step5");
-        const formData = new FormData(form);
-
-        // Buat form baru untuk dikirim via POST ke tab baru
-        const newForm = document.createElement("form");
-        newForm.method = "POST";
-        newForm.action = `{{ route('registration.step5.previewPdf') }}`;
-        newForm.target = "_blank";
-
-        // Tambahkan token CSRF
-        const csrf = document.createElement("input");
-        csrf.type = "hidden";
-        csrf.name = "_token";
-        csrf.value = "{{ csrf_token() }}";
-        newForm.appendChild(csrf);
-
-        // Tambahkan semua data form lama ke form baru
-        for (const [key, value] of formData.entries()) {
-            const input = document.createElement("input");
-            input.type = "hidden";
-            input.name = key;
-            input.value = value;
-            newForm.appendChild(input);
-        }
-
-        // Tambahkan ke body dan submit
-        document.body.appendChild(newForm);
-        newForm.submit();
-        document.body.removeChild(newForm);
-    });
 
 </script>
 @endsection

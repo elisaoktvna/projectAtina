@@ -236,9 +236,8 @@
                         Step 2</button>
                     <div>
                         <button type="reset" class="btn btn-danger me-2">Reset</button>
-                        <button type="button" class="btn btn-success me-2" id="btnPreview"><i class="bi bi-printer"></i> Cetak PDF</button>
-                        <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 <i
-                                class="bi bi-arrow-right"></i></button>
+                        <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 
+                            <i class="bi bi-arrow-right"></i></button>
                     </div>
                 </div>
             </form>
@@ -275,16 +274,6 @@
                     clearBtn: document.getElementById("clear-hadir"),
                 }
             };
-
-            //untuk tombol Cetak
-            document.getElementById("btnPreview").addEventListener("click", () => {
-                // Ambil semua data form
-                const formData = new FormData(form);
-                const query = new URLSearchParams(formData).toString();
-
-                // Buka tab baru untuk preview PDF
-                window.open(`{{ route('registration.step3.preview') }}?${query}`, '_blank');
-            });
 
             function resizeCanvas(id, w, h) {
                 const canvas = document.getElementById(id);

@@ -96,9 +96,6 @@
         </button>
         <div>
             <button type="reset" class="btn btn-danger me-2">Reset</button>
-             <button type="button" class="btn btn-success me-2" id="btnCetak">
-                  <i class="bi bi-printer"></i> Cetak PDF
-             </button>
             <button type="button" class="btn btn-primary" id="btnNext">
             Lanjut ke Step 3 <i class="bi bi-arrow-right"></i>
             </button>
@@ -142,16 +139,6 @@ document.addEventListener("DOMContentLoaded", async function () {
             clearBtn: document.getElementById("clear-signature"),
         }
     };
-
-    //untuk menghubungkan tombol cetak
-    document.getElementById("btnCetak").addEventListener("click", () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentReg = urlParams.get('reg');
-
-    // arahkan ke route preview, bawa parameter reg
-    window.open(`{{ route('registration.step2.preview') }}?reg=${encodeURIComponent(currentReg)}`, '_blank');
-});
-
 
     // 2. Inisialisasi IndexedDB
     await idb.initDraft();

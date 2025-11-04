@@ -14,18 +14,15 @@
                 <tbody>
                     <tr>
                         <td style="width:20%;"><b>Catatan Harian</b></td>
-
-                        <td style="width:20%;">Nama pengisi: {{ $draftData['catatan_harian_nama'] ?? '-' }}</td>
+                        <td><input type="text" name="catatan_harian_nama" class="form-control mt-1"></td>
 
                         <td style="width:20%;">
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik" {{ in_array('baik', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> baik</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="cukup" {{ in_array('cukup', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> cukup</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="kurang" {{ in_array('kurang', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> kurang</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada" {{ in_array('tidak ada', (array)($draftData['catatan_harian_status'] ?? [])) ? 'checked' : '' }}> tidak ada</label>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik"> baik</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="cukup"> cukup</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="kurang"> kurang</label><br>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada">tidak ada</label>
                         </td>
-
-
-                        <td style="width:40%;">Keterangan: {{ $draftData['catatan_harian_keterangan'] ?? '-' }}</td>
+                        <td><textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3"></textarea></td>
                     </tr>
 
                     <tr>
@@ -39,6 +36,7 @@
                         </td>
                         <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3"></textarea></td>
                     </tr>
+
                     <tr>
                         <td>
                             <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
@@ -151,9 +149,6 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 6</button>
                 <div>
                     <button type="reset" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                    <button type="button" class="btn btn-success me-2" id="btnPreview">
-                        <i class="bi bi-printer"></i> Cetak / Preview PDF
-                    </button>
                     <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 8 <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
@@ -243,19 +238,5 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 }); 
 
-document.getElementById("btnPreview").addEventListener("click", async () => {
-    // Simpan dulu data draft (kalau kamu pakai IndexedDB)
-    if (typeof saveData === "function") {
-        await saveData();
-    }
-
-    // Ambil semua data form
-    const form = document.querySelector("form");
-    const formData = new FormData(form);
-    const query = new URLSearchParams(formData).toString();
-
-    // Buka tab baru untuk preview PDF
-    window.open(`{{ route('registration.step7.preview') }}?${query}`, '_blank');
-});
 </script>
 @endsection
