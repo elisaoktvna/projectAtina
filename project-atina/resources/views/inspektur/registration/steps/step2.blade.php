@@ -186,8 +186,33 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
+        // --- MODIFIKASI DIMULAI DI SINI ---
+
+        // Tambahkan konfirmasi SweetAlert (agar konsisten dengan Step 1)
+        const confirm = await Swal.fire({
+            title: "Lanjut ke Step 3?",
+            text: "Data untuk Step 2 akan disimpan dalam draf.",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Ya, Lanjut",
+            cancelButtonText: "Batal",
+        });
+
+        if (confirm.isConfirmed) {
+
+            // --- 👇 PENERAPAN DI SINI 👇 ---
+            // Tambahkan penanda bahwa step 2 sudah selesai ke IndexedDB
+            // 'storeName' Anda adalah "step2"
+            // 'currentReg' sudah didefinisikan di atas
+            await idb.saveDraft(currentReg, 'step2_completed', true, storeName);
+            // --- 👆 BATAS PENERAPAN 👆 ---
+
+            // Lanjut ke Step 3 dengan membawa 'reg'
+            window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
+        }
+
         // Lanjut ke Step 3 dengan membawa 'reg'
-        window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
+        // window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
     });
 });
 </script>

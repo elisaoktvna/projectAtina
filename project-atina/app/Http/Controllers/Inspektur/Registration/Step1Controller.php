@@ -20,6 +20,7 @@ class Step1Controller extends Controller
         $subdistricts = Subdistrict::all();
 
         // Ambil reg & code terakhir
+
         $lastPond = Pond::latest()->first();
         $lastReg  = $lastPond ? $lastPond->reg  : '000';
         $lastCode = $lastPond ? $lastPond->code : '---';

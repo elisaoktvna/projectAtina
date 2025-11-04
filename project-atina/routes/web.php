@@ -2,6 +2,7 @@
 
 use App\Models\Pond;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
@@ -129,6 +130,31 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         // --- Rute Aksi Final ---
         // URL: /registration/finalize (Method: POST)
         Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
+
+        Route::get('/reverse-geocode', function (Request $request) {
+
+            $lat = $request->query('lat');
+            $lon = $request->query('lon');
+
+            // Ganti dengan email Anda, ini wajib oleh OSM
+            $email = 'elisaoktaviana985@@gmail.com';
+
+            $response = Http::withHeaders([
+                // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
+                'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
+            ])->get('https://nominatim.openstreetmap.org/reverse', [
+                'format' => 'jsonv2', // jsonv2 lebih simpel
+                'lat' => $lat,
+                'lon' => $lon,
+            ]);
+
+            if ($response->successful()) {
+                return $response->json(); // Kirim datanya kembali ke JavaScript
+            }
+
+            // Jika gagal, kirim error
+            return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
+        });
 
     });
 });

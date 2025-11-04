@@ -9,7 +9,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class Step4Controller extends Controller
 {
-     public function create()
+    public function create()
     {
         return view('inspektur.registration.steps.step4');
     }
@@ -38,7 +38,7 @@ class Step4Controller extends Controller
             'sejak_kwintalan' => 'nullable|string|max:255',
             'kemampuan_kwintalan' => 'nullable|string|in:bisa,tidak',
 
-            // --- Tabel Bagi Hasil ---
+            // --- Tabel Bagi Hasil --
             'pendapatan' => 'nullable|string|in:bersih,kotor',
             'pengelola_windu' => 'nullable|string|max:255',
             'pengelola_bandeng' => 'nullable|string|max:255',

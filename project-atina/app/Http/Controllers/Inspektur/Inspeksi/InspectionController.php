@@ -13,11 +13,8 @@ use Illuminate\Support\Facades\Validator;
 
 class InspectionController extends Controller
 {
-    /**
-     * Menampilkan form Step 1 dan mengirimkan data registrasi
-     * yang sudah disetujui untuk pilihan dropdown.
-     */
 
+    // Menampilkan form step 1 dan mengirimkan data registrasi yang sudah disetujui untuk pilihan dropdown
     public function index()
     {
         // Arahkan ke halaman hub/indeks yang baru kita buat
@@ -34,17 +31,14 @@ class InspectionController extends Controller
         return view('inspektur.inspeksi.step1-rutin', compact('registrations'));
     }
 
-    /**
-     * Menampilkan halaman form Inspeksi Step 2.
-     */
+
+    // menampilkan halaman form inspeksi step 2
     public function createStep2()
     {
         return view('inspektur.inspeksi.step2');
     }
 
-    /**
-     * Menampilkan halaman form Inspeksi Step 3.
-     */
+    // menampilkan halaman form inspeksi step 3
     public function createStep3()
     {
         return view('inspektur.inspeksi.step3');

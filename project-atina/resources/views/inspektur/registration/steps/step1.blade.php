@@ -401,6 +401,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
         if (confirm.isConfirmed) {
             kecamatanSelect.dispatchEvent(new Event('change'));
+            await idb.saveDraft(currentReg, 'step1_completed', true, storeName); //ditambahkan untuk penguncian step 31/10/2025
             window.location.href = `{{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)}`;
         }
     });

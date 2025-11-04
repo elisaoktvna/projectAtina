@@ -214,6 +214,12 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     document.getElementById("btnNext").addEventListener("click", async () => {
+        // perubahan
+        if (!step7Form.checkValidity()) {
+     step7Form.reportValidity();
+     Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+     return;
+      }
         const confirm = await Swal.fire({
             title: "Lanjut ke Step 8?",
             icon: "question",
@@ -222,6 +228,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             cancelButtonText: "Batal",
         });
         if (confirm.isConfirmed) {
+            await idb.saveDraft(currentReg, 'step7_completed', true, storeName);
             window.location.href = `{{ route('registration.step8.create') }}?reg=${encodeURIComponent(currentReg)}`;
         }
     });
@@ -241,7 +248,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
         });
     });
-}); 
+});
 
 document.getElementById("btnPreview").addEventListener("click", async () => {
     // Simpan dulu data draft (kalau kamu pakai IndexedDB)

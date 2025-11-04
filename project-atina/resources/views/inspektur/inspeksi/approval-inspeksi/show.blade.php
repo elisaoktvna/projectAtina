@@ -34,10 +34,12 @@
                 <div class="col-md-6 border-end">
                     <h5 class="mb-3">Data Lama (Tersimpan)</h5>
                     <dl class="row">
-                        <dt class="col-sm-5">Nama Petambak</dt>
-                        <dd class="col-sm-7">{{ $originalPond->farmer->name_of_farmer ?? 'N/A' }}</dd>
                         <dt class="col-sm-5">Nama Pengelola</dt>
+                        <dd class="col-sm-7">{{ $originalPond->farmer->name_of_farmer ?? 'N/A' }}</dd>
+                        <dt class="col-sm-5">Nama Pendega</dt>
                         <dd class="col-sm-7">{{ $originalPond->farmer->name_of_caretaker ?? 'N/A' }}</dd>
+                        <dt class="col-sm-5">Nama Anemer</dt>
+                        <dd class="col-sm-7">{{ $originalPond->farmer->assistant_of_farmer ?? 'N/A' }}</dd>
                         <dt class="col-sm-5">Nama Tambak</dt>
                         <dd class="col-sm-7">{{ $originalPond->name_of_farm ?? 'N/A' }}</dd>
                     </dl>
@@ -52,13 +54,17 @@
                                 return ($original != $new && !is_null($new)) ? 'bg-warning rounded px-2' : '';
                             }
                         @endphp
-                        <dt class="col-sm-5">Nama Petambak</dt>
+                        <dt class="col-sm-5">Nama Pengelola</dt>
                         <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->name_of_farmer, $form['name_of_farmer'] ?? null) }}">
                             {{ $form['name_of_farmer'] ?? 'Tidak diisi' }}
                         </dd>
-                        <dt class="col-sm-5">Nama Pengelola</dt>
+                        <dt class="col-sm-5">Nama Pendega</dt>
                         <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->name_of_caretaker, $form['name_of_caretaker'] ?? null) }}">
                             {{ $form['name_of_caretaker'] ?? 'Tidak diisi' }}
+                        </dd>
+                        <dt class="col-sm-5">Nama Anemer</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->assistant_of_farmer, $form['assistant_of_farmer'] ?? null) }}">
+                            {{ $form['assistant_of_farmer'] ?? 'Tidak diisi' }}
                         </dd>
                         <dt class="col-sm-5">Nama Tambak</dt>
                         <dd class="col-sm-7 {{ compareAndHighlight($originalPond->name_of_farm, $form['name_of_farm'] ?? null) }}">
