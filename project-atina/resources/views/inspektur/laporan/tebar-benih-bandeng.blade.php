@@ -3,11 +3,14 @@
 @section('content')
     <div class="container-fluid">
 
+        {{-- Header --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <a href="" class="btn text-white" style="background:#3f51b5;">
+            <h3>All Milkfish Seed Spread Data</h3>
+            <a href="{{ route('laporan.milkfish.index') }}" class="btn text-white" style="background:#3f51b5;">
                 <i class="bi bi-arrow-clockwise"></i> Refresh
             </a>
         </div>
+
         {{-- Notifikasi --}}
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -19,18 +22,45 @@
                 <i class="bi bi-database"></i> Daftar Data Tebar Benih Bandeng
             </div>
             <div class="card-body">
-
-                {{-- Input pencarian --}}
-                <div class="row mb-3">
-                    <div class="col-md-4">
+                <form action="{{ route('laporan.milkfish.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+                    {{-- Kolom Pencarian --}}
+                    <div class="col-md-6 col-lg-5">
                         <div class="input-group">
-                            <span class="input-group-text">
-                                <i class="fas fa-search"></i>
-                            </span>
-                            <input type="text" id="searchbenihBandeng" class="form-control" placeholder="Ketik kode/nama tambak...">
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchTable" name="code"
+                                value="{{ request('code') }}"
+                                class="form-control" placeholder="Cari berdasarkan Code...">
+                            <button type="submit" class="btn btn-primary">Cari</button>
+                            @if(request('code'))
+                                <a href="{{ route('laporan.milkfish.index') }}" class="btn btn-secondary">Reset</a>
+                            @endif
                         </div>
                     </div>
-                </div>
+
+                    {{-- Dropdown Jumlah Data --}}
+                    <div class="col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                            <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                @foreach ([10, 25, 50, 100] as $size)
+                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                        {{ $size }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <label class="input-group-text bg-light">Data</label>
+                        </div>
+                    </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        <small class="text-muted">
+                            Menampilkan <strong>{{ $spreads->firstItem() }}</strong> -
+                            <strong>{{ $spreads->lastItem() }}</strong>
+                            dari <strong>{{ $spreads->total() }}</strong> data
+                        </small>
+                    </div>
+                </form>
 
                 {{-- Tabel --}}
                 <div class="table-responsive">

@@ -22,15 +22,18 @@ class MasterListController extends Controller
             'latestSupportingInput',
         ]);
 
-        // Filter berdasarkan code (jika ada input dari request)
+        // Filter berdasarkan code (jika ada)
         if ($request->filled('code')) {
             $query->where('code', 'like', '%' . $request->code . '%');
         }
 
-        // Ambil data dengan pagination
-        $ponds = $query->latest('created_at')->paginate(25);
+        // Ambil jumlah data per halaman dari request (default 10)
+        $perPage = $request->get('per_page', 10);
 
-        // Supaya query param (code) ikut terbawa ke pagination link
+        // Ambil data dengan pagination dinamis
+        $ponds = $query->latest('created_at')->paginate($perPage);
+
+        // Supaya query param (code & per_page) ikut terbawa ke pagination link
         $ponds->appends($request->all());
 
         return view('inspektur.laporan.master-list', compact('ponds'));
