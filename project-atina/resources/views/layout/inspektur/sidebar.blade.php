@@ -10,7 +10,6 @@
         </li>
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
 
-<<<<<<< Updated upstream
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
             <li class="nav-item">
                 {{-- Mengarahkan ke halaman utama pendaftaran dan aktif selama proses pendaftaran --}}
@@ -21,14 +20,6 @@
                 </a>
             </li>
         @endif
-=======
-        <li class="nav-item">
-            <a class="nav-link {{ Request::routeIs('dashboard.inspektur') ? 'active' : 'collapsed' }}"
-                href="{{ route('') }}">
-                <i class="bi bi-grid"></i>
-                <span>Kecamatan</span>
-            </a>
-        </li>
 
         <li class="nav-item">
             {{-- Arahkan href ke route 'registration.start' yang baru --}}
@@ -38,7 +29,6 @@
                 <span>Pendaftaran Tambak</span>
             </a>
         </li>
->>>>>>> Stashed changes
 
         {{-- Tampil hanya untuk ADMIN --}}
         @if (auth()->user()->role->name == 'inspektur_admin')
@@ -80,32 +70,45 @@
                     </li>
                 </ul>
             </li>
-            
+            @endif
+
 
             <li class="nav-item">
-                <a class="nav-link {{ Route::is('regencies.*') ? '' : 'collapsed' }}"
-                    href="{{ route('regencies.index') }}">
-                    <i class="bi bi-geo-alt"></i>
-                    <span>Kabupaten</span>
+                <a class="nav-link {{ Request::is('wilayah*') ? '' : 'collapsed' }}"
+                    data-bs-target="#wilayah-nav"
+                    data-bs-toggle="collapse" href="#">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <span>Wilayah</span>
+                    <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
+
+                <ul id="wilayah-nav" class="nav-content collapse {{ Request::is('wilayah*') ? 'show' : '' }}"
+                    data-bs-parent="#sidebar-nav">
+
+                    <li>
+                        <a href="{{ route('regencies.index') }}"
+                            class="nav-link d-flex align-items-center {{ Route::is('regencies.*') ? 'active' : '' }}">
+                            <i class="bi bi-geo me-2"></i><span>Kabupaten</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('kecamatan.index') }}"
+                            class="nav-link d-flex align-items-center {{ Route::is('kecamatan.*') ? 'active' : '' }}">
+                            <i class="bi bi-pin-map-fill"></i><span>Kecamatan</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{{ route('villages.index') }}"
+                            class="nav-link d-flex align-items-center {{ Route::is('villages.*') ? 'active' : '' }}">
+                            <i class="bi bi-house-fill"></i><span>Desa</span>
+                        </a>
+                    </li>
+
+                </ul>
             </li>
 
-            <li class="nav-item">
-                <a class="nav-link {{ Route::is('kecamatan.*') ? '' : 'collapsed' }}"
-                    href="{{ route('kecamatan.index') }}">
-                    <i class="bi bi-geo-alt"></i>
-                    <span>Kecamatan</span>
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a class="nav-link {{ Route::is('village.*') ? 'active' : 'collapsed' }}"
-                    href="{{ route('villages.index') }}">
-                    <i class="bi bi-geo-alt"></i>
-                    <span>Desa</span>
-                </a>
-            </li>
-        @endif
 
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
