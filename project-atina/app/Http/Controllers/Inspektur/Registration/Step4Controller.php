@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Inspektur\Registration;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class Step4Controller extends Controller
@@ -87,17 +86,5 @@ class Step4Controller extends Controller
         ]);
     }
 
-    public function preview(Request $request)
-    {
-        $draftData = $request->all();
-
-        $draftData['tanggal'] = $draftData['tanggal'] ?? now()->format('Y-m-d');
-        $draftData['inspektur'] = $draftData['inspektur'] ?? 'Belum diisi';
-
-        $pdf = Pdf::loadView('inspektur.registration.pdf.step4-pdf', compact('draftData'))
-            ->setPaper('A4', 'portrait');
-
-        return $pdf->stream('step4-preview.pdf');
-    }
 
 }

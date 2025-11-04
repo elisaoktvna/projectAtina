@@ -131,11 +131,14 @@
                         Kembali ke Step 8</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                        <button type="button" class="btn btn-success me-2" id="btnPreview">
-                            <i class="bi bi-printer"></i> Cetak / Preview PDF
-                        </button>
                         <button type="button" class="btn btn-success" id="btnFinalSubmit"><i
                                 class="bi bi-check-circle-fill"></i> Simpan & Selesaikan</button>
+                        <button type="submit" 
+                            formaction="{{ route('registration.previewPdf') }}" 
+                            formtarget="_blank"
+                            class="btn btn-info">
+                        Preview PDF
+                        </button>
                     </div>
                 </div>
             </form>

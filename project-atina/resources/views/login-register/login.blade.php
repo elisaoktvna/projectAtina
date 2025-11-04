@@ -26,6 +26,20 @@
 
   <!-- Template Main CSS File -->
   <link href="{{ asset('asset/css/style.css') }}" rel="stylesheet">
+
+  <style>
+    .password-toggle {
+      position: relative;
+    }
+    .password-toggle .toggle-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #6c757d;
+    }
+  </style>
 </head>
 
 <body>
@@ -69,7 +83,10 @@
 
                     <div class="col-12">
                       <label for="yourPassword" class="form-label">Password</label>
-                      <input type="password" name="password" class="form-control" id="yourPassword" required>
+                      <div class="password-toggle">
+                        <input type="password" name="password" class="form-control" id="yourPassword" required>
+                        <i class="bi bi-eye toggle-eye" id="togglePassword"></i>
+                      </div>
                       <div class="invalid-feedback">Masukkan password!</div>
                     </div>
 
@@ -112,5 +129,18 @@
   <script src="{{ asset('asset/vendor/tinymce/tinymce.min.js') }}"></script>
   <script src="{{ asset('asset/vendor/php-email-form/validate.js') }}"></script>
   <script src="{{ asset('asset/js/main.js') }}"></script>
+
+  <script>
+    // Fungsi tampil/sembunyi password
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('yourPassword');
+
+    togglePassword.addEventListener('click', function () {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.classList.toggle('bi-eye');
+      this.classList.toggle('bi-eye-slash');
+    });
+  </script>
 </body>
 </html>

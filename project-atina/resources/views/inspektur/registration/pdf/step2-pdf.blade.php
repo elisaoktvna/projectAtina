@@ -50,7 +50,7 @@
         bottom: -10mm;
         left: 0;
         right: 0;
-        font-size: 9px;
+        font-size: 13px;
         font-family: "Times New Roman", Times, serif;
     }
 </style>
@@ -60,11 +60,11 @@
     <table class="step2-table">
         <tr>
             <td style="width: 20%; text-align: center; vertical-align: middle; border: 1px solid #000;">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 100px; height: auto;">
             </td>
             <td style="width: 80%; text-align: center; vertical-align: middle; border: 1px solid #000;">
                 <div style="font-size: 16px; font-weight: bold;">PERNYATAAN PETANI ECOSHRIMP</div>
-                <div style="font-size: 13px; font-style: italic;">(Untuk Pengelola)</div>
+                <div style="font-size: 14px; font-weight: bold;">(Untuk Pengelola)</div>
             </td>
         </tr>
     </table>
@@ -73,30 +73,30 @@
 
     <table class="no-border" style="width: 100%; border-collapse: collapse;">
         <tr>
-            <td width="20%">Nama Tambak</td>
+            <td width="20%"><b>Nama Tambak</b></td>
             <td>: {{ $draftData['nama_tambak'] ?? '-' }}</td>
 
-            <td width="15%">Reg/Kode</td>
+            <td width="15%"><b>Reg/Kode</b></td>
             <td style="width: 25%;">:
                 {{ $registration->reg ?? '-' }} &nbsp;/&nbsp; {{ $pond->code ?? '-' }}
             </td>
         </tr>
         <tr>
-            <td>Kecamatan</td>
+            <td><b>Kecamatan</b></td>
             <td>: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
 
-            <td>Desa</td>
+            <td><b>Desa</b></td>
             <td>:{{ $draftData['desa'] ?? '-' }}</td>
         </tr>
         <tr>
-            <td>Pemilik / Pengelola</td>
+            <td><b>Pemilik / Pengelola</b></td>
             <td colspan="3">: {{ $farmer->name_of_farmer ?? '-' }}</td>
         </tr>
         <tr>
-            <td>Anemer</td>
+            <td><b>Anemer</b></td>
             <td>: {{ $farmer->assistant_of_farmer ?? '-' }}</td>
 
-            <td>Pendega</td>
+            <td><b>Pendega</b></td>
             <td>: {{ $farmer->name_of_caretaker ?? '-' }}</td>
         </tr>
     </table>
@@ -121,7 +121,7 @@
                 <th width="10%">Tidak</th>
             </tr>
         </thead>
-        <tbody style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
+        <tbody style="font-family: 'Times New Roman', Times, serif; font-size: 14px;">
             @php
                 $pertanyaan = [
                     ['no' => 1, 'teks' => 'Tidak menggunakan tenaga kerja di bawah umur.', 'key' => 'q1'],

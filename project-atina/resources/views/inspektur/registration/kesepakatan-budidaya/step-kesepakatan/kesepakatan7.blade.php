@@ -8,7 +8,7 @@
         }
     </style>
 
-    <form action="{{ route('kesepakatan7.store7') }}" method="POST">
+    <form action="{{ route('kesepakatan7.store7') }}" method="POST" >
         @csrf
         <div class="card shadow-sm mb-4">
             <div class="card-body">
@@ -184,9 +184,17 @@
         </div>
     </form>
 
-    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script>
-    // Daftar ID canvas
+    console.log('Script Tanda Tangan Dimuat...');
+
+    // 1. Ambil elemen form & tombol PAKAI ID
+    // Ini harusnya sudah PASTI ketemu
+    const mainForm = document.getElementById('form-kesepakatan');
+    const saveButton = document.getElementById('btn-simpan-pdf');
+
+    // 2. Siapkan array untuk TTD
+    const signaturePads = [];
     const signatures = [
         { id: 'petambak' },
         { id: 'istri' },
@@ -194,32 +202,59 @@
         { id: 'pt' }
     ];
 
+    // 3. Inisialisasi semua canvas
     signatures.forEach(sig => {
         const canvas = document.getElementById(`signature-${sig.id}`);
         const clearBtn = document.getElementById(`clear-${sig.id}`);
         const hiddenInput = document.getElementById(`ttd-${sig.id}`);
 
-        const pad = new SignaturePad(canvas, {
-            backgroundColor: 'rgba(255,255,255,0)',
-            penColor: 'black'
-        });
+        if (canvas) {
+            const pad = new SignaturePad(canvas, {
+                backgroundColor: 'rgba(255,255,255,0)',
+                penColor: 'black'
+            });
 
-        clearBtn.addEventListener('click', () => {
-            pad.clear();
-            hiddenInput.value = '';
-        });
+            clearBtn.addEventListener('click', () => {
+                pad.clear();
+                hiddenInput.value = '';
+            });
 
-        // Simpan tanda tangan ke input hidden setiap kali berubah
-        canvas.addEventListener('mouseup', () => {
-            if (!pad.isEmpty()) {
-                hiddenInput.value = pad.toDataURL('image/png');
-            }
-        });
-        canvas.addEventListener('touchend', () => {
-            if (!pad.isEmpty()) {
-                hiddenInput.value = pad.toDataURL('image/png');
-            }
-        });
+            signaturePads.push({ pad: pad, input: hiddenInput });
+        } else {
+            console.error(`ERROR: Canvas 'signature-${sig.id}' tidak ditemukan!`);
+        }
     });
+
+
+    // 4. Cek apakah form DAN tombolnya ketemu
+    if (mainForm && saveButton) {
+
+        console.log('BERHASIL! Form (id=form-kesepakatan) dan Tombol (id=btn-simpan-pdf) ditemukan. Siap diklik.');
+
+        // 5. Tambahkan 'click listener' ke tombol
+        saveButton.addEventListener('click', () => {
+            console.log('Tombol simpan diklik. Memproses TTD...');
+
+            signaturePads.forEach(item => {
+                if (!item.pad.isEmpty()) {
+                    item.input.value = item.pad.toDataURL('image/png');
+                } else {
+                    item.input.value = '';
+                }
+            });
+
+            console.log('Semua TTD diproses. Mengirim form...');
+            mainForm.submit();
+        });
+
+    } else {
+        // Jika masih error, kita bisa tahu mana yang tidak ketemu
+        if (!mainForm) {
+            console.error('KESALAHAN: Form dengan id="form-kesepakatan" tidak ditemukan! Cek lagi HTML <form> kamu.');
+        }
+        if (!saveButton) {
+            console.error('KESALAHAN: Tombol dengan id="btn-simpan-pdf" tidak ditemukan! Cek lagi HTML <button> kamu.');
+        }
+    }
 </script>
 @endsection
