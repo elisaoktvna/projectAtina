@@ -96,9 +96,6 @@
         </button>
         <div>
             <button type="reset" class="btn btn-danger me-2">Reset</button>
-             <button type="button" class="btn btn-success me-2" id="btnCetak">
-                  <i class="bi bi-printer"></i> Cetak PDF
-             </button>
             <button type="button" class="btn btn-primary" id="btnNext">
             Lanjut ke Step 3 <i class="bi bi-arrow-right"></i>
             </button>
@@ -143,16 +140,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
     };
 
-    //untuk menghubungkan tombol cetak
-    document.getElementById("btnCetak").addEventListener("click", () => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentReg = urlParams.get('reg');
-
-    // arahkan ke route preview, bawa parameter reg
-    window.open(`{{ route('registration.step2.preview') }}?reg=${encodeURIComponent(currentReg)}`, '_blank');
-});
-
-
     // 2. Inisialisasi IndexedDB
     await idb.initDraft();
 
@@ -186,8 +173,33 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
 
+        // --- MODIFIKASI DIMULAI DI SINI ---
+
+        // Tambahkan konfirmasi SweetAlert (agar konsisten dengan Step 1)
+        const confirm = await Swal.fire({
+            title: "Lanjut ke Step 3?",
+            text: "Data untuk Step 2 akan disimpan dalam draf.",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Ya, Lanjut",
+            cancelButtonText: "Batal",
+        });
+
+        if (confirm.isConfirmed) {
+
+            // --- 👇 PENERAPAN DI SINI 👇 ---
+            // Tambahkan penanda bahwa step 2 sudah selesai ke IndexedDB
+            // 'storeName' Anda adalah "step2"
+            // 'currentReg' sudah didefinisikan di atas
+            await idb.saveDraft(currentReg, 'step2_completed', true, storeName);
+            // --- 👆 BATAS PENERAPAN 👆 ---
+
+            // Lanjut ke Step 3 dengan membawa 'reg'
+            window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
+        }
+
         // Lanjut ke Step 3 dengan membawa 'reg'
-        window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
+        // window.location.href = `{{ route('registration.step3.create') }}?reg=${encodeURIComponent(currentReg)}`;
     });
 });
 </script>

@@ -178,7 +178,7 @@
             @for ($i = 0; $i < 5; $i++)
             <tr>
               <td><input type="text" class="form-control" name="jenis[]"></td>
-              <td><input type="number" step="0.01" class="form-control" name="jumlah[]"></td>
+              <td><input type="text" step="0.01" class="form-control" name="jumlah[]"></td>
               <td><input type="text" class="form-control" name="bulan_tahun[]"></td>
             </tr>
             @endfor
@@ -210,10 +210,6 @@
       <div class="text-center mt-4">
         <button type="button" class="btn btn-primary" id="btnNext">Next</button>
         <button type="button" class="btn btn-secondary" id="btnReset">Reset</button>
-        <div class="text-center mt-3">
-          <button type="button" class="btn btn-success" id="btnPreview">
-              <i class="fa fa-print"></i> Cetak Draft
-          </button>
         </div>
       </div>
     </form>
@@ -241,13 +237,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             clearBtn: document.getElementById("clear-f2"),
         },
     };
-
-    //untuk hubungkan tombol Cetak
-    document.getElementById("btnPreview").addEventListener("click", () => {
-        const queryString = new URLSearchParams(new FormData(form)).toString();
-        window.open("{{ route('registration.step1.preview') }}?" + queryString, "_blank");
-    });
-
+    
     // --- 2. FUNGSI-FUNGSI BANTU ---
     const getCurrentReg = () => regInput.value.trim();
 
@@ -401,6 +391,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
         if (confirm.isConfirmed) {
             kecamatanSelect.dispatchEvent(new Event('change'));
+            await idb.saveDraft(currentReg, 'step1_completed', true, storeName); //ditambahkan untuk penguncian step 31/10/2025
             window.location.href = `{{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)}`;
         }
     });

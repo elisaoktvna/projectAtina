@@ -37,7 +37,19 @@ class RegistrationController extends Controller
     public function finalize(Request $request)
     {
         // Karena validasi otomatis tidak berjalan, kita ambil semua data mentah
+        $validator = Validator::make($request->all(), [
+        'reg' => 'required|string|unique:registrations,reg', // Ganti 'registrations' dengan NAMA TABEL Anda
+        ]);
+
+
+    // 2. JIKA VALIDASI GAGAL (Termasuk 'reg' duplikat)
+    if ($validator->fails()) {
+        // INILAH YANG AKAN MENGIRIM ERROR 422
+        // JavaScript Anda akan menangkap ini dan menampilkan popup "Nomor Bentrok"
+        return response()->json(['errors' => $validator->errors()], 422);
+    }
         $allData = $request->all();
+        $validatedData = $validator->validated();
 
         try {
             // Hapus data lama jika ada untuk tes ulang (opsional)
@@ -118,4 +130,7 @@ class RegistrationController extends Controller
 //         'message' => 'Pendaftaran berhasil dikirim dan menunggu approval!'
 //     ], 200);
 // }
+
+
 }
+

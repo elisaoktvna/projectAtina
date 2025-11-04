@@ -113,6 +113,7 @@
             <td>
                 <ul>
                     <li>Tidak ada pakan buatan tambahan.</li>
+                    {{-- tidak ada pakan buatan tambahan --}}
                     <li>Pakan alami yang tumbuh ditambak.</li>
                 </ul>
             </td>

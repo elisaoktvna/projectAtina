@@ -2,6 +2,7 @@
 
 use App\Models\Pond;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegencyController;
 use App\Http\Controllers\VillagesController;
@@ -32,6 +33,8 @@ use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
+use App\Http\Controllers\Inspektur\Registration\RegistrationPdfController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -131,6 +134,31 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         // --- Rute Aksi Final ---
         // URL: /registration/finalize (Method: POST)
         Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
+
+        Route::get('/reverse-geocode', function (Request $request) {
+
+            $lat = $request->query('lat');
+            $lon = $request->query('lon');
+
+            // Ganti dengan email Anda, ini wajib oleh OSM
+            $email = 'elisaoktaviana985@@gmail.com';
+
+            $response = Http::withHeaders([
+                // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
+                'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
+            ])->get('https://nominatim.openstreetmap.org/reverse', [
+                'format' => 'jsonv2', // jsonv2 lebih simpel
+                'lat' => $lat,
+                'lon' => $lon,
+            ]);
+
+            if ($response->successful()) {
+                return $response->json(); // Kirim datanya kembali ke JavaScript
+            }
+
+            // Jika gagal, kirim error
+            return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
+        });
 
     });
 });
@@ -285,16 +313,11 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
 
 
-//route untuk pdf sementara
-Route::get('/registration/step1/preview', [Step1Controller::class, 'preview'])->name('registration.step1.preview');
-Route::get('/registration/step2/preview', [Step2Controller::class, 'preview'])->name('registration.step2.preview');
-Route::get('/registration/step3/preview', [Step3Controller::class, 'preview'])->name('registration.step3.preview');
-Route::get('/registration/step4/preview', [Step4Controller::class, 'preview'])->name('registration.step4.preview');
-Route::post('/registration/step5/preview', [Step5Controller::class, 'preview'])->name('registration.step5.previewPdf');
-Route::get('/registration/step6/preview', [Step6Controller::class, 'preview'])->name('registration.step6.preview');
-Route::get('/registration/step7/preview', [Step7Controller::class, 'preview'])->name('registration.step7.preview');
-Route::get('/registration/step8/preview', [Step8Controller::class, 'preview'])->name('registration.step8.preview');
-Route::get('/registration/step9/preview', [Step9Controller::class, 'preview'])->name('registration.step9.preview');
+
+//route baru
+Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'preview'])
+    ->name('registration.previewPdf');
+
 
 
 

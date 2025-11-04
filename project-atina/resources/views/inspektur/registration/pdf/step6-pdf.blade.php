@@ -39,27 +39,31 @@
         font-size: 9px; /* lebih kecil dari teks judul */
         margin-right: 4px;
     }
+
+    /* ✅ Checkbox proporsional dan rapi di PDF */
     .checkbox {
         display: inline-block;
-        width: 9px;
-        height: 9px;
+        width: 10px;
+        height: 10px;
         border: 1px solid #000;
-        margin-right: 3px;
+        margin-right: 5px;
+        vertical-align: middle;
         position: relative;
+        box-sizing: border-box;
     }
 
+    /* posisi centang */
     .checkbox.checked::after {
         content: "";
         position: absolute;
-        top: 0px;
-        left: 2px;
+        top: 1px;
+        left: 3px;
         width: 3px;
         height: 6px;
         border: solid #000;
-        border-width: 0 1px 1px 0;
+        border-width: 0 1.5px 1.5px 0;
         transform: rotate(45deg);
     }
-
 
     .note {
         display: block;

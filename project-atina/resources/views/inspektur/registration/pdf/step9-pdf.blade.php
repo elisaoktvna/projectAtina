@@ -1,5 +1,5 @@
 <style>
-    /* 🎨 CSS KHUSUS UNTUK STEP 9 (Versi Perbaikan Font 13px) */
+    /* 🎨 CSS KHUSUS UNTUK STEP 9 (Versi Perbaikan Tanpa Garis Atas Footer) */
     @page { margin: 15mm; }
 
     body {
@@ -98,12 +98,18 @@
     }
     .footer-bottom table {
         width: 100%;
-        border: 1px solid #000;
         border-collapse: collapse;
         font-size: 12px;
+        border-left: 1px solid #000;
+        border-right: 1px solid #000;
+        border-bottom: 1px solid #000;
+        border-top: none; /* ❌ hilangkan garis atas */
     }
     .footer-bottom td {
-        border: 1px solid #000;
+        border-left: 1px solid #000;
+        border-right: 1px solid #000;
+        border-top: none; /* ❌ hilangkan garis atas antar sel */
+        border-bottom: 1px solid #000;
         padding: 4px;
     }
 
@@ -114,8 +120,8 @@
 <div>
     <table class="header-table">
         <tr>
-            <td class="header-logo">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}">
+            <td style="width: 20%; text-align: center; vertical-align: middle;">
+                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 100px; height: auto;">
             </td>
             <td class="header-title">PETA TAMBAK</td>
         </tr>
@@ -181,17 +187,17 @@
         <table>
             <tr>
                 <td width="15%">Keterangan:</td>
-                <td>○: No. Petakan</td>
-                <td>🏠: Gubuk</td>
-                <td>⛩️: Pintu air utama</td>
-                <td>||: Pintu air sekunder</td>
+                <td>: No. Petakan</td>
+                <td>: Gubuk</td>
+                <td>: Pintu air utama</td>
+                <td>: Pintu air sekunder</td>
             </tr>
             <tr>
                 <td></td>
-                <td>🏡: Gubuk kecil / Canguk</td>
-                <td>〰️: Sungai</td>
-                <td>- -: Anak sungai</td>
-                <td>↕️: Jarak sepadan</td>
+                <td>: Gubuk kecil / Canguk</td>
+                <td>: Sungai</td>
+                <td>: Anak sungai</td>
+                <td>: Jarak sepadan</td>
             </tr>
         </table>
     </div>

@@ -1,11 +1,13 @@
 <style>
-    @page { margin: 15mm; }
+    @page {
+        margin: 15mm;
+    }
 
-    body { 
-        font-family: "Times New Roman", Times, serif; 
-        font-size: 13px; 
-        margin: 0; 
-        line-height: 1.3; 
+    body {
+        font-family: "Times New Roman", Times, serif;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.3;
         position: relative;
         min-height: 100vh;
         display: flex;
@@ -15,16 +17,16 @@
     /* =========================
        TABEL UTAMA
     ========================== */
-    .step4-table { 
-        border-collapse: collapse; 
-        width: 100%; 
+    .step4-table {
+        border-collapse: collapse;
+        width: 100%;
     }
 
-    .step4-table th, 
-    .step4-table td { 
-        border: 1px solid #000; 
-        padding: 4px; 
-        vertical-align: top; 
+    .step4-table th,
+    .step4-table td {
+        border: 1px solid #000;
+        padding: 4px;
+        vertical-align: top;
     }
 
     /* =========================
@@ -65,18 +67,32 @@
         vertical-align: middle;
     }
 
-    .left   { text-align: left; width: 38%; }
-    .center { text-align: center; width: 24%; }
-    .right  { text-align: right; width: 38%; }
+    .left {
+        text-align: left;
+        width: 38%;
+    }
 
-    .row-separator { height: 2px; }
+    .center {
+        text-align: center;
+        width: 24%;
+    }
+
+    .right {
+        text-align: right;
+        width: 38%;
+    }
+
+    .row-separator {
+        height: 2px;
+    }
 
     /* =========================
        FOOTER SELALU DI BAWAH
     ========================== */
     .content {
         flex: 1;
-        padding-bottom: 40px; /* jarak dari footer */
+        padding-bottom: 40px;
+        /* jarak dari footer */
     }
 
     .footer {
@@ -87,6 +103,7 @@
         background-color: #fff;
         padding-top: 3px;
     }
+
     .footer table {
         width: 100%;
         border-collapse: collapse;
@@ -97,8 +114,13 @@
         padding: 3px;
     }
 
-    .text-center { text-align: center; }
-    .text-right  { text-align: right; }
+    .text-center {
+        text-align: center;
+    }
+
+    .text-right {
+        text-align: right;
+    }
 </style>
 
 {{-- KONTEN STEP 4 --}}
@@ -106,11 +128,12 @@
     <table class="step4-table">
         <tr>
             <td style="width: 20%; text-align: center; vertical-align: middle;">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 100px; height: auto;">
             </td>
             <td style="width: 80%; text-align: center; vertical-align: middle;">
-                <div style="font-size: 14px; font-weight: bold;">DAFTAR PERTANYAAN AWAL UNTUK<br>TAMBAK BUDIDAYA UDANG WINDU ECOSHRIMP</div>
-                <div style="font-size: 13px; font-weight: bold;">– untuk pendega –</div>
+                <div style="font-size: 16px; font-weight: bold;">DAFTAR PERTANYAAN AWAL UNTUK<br>TAMBAK BUDIDAYA UDANG
+                    WINDU ECOSHRIMP</div>
+                <div style="font-size: 14px; font-weight: bold;">– untuk pendega –</div>
             </td>
         </tr>
     </table>
@@ -122,20 +145,24 @@
                 Nama inspektur & tanda tangan:
                 <div style="text-align: center; margin-top: 10px; height: 70px;">
                     @if(!empty($draftData['ttd_inspektur_step4']))
-                        <img src="{{ $draftData['ttd_inspektur_step4'] }}" alt="TTD Inspektur" style="max-height: 70px; width: auto;">
+                        <img src="{{ $draftData['ttd_inspektur_step4'] }}" alt="TTD Inspektur"
+                            style="max-height: 70px; width: auto;">
                     @endif
                 </div>
                 <div style="text-align: center;">{{ $registration->inspector->nama ?? '-' }}</div>
             </td>
             <td style="width: 33.3%;">
-                Tanggal : {{ !empty($draftData['tanggal_step4']) ? \Carbon\Carbon::parse($draftData['tanggal_step4'])->format('d F Y') : '-' }}<br><br>
-                Jam kunjungan : {{ $draftData['jam_mulai_step4'] ?? '-' }}&nbsp;s/d &nbsp;{{ $draftData['jam_selesai_step4'] ?? '-' }}
+                Tanggal :
+                {{ !empty($draftData['tanggal_step4']) ? \Carbon\Carbon::parse($draftData['tanggal_step4'])->format('d F Y') : '-' }}<br><br>
+                Jam kunjungan : {{ $draftData['jam_mulai_step4'] ?? '-' }}&nbsp;s/d
+                &nbsp;{{ $draftData['jam_selesai_step4'] ?? '-' }}
             </td>
             <td style="width: 33.3%;">
                 Nama & tanda tangan pendega yang hadir:
                 <div style="text-align: center; margin-top: 10px; height: 70px;">
                     @if(!empty($draftData['ttd_pendega_step4']))
-                        <img src="{{ $draftData['ttd_pendega_step4'] }}" alt="TTD Pendega" style="max-height: 70px; width: auto;">
+                        <img src="{{ $draftData['ttd_pendega_step4'] }}" alt="TTD Pendega"
+                            style="max-height: 70px; width: auto;">
                     @endif
                 </div>
                 <div style="text-align: center;">{{ $draftData['nama_pendega'] ?? '-' }}</div>
@@ -145,196 +172,220 @@
 
     {{-- 2. OPERASIONAL --}}
     <p style="font-weight: bold; margin-top:10px; margin-bottom: 5px;">2. Operasional</p>
-    <table class="step4-table">
+    <table class="step4-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+        {{-- 🔹 Baris 1: Identitas Tambak --}}
         <tr>
             <td>Nama tambak: {{ $pond->name_of_farm ?? '-' }}</td>
             <td>Kecamatan: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
             <td>Desa: {{ $pond->village ?? '-' }}</td>
         </tr>
+
+        {{-- 🔹 Baris 2: Data Pendega / Kwintalan --}}
         <tr>
-            <td colspan="3" style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
+            <td colspan="3" style="font-family: 'Times New Roman', Times, serif;">
                 Nama, sejak kapan, dan kemampuan baca tulis dari:<br>
 
-                <table style="width: 100%; border-collapse: collapse; border: none; margin-top: 3px;">
-                    {{-- Baris Pendega (tampilkan hanya jika data ada) --}}
-                    @if(!empty($draftData['nama_pendega']))
-                    <tr>
-                        <td style="padding: 4px; border: none; width: 40%;">
-                            <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
-                            Pendega : {{ $draftData['nama_pendega'] ?? '-' }}
-                        </td>
-                        <td style="padding: 4px; border: none; width: 25%;">
-                            sejak {{ $draftData['sejak_pendega'] ?? '-' }}
-                        </td>
-                        <td style="padding: 4px; border: none; width: 35%;">
-                            <span style="margin-right: 15px;">
-                                <span style="font-family: DejaVu Sans; font-size: 14px;">
-                                    {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
-                                </span> Bisa
-                            </span>
-                            <span>
-                                <span style="font-family: DejaVu Sans; font-size: 14px;">
-                                    {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
-                                </span> Tidak
-                            </span>
-                        </td>
-                    </tr>
-                    @endif
+                {{-- Pendega --}}
+                @if(!empty($draftData['nama_pendega']))
+                    <div style="margin-top: 3px;">
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
+                        Pendega : {{ $draftData['nama_pendega'] ?? '-' }},
+                        sejak {{ $draftData['sejak_pendega'] ?? '-' }}
+                        &nbsp;&nbsp;
+                        <span style="margin-right: 15px;">
+                            <span style="font-family: DejaVu Sans;">
+                                {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
+                            </span> Bisa
+                        </span>
+                        <span>
+                            <span style="font-family: DejaVu Sans;">
+                                {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
+                            </span> Tidak
+                        </span>
+                    </div>
+                @endif
 
-                    {{-- Baris Kwintalan (tampilkan hanya jika data ada) --}}
-                    @if(!empty($draftData['nama_kwintalan']))
-                    <tr>
-                        <td style="padding: 4px; border: none; width: 40%;">
-                            <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
-                            Kwintalan : {{ $draftData['nama_kwintalan'] ?? '-' }}
-                        </td>
-                        <td style="padding: 4px; border: none; width: 25%;">
-                            sejak {{ $draftData['sejak_kwintalan'] ?? '-' }}
-                        </td>
-                        <td style="padding: 4px; border: none; width: 35%;">
-                            <span style="margin-right: 15px;">
-                                <span style="font-family: DejaVu Sans; font-size: 14px;">
-                                    {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
-                                </span> Bisa
-                            </span>
-                            <span>
-                                <span style="font-family: DejaVu Sans; font-size: 14px;">
-                                    {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
-                                </span> Tidak
-                            </span>
-                        </td>
-                    </tr>
-                    @endif
-                </table>
+                {{-- Kwintalan --}}
+                @if(!empty($draftData['nama_kwintalan']))
+                    <div style="margin-top: 3px;">
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
+                        Kwintalan : {{ $draftData['nama_kwintalan'] ?? '-' }},
+                        sejak {{ $draftData['sejak_kwintalan'] ?? '-' }}
+                        &nbsp;&nbsp;
+                        <span style="margin-right: 15px;">
+                            <span style="font-family: DejaVu Sans;">
+                                {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
+                            </span> Bisa
+                        </span>
+                        <span>
+                            <span style="font-family: DejaVu Sans;">
+                                {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
+                            </span> Tidak
+                        </span>
+                    </div>
+                @endif
             </td>
         </tr>
 
-    </table>
-
-    {{-- Tabel Bagi Hasil --}}
-    <table class="step4-table" style="margin-top: -1px;">
+        {{-- 🔹 Baris 3: Bagi Hasil --}}
         <tr>
-            <td colspan="6" style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
-                Bagi hasil antara pemilik/penyewa, mandor, pendega, kwintalan dari:<br>
+            <td colspan="3" style="font-family: 'Times New Roman', Times, serif;">
+                Bagi hasil antara pemilik/penyewa, mandor, pendega, kwintalan<br>
 
-                <div style="margin-top: 4px;">
-                    <span style="margin-right: 40px;">
-                        <span style="font-family: DejaVu Sans; font-size: 14px;">&#9744;</span>
+                <div style="margin: 4px 0;">
+                    <span style="margin-right: 40px;">dari: &nbsp;&nbsp;&nbsp;&nbsp;
+                        <span style="font-family: DejaVu Sans;">&#9744;</span>
                         <span style="margin-left: 5px;">Pendapatan bersih</span>
                     </span>
 
                     <span>
-                        <span style="font-family: DejaVu Sans; font-size: 14px;">&#9744;</span>
+                        <span style="font-family: DejaVu Sans;">&#9744;</span>
                         <span style="margin-left: 5px;">Pendapatan kotor</span>
                     </span>
                 </div>
+
+                <table
+                    style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-top: 5px; font-size: 13px;">
+                    <tr style="background-color: #f2f2f2; text-align: center;">
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;"></th>
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;">Windu</th>
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;">Bandeng</th>
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;">Werus</th>
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;">Lain-lain</th>
+                        <th style="border: 1px solid #000; padding: 4px; font-weight: normal;">Keterangan</th>
+                    </tr>
+
+                    @php
+                        $roles = ['pengelola', 'mandor', 'pendega', 'kwintalan'];
+                        $hasAnyData = false;
+                    @endphp
+
+                    @foreach($roles as $role)
+                        @php
+                            $hasData =
+                                !empty($draftData[$role . '_windu']) ||
+                                !empty($draftData[$role . '_bandeng']) ||
+                                !empty($draftData[$role . '_werus']) ||
+                                !empty($draftData[$role . '_lain']) ||
+                                !empty($draftData[$role . '_ket']);
+                        @endphp
+
+                        @if($hasData)
+                            @php $hasAnyData = true; @endphp
+                            <tr style="text-align: center;">
+                                <td style="border: 1px solid #000; padding: 4px;">{{ ucfirst($role) }}</td>
+                                <td style="border: 1px solid #000; padding: 4px;">{{ $draftData[$role . '_windu'] ?? '-' }}</td>
+                                <td style="border: 1px solid #000; padding: 4px;">{{ $draftData[$role . '_bandeng'] ?? '-' }}
+                                </td>
+                                <td style="border: 1px solid #000; padding: 4px;">{{ $draftData[$role . '_werus'] ?? '-' }}</td>
+                                <td style="border: 1px solid #000; padding: 4px;">{{ $draftData[$role . '_lain'] ?? '-' }}</td>
+                                <td style="border: 1px solid #000; padding: 4px;">{{ $draftData[$role . '_ket'] ?? '-' }}</td>
+                            </tr>
+                        @endif
+                    @endforeach
+
+                    @if(!$hasAnyData)
+                        <tr>
+                            <td colspan="6"
+                                style="border: 1px solid #000; padding: 6px; text-align: center; font-style: italic; color: #666;">
+                                (Data belum diisi)
+                            </td>
+                        </tr>
+                    @endif
+                </table>
+
+
             </td>
         </tr>
 
-        <tr class="text-center" style="background-color: #f2f2f2;">
-            <td></td><td>Windu</td><td>Bandeng</td><td>Werus</td><td>Lain-lain</td><td>Keterangan</td>
-        </tr>
-        @foreach(['pengelola', 'mandor', 'pendega', 'kwintalan'] as $role)
-            @if(!empty($draftData[$role.'_windu'])) {{-- Cek jika ada data untuk peran ini --}}
-            <tr class="text-center">
-                <td>{{ ucfirst($role) }}</td>
-                <td>{{ $draftData[$role.'_windu'] ?? '-' }}</td>
-                <td>{{ $draftData[$role.'_bandeng'] ?? '-' }}</td>
-                <td>{{ $draftData[$role.'_werus'] ?? '-' }}</td>
-                <td>{{ $draftData[$role.'_lain'] ?? '-' }}</td>
-                <td>{{ $draftData[$role.'_ket'] ?? '-' }}</td>
-            </tr>
-            @endif
-        @endforeach
-    </table>
-
-    {{-- Data Lahan & Budidaya --}}
-    <table class="step4-table" style="margin-top: -1px;">
+        {{-- 🔹 Baris 4: Data Lahan & Sistem Budidaya --}}
         <tr>
-           <td style="width: 50%; font-family: 'Times New Roman', Times, serif; font-size: 13px;">
+            <td style="width: 50%; vertical-align: top; font-family: 'Times New Roman', Times, serif;">
                 <b>Data lahan:</b><br>
+                <span style="font-family: DejaVu Sans;">&#9744;</span>
+                <span style="margin-left: 5px;">Total Luas: {{ $draftData['luas'] ?? '-' }}&nbsp;&nbsp;&nbsp;
+                    ha</span><br>
 
-                <span style="font-family: DejaVu Sans; font-size: 13px;">&#9744;</span>
-                <span style="margin-left: 5px;">Total Luas: {{ $draftData['luas'] ?? '-' }} ha</span><br>
+                <span style="font-family: DejaVu Sans;">&#9744;</span>
+                <span style="margin-left: 5px;">Luas Efektif:
+                    {{ $draftData['luas_efektif_ha'] ?? '-' }}&nbsp;&nbsp;&nbsp; ha</span><br>
 
-                <span style="font-family: DejaVu Sans; font-size: 13px;">&#9744;</span>
-                <span style="margin-left: 5px;">Luas Efektif: {{ $draftData['luas_efektif_ha'] ?? '-' }} ha</span><br>
-
-                <span style="font-family: DejaVu Sans; font-size: 13px;">&#9744;</span>
+                <span style="font-family: DejaVu Sans;">&#9744;</span>
                 <span style="margin-left: 5px;">
-                    Jumlah Kedokan: {{ $draftData['jumlah_kedokan'] ?? '-' }}&nbsp;&nbsp;&nbsp;&nbsp;
-                    Jalon:{{ $draftData['jumlah_jalon'] ?? '-' }} &nbsp;&nbsp;&nbsp;&nbsp;
-                    Gutekan:{{ $draftData['jumlah_gutekan'] ?? '-' }} 
+                    Jumlah Kedokan: {{ $draftData['jumlah_kedokan'] ?? '-' }}&nbsp;&nbsp;&nbsp; |
+                    Jalon: {{ $draftData['jumlah_jalon'] ?? '-' }}&nbsp;&nbsp;&nbsp; |
+                    Gutekan: {{ $draftData['jumlah_gutekan'] ?? '-' }}
                 </span><br>
 
-                <span style="font-family: DejaVu Sans; font-size: 13px;">&#9744;</span>
-                <span style="margin-left: 5px;">Lain-lain: {{ $draftData['lahan_lain_lain'] ?? '-' }}</span>
+                <span style="font-family: DejaVu Sans;">&#9744;</span>
+                <span style="margin-left: 5px;">Lain-lain (apa dan berapa):
+                    {{ $draftData['lahan_lain_lain'] ?? '-' }}</span>
             </td>
 
-            <td style="width: 50%; font-family: 'Times New Roman', Times, serif; font-size: 13px;">
-                <b>Sistem budidaya</b><br>
-                {{-- Jika memilih Sekali tebar sekali panen --}}
+            <td colspan="2" style="vertical-align: top; font-family: 'Times New Roman', Times, serif;">
+                <b>Sistem budidaya:</b><br>
+
+                {{-- Sekali tebar --}}
                 @if(isset($draftData['sistem_budidaya']) && $draftData['sistem_budidaya'] == 'sekali')
                     <div style="margin-top: 3px;">
-                        <span style="font-family: DejaVu Sans; font-size: 13px;">&#9745;</span>
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
                         <span style="margin-left: 5px;">Sekali tebar sekali panen</span><br>
-
                         @if(!empty($draftData['sistem_budidaya_sekali_ket']))
-                            <small style="margin-left: 22px;">
-                                <i>"{{ $draftData['sistem_budidaya_sekali_ket'] }}"</i>
-                            </small>
+                            <small style="margin-left: 22px;"><i>"{{ $draftData['sistem_budidaya_sekali_ket'] }}"</i></small>
                         @endif
                     </div>
                 @endif
 
-                {{-- Jika memilih Lain-lain --}}
+                {{-- Lain-lain --}}
                 @if(isset($draftData['sistem_budidaya']) && $draftData['sistem_budidaya'] == 'lain')
                     <div style="margin-top: 5px;">
-                        <span style="font-family: DejaVu Sans; font-size: 13px;">&#9745;</span>
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
                         <span style="margin-left: 5px;">Lain-lain, jelaskan (pakai no. kedokan):</span><br>
-
                         @if(!empty($draftData['sistem_budidaya_lain_ket']))
-                            <small style="margin-left: 22px;">
-                                <i>"{{ $draftData['sistem_budidaya_lain_ket'] }}"</i>
-                            </small>
+                            <small style="margin-left: 22px;"><i>"{{ $draftData['sistem_budidaya_lain_ket'] }}"</i></small>
                         @endif
                     </div>
                 @endif
             </td>
         </tr>
 
+        {{-- 🔹 Baris 5: Pasca Panen --}}
         <tr>
-            <td style="font-family: 'Times New Roman', Times, serif; font-size: 13px;">
-                <b>Pasca Panen</b><br>
-                <!-- Disimpan Sementara -->
-                <div style="margin-top: 3px;">
-                    <span style="font-family: DejaVu Sans; font-size: 13px;">
-                        {!! !empty($draftData['penanganan_disimpan_sementara']) ? '&#9745;' : '&#9744;' !!}
-                    </span>
-                    <span style="margin-left: 5px;">Disimpan sementara di box (bagaimana dan berapa lama)</span><br>
+            <td style="vertical-align: top; font-family: 'Times New Roman', Times, serif;">
+                <b>Paska Panen:</b><br>
 
-                    @if(!empty($draftData['penanganan_disimpan_sementara']))
-                        <small style="margin-left: 22px;">
-                            <i>"{{ $draftData['penanganan_disimpan_sementara_ket'] ?? '' }}"</i>
-                        </small>
-                    @endif
-                </div>
+                {{-- Jika disimpan sementara dipilih --}}
+                @if(!empty($draftData['penanganan_disimpan_sementara']))
+                    <div style="margin-top: 3px;">
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
+                        <span style="margin-left: 5px;">Disimpan sementara di box (bagaimana dan berapa lama)</span><br>
+                        @if(!empty($draftData['penanganan_disimpan_sementara_ket']))
+                            <small style="margin-left: 22px;">
+                                <i>"{{ $draftData['penanganan_disimpan_sementara_ket'] }}"</i>
+                            </small>
+                        @endif
+                    </div>
+                @endif
 
-                <!-- Langsung Gudang -->
-                <div style="margin-top: 5px;">
-                    <span style="font-family: DejaVu Sans; font-size: 13px;">
-                        {!! !empty($draftData['penanganan_langsung_gudang']) ? '&#9745;' : '&#9744;' !!}
-                    </span>
-                    <span style="margin-left: 5px;">Langsung dibawa ke gudang (bagaimana dan berapa lama perjalanannya,bagaimana cara penanganan dalam jumlah kecil)</span><br><br>
-                    <b>keterangan:</b> <br>
-                    @if(!empty($draftData['penanganan_langsung_gudang']))
-                    {{ $draftData['penanganan_langsung_gudang_ket'] ?? '' }}
-                    @endif
-                </div>
+                {{-- Jika langsung ke gudang dipilih --}}
+                @if(!empty($draftData['penanganan_langsung_gudang']))
+                    <div style="margin-top: 5px;">
+                        <span style="font-family: DejaVu Sans;">&#9745;</span>
+                        <span style="margin-left: 5px;">
+                            Langsung dibawa ke gudang (bagaimana dan berapa lama perjalanannya, bagaimana cara penanganan
+                            dalam jumlah kecil)
+                        </span><br>
+                        @if(!empty($draftData['penanganan_langsung_gudang_ket']))
+                            <b>Keterangan:</b><br>
+                            {{ $draftData['penanganan_langsung_gudang_ket'] }}
+                        @endif
+                    </div>
+                @endif
             </td>
 
-            <td>
-                <b>Pasca Panen</b><br>
+
+            <td colspan="2" style="vertical-align: top; font-family: 'Times New Roman', Times, serif;">
+                <b>Paska Panen:</b><br>
                 {{ !empty($draftData['cara_panen']) ? implode(', ', array_map('ucfirst', $draftData['cara_panen'])) : '-' }}
                 @if(!empty($draftData['cara_panen_lain']))
                     , {{ $draftData['cara_panen_lain'] }}
@@ -342,6 +393,7 @@
             </td>
         </tr>
     </table>
+
 
     <div class="footer">
         <table class="step4-table" width="100%">
