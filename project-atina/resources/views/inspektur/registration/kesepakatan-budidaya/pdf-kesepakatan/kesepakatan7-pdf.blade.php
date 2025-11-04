@@ -132,69 +132,73 @@
         Demikian surat kesepakatan standar budidaya udang windu Ecoshrimp ini dipahami oleh pihak terkait dan disepakati bersama.
     </p>
 
-    {{-- Tanda tangan --}}
-    <table style="margin-top:10px; text-align:center;">
+   <table>
         <thead>
-            <tr class="bold">
-                <th>Petambak / Pengelola</th>
-                <th>Istri / Keluarga Perempuan</th>
-                <th>Penjaga Tambak</th>
+            <tr>
+                <th>PETAMBAK / PENGELOLA</th>
+                <th>ISTRI / KELUARGA PEREMPUAN<br><small><em>(Coret apabila tidak ada)</em></small></th>
+                <th>PENJAGA TAMBAK</th>
                 <th>PT. ALTER TRADE INDONESIA</th>
             </tr>
         </thead>
-            <tbody>
-            <tr style="height:120px;">
+        <tbody>
+            {{-- Baris tanda tangan --}}
+            <tr class="ttd">
+                {{-- Petambak --}}
                 <td>
-                    {{--
-                      BUG 1 DIPERBAIKI:
-                      Kita hapus 'file_exists()' karena $data['ttd_petambak'] berisi URL, bukan path disk.
-                      Controller sudah memastikan $data['ttd_petambak'] hanya ada jika TTD diisi.
-                    --}}
                     @if(!empty($data['ttd_petambak']))
-                        <img src="{{ $data['ttd_petambak'] }}" style="width:100%; height:100px; object-fit:contain;">
+                        <img src="{{ $data['ttd_petambak'] }}" alt="TTD Petambak" class="ttd-img">
                     @else
-                        <div class="signature"></div>
+                        <span style="color:#999;">(Belum ada tanda tangan)</span>
                     @endif
                 </td>
+
+                {{-- Istri --}}
                 <td>
                     @if(!empty($data['ttd_istri']))
-                        <img src="{{ $data['ttd_istri'] }}" style="width:100%; height:100px; object-fit:contain;">
+                        <img src="{{ $data['ttd_istri'] }}" alt="TTD Istri" class="ttd-img">
                     @else
-                        <div class="signature"></div>
+                        <span style="color:#999;">(Belum ada tanda tangan)</span>
                     @endif
                 </td>
+
+                {{-- Penjaga --}}
                 <td>
                     @if(!empty($data['ttd_penjaga']))
-                        <img src="{{ $data['ttd_penjaga'] }}" style="width:100%; height:100px; object-fit:contain;">
+                        <img src="{{ $data['ttd_penjaga'] }}" alt="TTD Penjaga" class="ttd-img">
                     @else
-                        <div class="signature"></div>
+                        <span style="color:#999;">(Belum ada tanda tangan)</span>
                     @endif
                 </td>
+
+                {{-- PT ATI --}}
                 <td>
                     @if(!empty($data['ttd_pt']))
-                        <img src="{{ $data['ttd_pt'] }}" style="width:100%; height:100px; object-fit:contain;">
+                        <img src="{{ $data['ttd_pt'] }}" alt="TTD PT ATI" class="ttd-img">
                     @else
-                        <div class="signature"></div>
+                        <span style="color:#999;">(Belum ada tanda tangan)</span>
                     @endif
                 </td>
             </tr>
 
+            {{-- Baris Nama --}}
             <tr>
-                {{-- Pemanggilan data Anda sebagai Array sudah BENAR --}}
-                <td>Nama: {{ $data['nama_petambak'] ?? '' }}</td>
-                <td>Nama: {{ $data['nama_istri'] ?? '' }}</td>
-                <td>Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
-                <td>Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
+                <td class="nama">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
+                <td class="nama">Nama: {{ $data['nama_istri'] ?? '' }}</td>
+                <td class="nama">Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
+                <td class="nama">Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
             </tr>
 
+            {{-- Baris Tanggal --}}
             <tr>
-                <td>Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
-                <td>Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
-                <td>Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
-                <td>Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
+                <td class="tanggal">Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
+                <td class="tanggal">Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
+                <td class="tanggal">Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
+                <td class="tanggal">Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
             </tr>
         </tbody>
     </table>
+
 
     <p style="margin-top:10px; font-size:11px;">
         <i>
