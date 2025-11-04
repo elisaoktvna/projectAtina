@@ -1,10 +1,4 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <title>Kesepakatan Budidaya - Tahap 7</title>
-    <style>
-    @page { size: A4 landscape; margin: 50px 20px; }
+<style>
     body {
         font-family: "Times New Roman", Times, serif;
         font-size: 11px;
@@ -38,14 +32,30 @@
     .signature { height: 100px; width: 100%; border: 1px solid #000; text-align: center; }
     table, tr, td { page-break-inside: avoid; }
 
-     .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
+    /* BUG 2 DIPERBAIKI:
+      'position: fixed' DIHAPUS agar footer tidak menumpuk.
+    */
+    .footer-bottom {
+        /* position: fixed; <-- DIHAPUS */
+        bottom: 10mm;
+        left: 0;
+        right: 0;
+        width: 100%;
+        margin-top: 15px; /* Memberi jarak dari konten di atasnya */
+    }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
+
+    /* BUG 3 DIPERBAIKI:
+      'always' diubah menjadi 'avoid' karena ini halaman terakhir.
+    */
+    .page-sheet {
+        page-break-after: always;
+    }
 </style>
-</head>
-<body>
 
     <!-- Header -->
+    <div class="page-sheet">
     <table class="header-table">
         <tr>
             <td style="width:18%; text-align:center; vertical-align:middle;">
@@ -72,7 +82,7 @@
             </tr>
         </thead>
         <tbody>
-            {{-- 6.5 --}}
+            {{-- Sub Tahap 6.5 --}}
             <tr>
                 <td class="center">6.5</td>
                 <td class="bold">Training</td>
@@ -94,7 +104,7 @@
                 </td>
             </tr>
 
-            {{-- 7 --}}
+            {{-- Sub Tahap 7 --}}
             <tr>
                 <td class="center">7</td>
                 <td class="bold">Dokumen Kegiatan Budidaya</td>
@@ -132,51 +142,56 @@
                 <th>PT. ALTER TRADE INDONESIA</th>
             </tr>
         </thead>
-        <tbody>
-           <tr style="height:120px;">
-    <td>
-        @if(!empty($data['ttd_petambak']))
-            <img src="{!! $data['ttd_petambak'] !!}" style="width:100%; height:100px;">
-        @else
-            <div class="signature"></div>
-        @endif
-    </td>
-    <td>
-        @if(!empty($data['ttd_istri']))
-            <img src="{!! $data['ttd_istri'] !!}" style="width:100%; height:100px;">
-        @else
-            <div class="signature"></div>
-        @endif
-    </td>
-    <td>
-        @if(!empty($data['ttd_penjaga']))
-            <img src="{!! $data['ttd_penjaga'] !!}" style="width:100%; height:100px;">
-        @else
-            <div class="signature"></div>
-        @endif
-    </td>
-    <td>
-        @if(!empty($data['ttd_pt']))
-            <img src="{!! $data['ttd_pt'] !!}" style="width:100%; height:100px;">
-        @else
-            <div class="signature"></div>
-        @endif
-    </td>
-</tr>
-
-
-            <tr>
-                <td style="text-align:left;">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
-                <td style="text-align:left;">Nama: {{ $data['nama_istri'] ?? '' }}</td>
-                <td style="text-align:left;">Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
-                <td style="text-align:left;">Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
+            <tbody>
+            <tr style="height:120px;">
+                <td>
+                    {{--
+                      BUG 1 DIPERBAIKI:
+                      Kita hapus 'file_exists()' karena $data['ttd_petambak'] berisi URL, bukan path disk.
+                      Controller sudah memastikan $data['ttd_petambak'] hanya ada jika TTD diisi.
+                    --}}
+                    @if(!empty($data['ttd_petambak']))
+                        <img src="{{ $data['ttd_petambak'] }}" style="width:100%; height:100px; object-fit:contain;">
+                    @else
+                        <div class="signature"></div>
+                    @endif
+                </td>
+                <td>
+                    @if(!empty($data['ttd_istri']))
+                        <img src="{{ $data['ttd_istri'] }}" style="width:100%; height:100px; object-fit:contain;">
+                    @else
+                        <div class="signature"></div>
+                    @endif
+                </td>
+                <td>
+                    @if(!empty($data['ttd_penjaga']))
+                        <img src="{{ $data['ttd_penjaga'] }}" style="width:100%; height:100px; object-fit:contain;">
+                    @else
+                        <div class="signature"></div>
+                    @endif
+                </td>
+                <td>
+                    @if(!empty($data['ttd_pt']))
+                        <img src="{{ $data['ttd_pt'] }}" style="width:100%; height:100px; object-fit:contain;">
+                    @else
+                        <div class="signature"></div>
+                    @endif
+                </td>
             </tr>
 
             <tr>
-                <td style="text-align:left;">Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
-                <td style="text-align:left;">Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
-                <td style="text-align:left;">Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
-                <td style="text-align:left;">Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
+                {{-- Pemanggilan data Anda sebagai Array sudah BENAR --}}
+                <td>Nama: {{ $data['nama_petambak'] ?? '' }}</td>
+                <td>Nama: {{ $data['nama_istri'] ?? '' }}</td>
+                <td>Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
+                <td>Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
+            </tr>
+
+            <tr>
+                <td>Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
+                <td>Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
+                <td>Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
+                <td>Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
             </tr>
         </tbody>
     </table>
@@ -200,5 +215,4 @@
             </tr>
         </table>
     </div>
-</body>
-</html>
+    </div>

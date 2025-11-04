@@ -1,14 +1,5 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Kesepakatan Standar Budidaya - Tahap 3</title>
-    <style>
-        @page {
-            size: A4 landscape;
-            margin: 15px 20px;
-        }
 
+    <style>
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11px;
@@ -68,9 +59,10 @@
          .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
+    .page-sheet { page-break-after: always; }
     </style>
-</head>
-<body>
+
+<div class="page-sheet">
      <table class="header-table" style="border:1px solid black; border-collapse:collapse; width:100%; margin-bottom:6px;">
     <tr>
         <td style="width:18%; text-align:center; vertical-align:middle; border:1px solid black;">
@@ -121,6 +113,7 @@
             <td>
                 <ul>
                     <li>Tidak ada pakan buatan tambahan.</li>
+                    {{-- tidak ada pakan buatan tambahan --}}
                     <li>Pakan alami yang tumbuh ditambak.</li>
                 </ul>
             </td>
@@ -212,5 +205,5 @@
             </tr>
         </table>
     </div>
-</body>
-</html>
+    </div>
+

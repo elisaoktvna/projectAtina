@@ -303,9 +303,9 @@
             });
 
             document.getElementById("btnNext").addEventListener("click", async () => {
-                if (!form.checkValidity()) {
+                if (!form.checkValidity() || signaturePads.ttd_inspektur_step4.pad.isEmpty() || signaturePads.ttd_pendega_step4.pad.isEmpty()) {
                     form.reportValidity();
-                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*) dan kedua tanda tangan.', 'warning');
                     return;
                 }
 
@@ -319,6 +319,8 @@
                 });
 
                 if (confirm.isConfirmed) {
+                    // tambahan
+                    await idb.saveDraft(currentReg, 'step4_completed', true, storeName);
                     window.location.href = `{{ route('registration.step5.create') }}?reg=${encodeURIComponent(currentReg)}`;
                 }
             });

@@ -28,17 +28,36 @@ class InspectionApprovalController extends Controller
         return view('inspektur.inspeksi.approval-inspeksi.index', ['inspections' => $pendingInspections]);
     }
 
-    /**
-     * Menampilkan detail satu inspeksi untuk ditinjau dan dibandingkan
-     * antara data lama (master) dan data baru (draft).
-     */
+    // Menampilkan detail satu inspeksi untuk ditinjau dan dibandingkan antara data lama master dan data baru draft
     public function show(Inspection $inspection)
     {
-        // Ambil data DRAFT (sudah otomatis jadi array berkat $casts di model)
-        $formData = $inspection->full_form_data;
-        dd($formData);
+        // 1. Ambil data DRAFT (formatnya flat)
+        $flatFormData = $inspection->full_form_data;
 
-        // Ambil data MASTER (ASLI) dari database untuk perbandingan di view
+        // 2. Siapkan array kosong untuk data yang sudah di-parsing (nested)
+        $parsedData = [];
+
+        // 3. Looping data flat untuk mengubahnya jadi nested
+        foreach ($flatFormData as $key => $value) {
+            // Regex ini mencari key seperti: "windu_data[1][tanggal]"
+            // dan juga "bandeng_data[1][keterangan][]"
+            if (preg_match('/^([a-zA-Z0-9_]+)\[(\d+)\]\[([a-zA-Z0-9_]+)\](\[\])?$/', $key, $matches)) {
+
+                $mainKey  = $matches[1]; // Contoh: 'windu_data'
+                $index    = $matches[2]; // Contoh: '1'
+                $property = $matches[3]; // Contoh: 'tanggal' atau 'keterangan'
+
+                // Masukkan value ke dalam array nested
+                $parsedData[$mainKey][$index][$property] = $value;
+
+            } else if (strpos($key, '[') === false) {
+                // Ini untuk key simple seperti "name_of_farm", "village", dll.
+                $parsedData[$key] = $value;
+            }
+            // Key lain yang lebih kompleks (seperti foto_bahan[]) bisa ditambahkan di sini jika perlu
+        }
+
+        // 4. Ambil data MASTER (ASLI) dari database
         $originalPond = Pond::with([
             'farmer',
             'shrimpSeedSpreads',
@@ -46,17 +65,15 @@ class InspectionApprovalController extends Controller
             'otherSpeciesSeedSpreads'
         ])->find($inspection->pond_id);
 
+        // 5. Kirim data yang SUDAH DI-PARSING ($parsedData) ke view
         return view('inspektur.inspeksi.approval-inspeksi.show', [
             'inspection'   => $inspection,
-            'form'         => $formData,
+            'form'         => $parsedData, // <-- Gunakan $parsedData, BUKAN $flatFormData
             'originalPond' => $originalPond,
         ]);
     }
 
-    /**
-     * Memproses persetujuan laporan, memperbarui data master,
-     * dan menambahkan data tebar benih baru dari draft.
-     */
+    // Memproses persetujuan laporan, memperbarui data master, dan menambahkan data tebar benih baru dari draft
     public function approve(Request $request, Inspection $inspection)
     {
         // Mulai transaksi database untuk memastikan integritas data.
@@ -163,10 +180,8 @@ class InspectionApprovalController extends Controller
             return redirect()->back()->with('error', 'GAGAL: Terjadi kesalahan saat memproses laporan. ' . $e->getMessage());
         }
     }
-
-    /**
-     * Memproses penolakan laporan inspeksi.
-     */
+    
+    // memproses penolakan laporan inspeksi
     public function reject(Request $request, Inspection $inspection)
     {
         $inspection->status = 'rejected';

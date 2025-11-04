@@ -1,16 +1,19 @@
-<!DOCTYPE html>
-<html lang="id">
 
-<head>
-    <meta charset="UTF-8">
-    <title>KESEPAKATAN SATANDAR BUDIDAYA UDANG WINDU PT.ATINA TRADE INDONESIA <br>
-        WILAYAH SIDOARJO</title>
     <style>
-        < !DOCTYPE html><html><head><meta charset="utf-8"><title>Kesepakatan Budidaya - PDF</title>
             body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
         }
+
+        .bordered {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        .bordered th,
+    .bordered td {
+        border: 1px solid #000;
+        padding: 4px;
+    }
 
         h2 {
             text-align: center;
@@ -36,11 +39,16 @@
          .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
+
+    .page-sheet {
+        page-break-after: always;
+    }
     </style>
 </head>
 
-<body>
-    <div>
+
+    <div class="page-sheet">
+        <div>
         <table class="bordered">
             <tr>
                 <td style="width: 20%; text-align: center; vertical-align: middle;">
@@ -54,7 +62,7 @@
             </tr>
         </table>
 
-        <div style=" font-size: 15px; font-weight: bold;">Ecoshrimp</div>
+        <div style=" font-size: 15px; font-weight: bold; margin-top:15px">Ecoshrimp</div>
         <p style="margin: 0; font-size: 12px;">
             Ecoshrimp dilankan untuk memberikan manfaat kepada petani dan konsumen. <br>
             Ecoshrimp ditujukan untuk mampu meningkaykan taraf sosial, ekonomi, dan kelestarian lingkungan bagi petani
@@ -80,7 +88,7 @@
 
         {{-- tabel sama persis --}}
         <table>
-                <tr>
+                <tr >
                     <td style="width:5%; font-weight:bold; text-align:center; ">No</td>
                     <td style="width:20%; font-weight:bold; text-align:center;">TAHAPAN</td>
                     <td style="width:25%; font-weight:bold; text-align:center;">STANDAR</td>
@@ -182,6 +190,4 @@
             </tr>
         </table>
     </div>
-</body>
-
-</html>
+    </div>

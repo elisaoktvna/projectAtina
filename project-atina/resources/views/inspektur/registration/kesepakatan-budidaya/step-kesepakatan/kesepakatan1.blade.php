@@ -157,15 +157,12 @@
                     </tr>
                 </tbody>
             </table>
-            
+
             {{-- button --}}
-            <div class="d-flex justify-content-end mt-4 gap-2">
-        <button type="submit" name="action" value="save" class="btn btn-success">
-            Cetak PDF
-        </button>
-        <button type="submit" name="action" value="pdf" class="btn btn-primary">
-            Next
-        </button>
-    </div>
+           <div class="d-flex justify-content-end mt-4 gap-2">
+    <button type="submit" class="btn btn-primary">
+        Lanjut
+    </button>
+</div>
 </form>
         @endsection

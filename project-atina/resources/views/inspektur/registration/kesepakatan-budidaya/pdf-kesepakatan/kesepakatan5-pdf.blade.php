@@ -1,14 +1,4 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Kesepakatan Standar Budidaya - Bagian 5</title>
-    <style>
-        @page {
-            size: A4 landscape;
-            margin: 50px 20px;
-        }
-
+<style>
         body {
             font-family: "Times New Roman", Times, serif;
             font-size: 11px;
@@ -74,11 +64,13 @@
          .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
+    .page-sheet {
+        page-break-after: always;
+    }
     </style>
-</head>
-<body>
 
     <!-- Header -->
+    <div class="page-sheet">
     <table class="header-table">
         <tr>
             <td style="width:18%; text-align:center; vertical-align:middle;">
@@ -237,5 +229,4 @@
             </tr>
         </table>
     </div>
-</body>
-</html>
+    </div>

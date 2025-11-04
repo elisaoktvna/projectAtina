@@ -53,7 +53,7 @@ const idbInspeksi = {
                 });
             };
 
-            request.onsuccess = (event) => {
+            request.onsuccess = (event) => { 
                 this.db = event.target.result;
                 console.log(`✅ IndexedDB '${this.dbName}' berhasil dibuka.`);
 

@@ -2,6 +2,7 @@
 
 use App\Models\Pond;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\RegencyController;
 use App\Http\Controllers\VillagesController;
@@ -132,6 +133,31 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         // URL: /registration/finalize (Method: POST)
         Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
 
+        Route::get('/reverse-geocode', function (Request $request) {
+
+            $lat = $request->query('lat');
+            $lon = $request->query('lon');
+
+            // Ganti dengan email Anda, ini wajib oleh OSM
+            $email = 'elisaoktaviana985@@gmail.com';
+
+            $response = Http::withHeaders([
+                // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
+                'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
+            ])->get('https://nominatim.openstreetmap.org/reverse', [
+                'format' => 'jsonv2', // jsonv2 lebih simpel
+                'lat' => $lat,
+                'lon' => $lon,
+            ]);
+
+            if ($response->successful()) {
+                return $response->json(); // Kirim datanya kembali ke JavaScript
+            }
+
+            // Jika gagal, kirim error
+            return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
+        });
+
     });
 });
 // end
@@ -210,6 +236,8 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     });
     // end
 
+
+Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
     //Kesepakatan Standar 1
     Route::get('/kesepakatan', [Kesepakatan1Controller::class, 'index'])->name('kesepakatan.index');
     Route::post('/kesepakatan/pdf', [Kesepakatan1Controller::class, 'store'])->name('kesepakatan1.store');
@@ -237,7 +265,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     //7
     Route::get('/kesepakatan7', [Kesepakatan1Controller::class, 'index7'])->name('kesepakatan7.index7');
     Route::post('/kesepakatan7/pdf', [Kesepakatan1Controller::class, 'store7'])->name('kesepakatan7.store7');
-
+});
 
 
 

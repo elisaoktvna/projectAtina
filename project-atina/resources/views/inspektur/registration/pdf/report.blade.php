@@ -18,8 +18,6 @@
 
     @include('inspektur.registration.pdf.step2-pdf')
 
-    {{-- Lanjutkan pola ini untuk step-step berikutnya --}}
-
     <div style="page-break-after: always;"></div>
 
     @include('inspektur.registration.pdf.step3-pdf')
@@ -47,6 +45,7 @@
      <div style="page-break-after: always;"></div>
 
     @include('inspektur.registration.pdf.step9-pdf')
+
 
 
 </body>

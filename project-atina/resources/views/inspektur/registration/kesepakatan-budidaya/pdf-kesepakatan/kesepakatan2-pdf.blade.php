@@ -1,13 +1,4 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Kesepakatan Standar Budidaya</title>
-    <style>
-        @page {
-            size: A4 landscape;
-            margin: 15px 20px;
-        }
+<style>
 
         body {
             font-family: "Times New Roman", Times, serif;
@@ -67,9 +58,12 @@
          .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
+    .page-sheet {
+        page-break-after: always;
+    }
     </style>
-</head>
-<body>
+
+<div class="page-sheet">
     <table class="header-table" style="border:1px solid black; border-collapse:collapse; width:100%; margin-bottom:6px;">
     <tr>
         <td style="width:18%; text-align:center; vertical-align:middle; border:1px solid black;">
@@ -151,7 +145,7 @@
                     <ul style="margin:0; padding-left:15px;">
                         <li><i>Sanksi Kategori Mayor</i><br></li>
                         <li>Tidak boleh kirim selama 1 siklus¹</li>
-                    </div>
+                    </ul>
                 </td>
             </tr>
 
@@ -176,7 +170,7 @@
                     <ul style="margin:0; padding-left:15px;">
                         <li><i>Sanksi Mayor</i><br></li>
                         <li>Tidak boleh kirim 1 siklus¹</li>
-                    </div>
+                    </ul>
                 </td>
             </tr>
 
@@ -219,7 +213,7 @@
                     Untuk menjadi anggota:
                    <ul style="margin:0; padding-left:15px;">
                         <li> Sudah melalui 3 siklus¹ berturut turut tidak menggunakan penunjang yang dilarang. </li>
-                    </div>
+                   </ul>
                 </td>
             </tr>
         </tbody>
@@ -235,5 +229,6 @@
             </tr>
         </table>
     </div>
-</body>
-</html>
+</div>
+
+
