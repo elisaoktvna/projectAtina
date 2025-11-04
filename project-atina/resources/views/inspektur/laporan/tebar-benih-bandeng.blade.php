@@ -3,6 +3,11 @@
 @section('content')
     <div class="container-fluid">
 
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="" class="btn text-white" style="background:#3f51b5;">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </a>
+        </div>
         {{-- Notifikasi --}}
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>

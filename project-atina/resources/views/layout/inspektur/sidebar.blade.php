@@ -10,6 +10,7 @@
         </li>
         {{-- Tampil hanya untuk ADMIN dan PETUGAS --}}
 
+<<<<<<< Updated upstream
         @if (in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas']))
             <li class="nav-item">
                 {{-- Mengarahkan ke halaman utama pendaftaran dan aktif selama proses pendaftaran --}}
@@ -20,6 +21,24 @@
                 </a>
             </li>
         @endif
+=======
+        <li class="nav-item">
+            <a class="nav-link {{ Request::routeIs('dashboard.inspektur') ? 'active' : 'collapsed' }}"
+                href="{{ route('') }}">
+                <i class="bi bi-grid"></i>
+                <span>Kecamatan</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            {{-- Arahkan href ke route 'registration.start' yang baru --}}
+            <a class="nav-link {{ Request::routeIs('registration.*') ? 'active' : '' }}"
+                href="{{ route('registration.start') }}">
+                <i class="bi bi-clipboard-plus"></i>
+                <span>Pendaftaran Tambak</span>
+            </a>
+        </li>
+>>>>>>> Stashed changes
 
         {{-- Tampil hanya untuk ADMIN --}}
         @if (auth()->user()->role->name == 'inspektur_admin')
@@ -61,13 +80,29 @@
                     </li>
                 </ul>
             </li>
+            
 
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('regencies.*') ? '' : 'collapsed' }}"
+                    href="{{ route('regencies.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Kabupaten</span>
+                </a>
+            </li>
 
             <li class="nav-item">
                 <a class="nav-link {{ Route::is('kecamatan.*') ? '' : 'collapsed' }}"
                     href="{{ route('kecamatan.index') }}">
                     <i class="bi bi-geo-alt"></i>
                     <span>Kecamatan</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link {{ Route::is('village.*') ? 'active' : 'collapsed' }}"
+                    href="{{ route('villages.index') }}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span>Desa</span>
                 </a>
             </li>
         @endif

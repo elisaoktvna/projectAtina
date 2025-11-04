@@ -2,33 +2,53 @@
 
 @section('content')
 
-<div class="container">
-    <div class="card shadow-lg border-0 mx-auto">
-        <div class="card-body">
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg border-0 mx-auto"
+         style="max-width: 1000px; min-height: 550px;"> {{-- Tambah tinggi --}}
 
-            <h5 class="card-title text-center" style="font-size: 28px;">Tambah Kecamatan</h5>
+        <div class="card-header bg-primary text-white text-center py-3 rounded-top">
+            <h5 class="mb-0" style="font-size: 24px;">Tambah Kecamatan</h5>
+        </div>
 
+        <div class="card-body px-5 py-5">
             <form action="{{ route('kecamatan.store') }}" method="POST" id="form">
                 @csrf
 
-                <!-- Nama Kecamatan -->
-                <div class="row mb-3 align-items-center">
-                    <label class="col-sm-2 col-form-label">Nama Kecamatan</label>
-                    <div class="col-sm-10">
-                        <input type="text" class="form-control form-control-lg" name="subdistrict_name" placeholder="Masukkan nama kecamatan" required>
+                <!-- Pilih Kabupaten -->
+                <div class="row mb-4">
+                    <label class="col-md-3 col-form-label fw-semibold">Kabupaten</label>
+                    <div class="col-md-9">
+                        <select name="regency_id" class="form-select form-select-lg" required>
+                            <option value="" disabled selected>Pilih Kabupaten</option>
+                            @foreach ($regencies as $regency)
+                                <option value="{{ $regency->id }}">{{ $regency->regency_name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-center mt-5">
-                    <a href="/kecamatan" class="btn btn-secondary me-2">
+                <!-- Nama Kecamatan -->
+                <div class="row mb-4">
+                    <label class="col-md-3 col-form-label fw-semibold">Nama Kecamatan</label>
+                    <div class="col-md-9">
+                        <input type="text"
+                               class="form-control form-control-lg"
+                               name="subdistrict_name"
+                               placeholder="Masukkan nama kecamatan"
+                               required>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="d-flex justify-content-center gap-3 mt-5">
+                    <a href="{{ route('kecamatan.index') }}" class="btn btn-secondary px-4">
                         <i class="bi bi-arrow-left-circle"></i> Kembali
                     </a>
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-success px-4">
                         <i class="bi bi-save me-1"></i> Simpan
                     </button>
                 </div>
             </form>
-
         </div>
     </div>
 </div>

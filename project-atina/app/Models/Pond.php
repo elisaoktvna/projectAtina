@@ -57,9 +57,9 @@ class Pond extends Model
         return $this->belongsTo(Farmer::class);
     }
 
-    public function subdistrict()
+    public function village()
     {
-        return $this->belongsTo(Subdistrict::class);
+        return $this->belongsTo(Village::class);
     }
 
     /**

@@ -172,17 +172,12 @@
 
          {{-- button --}}
 
-    <div style="margin-top: 10px; text-align: right;">
-        <button type="submit" style="padding: 6px 12px; border: 1px solid #000; background: #f8f8f8; cursor: pointer;">
-            Simpan
-        </button>
-    </div>
             <div class="d-flex justify-content-end mt-4 gap-2">
-                <button type="submit" name="action" value="save" class="btn btn-success">
-                    Cetak PDF
+                <button type="submit" name="action" value="back" class="btn btn-success">
+                Kembali
                 </button>
-                <button type="submit" name="action" value="pdf" class="btn btn-primary">
-                    Next
+                <button type="submit" name="action" value="save" class="btn btn-primary">
+                    Simpan dan Cetak Pdf
                 </button>
             </div>
         </div>
