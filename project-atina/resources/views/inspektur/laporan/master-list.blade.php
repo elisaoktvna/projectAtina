@@ -13,16 +13,17 @@
 
         {{-- Card --}}
         <div class="card shadow-sm border-0">
-            <div class="card-header text-white fw-bold" style="background:#3f51b5;">
+            <div class="card-header text-white fw-bold mb-3" style="background:#3f51b5;">
                 <i class="bi bi-database"></i> Master List
             </div>
             <div class="card-body">
-                    <br>
                 {{-- Search & Pagination Info --}}
-                <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row mb-3">
-                    <div class="col-md-6">
+                <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+
+                    {{-- Kolom Pencarian --}}
+                    <div class="col-md-6 col-lg-5">
                         <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
                             <input type="text" id="searchTable" name="code"
                                 value="{{ request('code') }}"
                                 class="form-control" placeholder="Cari berdasarkan Code...">
@@ -32,12 +33,32 @@
                             @endif
                         </div>
                     </div>
-                    <div class="col-md-6 text-end">
+
+                    {{-- Dropdown Jumlah Data --}}
+                    <div class="col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                            <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                @foreach ([10, 25, 50, 100] as $size)
+                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                        {{ $size }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <label class="input-group-text bg-light">Data</label>
+                        </div>
+                    </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
                         <small class="text-muted">
-                            Menampilkan {{ $ponds->firstItem() }} - {{ $ponds->lastItem() }} dari {{ $ponds->total() }} data
+                            Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
+                            dari <strong>{{ $ponds->total() }}</strong> data
                         </small>
                     </div>
                 </form>
+
+
 
                 {{-- Table --}}
                 <div class="table-responsive" style="max-height: 75vh; overflow:auto; border:1px solid #ddd;">
