@@ -130,13 +130,16 @@
                             </div>
                             <div class="mt-2">
                                 <label class="form-label">Jumlah Kedokan:</label>
-                                <input type="number" class="form-control mb-2" name="jumlah_kedokan" placeholder="Masukkan jumlah kedokan">
+                                <input type="number" class="form-control mb-2" name="jumlah_kedokan"
+                                    placeholder="Masukkan jumlah kedokan">
 
                                 <label class="form-label">Jalon:</label>
-                                <input type="number" class="form-control mb-2" name="jumlah_jalon" placeholder="Masukkan jumlah jalon">
+                                <input type="number" class="form-control mb-2" name="jumlah_jalon"
+                                    placeholder="Masukkan jumlah jalon">
 
                                 <label class="form-label">Gutekan:</label>
-                                <input type="number" class="form-control" name="jumlah_gutekan" placeholder="Masukkan jumlah gutekan">
+                                <input type="number" class="form-control" name="jumlah_gutekan"
+                                    placeholder="Masukkan jumlah gutekan">
                             </div>
                             <div class="mt-2"><label class="form-label">Lain-lain (apa dan berapa):</label><textarea
                                     class="form-control" name="lahan_lain_lain" rows="2"></textarea></div>
@@ -228,57 +231,46 @@
             const form = document.getElementById('form-step4');
             const storeName = "step4";
 
-    function resizeCanvas(canvasElement) {
-        // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
-        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            function resizeCanvas(canvasElement) {
+                // Dapatkan rasio piksel perangkat untuk hasil yang tajam di layar retina
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
 
-        // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
-        // agar sesuai dengan lebar wadahnya (<td>)
-        canvasElement.width = canvasElement.offsetWidth * ratio;
-        canvasElement.height = canvasElement.offsetHeight * ratio;
+                // Atur lebar dan tinggi ATRIBUT (resolusi internal) canvas
+                // agar sesuai dengan lebar wadahnya (<td>)
+                canvasElement.width = canvasElement.offsetWidth * ratio;
+                canvasElement.height = canvasElement.offsetHeight * ratio;
 
-        // Skalakan konteks gambar agar goresan sesuai
-        canvasElement.getContext("2d").scale(ratio, ratio);
-    }
+                // Skalakan konteks gambar agar goresan sesuai
+                canvasElement.getContext("2d").scale(ratio, ratio);
+            }
 
-    // 1. Ambil 'reg' dari URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentReg = urlParams.get('reg');
-    if (!currentReg) {
-        Swal.fire({ title: 'Error!', text: 'Nomor Pendaftaran (REG) tidak ditemukan.', icon: 'error' })
-           .then(() => { window.location.href = `{{ route('registration.step1.create') }}`; });
-        return;
-    }
-    const getCurrentReg = () => currentReg;
+            // 1. Ambil 'reg' dari URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentReg = urlParams.get('reg');
+            if (!currentReg) {
+                Swal.fire({ title: 'Error!', text: 'Nomor Pendaftaran (REG) tidak ditemukan.', icon: 'error' })
+                    .then(() => { window.location.href = `{{ route('registration.step1.create') }}`; });
+                return;
+            }
+            const getCurrentReg = () => currentReg;
 
-    const canvasInspektur4 = document.getElementById("signature-pad-inspektur-step4");
-    const canvasHadir4 = document.getElementById("signature-pad-pendega-step4");
+            const canvasInspektur4 = document.getElementById("signature-pad-inspektur-step4");
+            const canvasHadir4 = document.getElementById("signature-pad-pendega-step4");
 
-    resizeCanvas(canvasInspektur4);
-    resizeCanvas(canvasHadir4);
+            resizeCanvas(canvasInspektur4);
+            resizeCanvas(canvasHadir4);
 
-    // 2. Setup Signature Pads
-    const signaturePads = {
-        ttd_inspektur_step4: {
-            pad: new SignaturePad(canvasInspektur4),
-            clearBtn: document.getElementById("clear-inspektur-step4"),
-        },
-        ttd_pendega_step4: {
-            pad: new SignaturePad(canvasHadir4),
-            clearBtn: document.getElementById("clear-pendega-step4"),
-        }
-    };
-
-            //untuk tombol Cetak
-            document.getElementById("btnPreview").addEventListener("click", () => {
-                // Ambil semua data form
-                const formData = new FormData(form);
-                const query = new URLSearchParams(formData).toString();
-
-                // Buka tab baru untuk preview PDF
-                window.open(`{{ route('registration.step4.preview') }}?${query}`, '_blank');
-            });
-
+            // 2. Setup Signature Pads
+            const signaturePads = {
+                ttd_inspektur_step4: {
+                    pad: new SignaturePad(canvasInspektur4),
+                    clearBtn: document.getElementById("clear-inspektur-step4"),
+                },
+                ttd_pendega_step4: {
+                    pad: new SignaturePad(canvasHadir4),
+                    clearBtn: document.getElementById("clear-pendega-step4"),
+                }
+            };
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();

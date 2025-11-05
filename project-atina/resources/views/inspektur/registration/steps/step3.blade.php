@@ -98,9 +98,11 @@
                                         <option value="Petok D">Petok (D)</option>
                                         <option value="Lainnya">Lainnya</option>
                                     </select>
-                                    <div id="statusTanahLainnya" style="display: none; margin-top:10px;"><label
-                                            class="form-label">Keterangan Lainnya</label><input type="text"
-                                            class="form-control" name="status_tanah_lainnya"></div>
+                                    <div id="statusTanahLainnya" style="display:none; margin-top:10px;">
+                                        <label class="form-label">Keterangan Lainnya</label>
+                                        <input type="text" class="form-control" name="status_tanah_lainnya">
+                                    </div>
+
                                     <label class="form-label mt-2">Cara Pembuktian:</label><br>
                                     @foreach (['fotokopi' => 'Fotokopi', 'bppn' => 'Konfirmasi dari BPPN'] as $val => $label)
                                         <div class="form-check"><input class="form-check-input" type="checkbox"
@@ -112,10 +114,11 @@
                                     <div class="row mt-2">
                                         <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input
                                                 type="number" class="form-control" name="luas" readonly></div>
-                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input
-                                                type="number" class="form-control" name="tahun_dibuka"></div>
+                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input type="number"
+                                                class="form-control" name="tahun_dibuka"></div>
                                     </div>
                                 </div>
+
                                 <div class="col-md-6">
                                     <label class="form-label">Status Pengelolaan Lahan</label>
                                     <select class="form-select" name="status_kepemilikan" id="status_kepemilikan">
@@ -125,12 +128,13 @@
                                         <option value="Perusahaan">Perusahaan</option>
                                         <option value="Sewa">Sewa</option>
                                     </select>
+
                                     <div class="mt-2" id="nama_perusahaan_wrapper" style="display:none;"><label
                                             class="form-label">Nama Perusahaan</label><input type="text"
                                             class="form-control" name="nama_perusahaan"></div>
                                     <div class="mt-2" id="sewa_wrapper" style="display:none;">
-                                        <label class="form-label">Disewa dari</label><input type="text"
-                                            class="form-control" name="disewa_dari">
+                                        <label class="form-label">Disewa dari</label><input type="text" class="form-control"
+                                            name="disewa_dari">
                                         <label class="form-label mt-2">Masa Sewa</label>
                                         <div class="row">
                                             <div class="col"><input type="date" class="form-control"
@@ -140,6 +144,7 @@
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                         </td>
                     </tr>
@@ -152,8 +157,8 @@
                                         class="form-control" name="hatchery_pl">
                                     <label class="form-label mt-1">b) Gelondongan</label><input type="text"
                                         class="form-control" name="gelondongan">
-                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input
-                                        type="text" class="form-control" name="nener">
+                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input type="text"
+                                        class="form-control" name="nener">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Penjualan</label>
@@ -184,13 +189,13 @@
                                 dicatat?</label><br>
 
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
-                                    value="tidak" id="pembelian_tidak">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian" value="tidak"
+                                    id="pembelian_tidak">
                                 <label class="form-check-label" for="pembelian_tidak">Tidak</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
-                                    value="ya" id="pembelian_ya">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian" value="ya"
+                                    id="pembelian_ya">
                                 <label class="form-check-label" for="pembelian_ya">Ya</label>
                             </div>
 
@@ -204,8 +209,7 @@
                                 <input type="file" class="form-control form-control-sm" id="file_pembelian"
                                     accept="image/*">
 
-                                <input type="hidden" name="pencatatan_pembelian_base64"
-                                    id="pencatatan_pembelian_base64">
+                                <input type="hidden" name="pencatatan_pembelian_base64" id="pencatatan_pembelian_base64">
 
                                 <div id="preview_pembelian_wrapper" class="mt-2"
                                     style="display: none; position: relative; max-width: 150px;">
@@ -223,13 +227,13 @@
                             <label class="form-label">b) Apakah hasil panen/penjualan dicatat?</label><br>
 
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
-                                    value="tidak" id="penjualan_tidak">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan" value="tidak"
+                                    id="penjualan_tidak">
                                 <label class="form-check-label" for="penjualan_tidak">Tidak</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
-                                    value="ya" id="penjualan_ya">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan" value="ya"
+                                    id="penjualan_ya">
                                 <label class="form-check-label" for="penjualan_ya">Ya</label>
                             </div>
 
@@ -243,8 +247,7 @@
                                 <input type="file" class="form-control form-control-sm" id="file_penjualan"
                                     accept="image/*">
 
-                                <input type="hidden" name="pencatatan_penjualan_base64"
-                                    id="pencatatan_penjualan_base64">
+                                <input type="hidden" name="pencatatan_penjualan_base64" id="pencatatan_penjualan_base64">
 
                                 <div id="preview_penjualan_wrapper" class="mt-2"
                                     style="display: none; position: relative; max-width: 150px;">
@@ -275,8 +278,7 @@
                             <div>
                                 <canvas id="signature-pad-hadir"
                                     style="border:1px solid #ccc; display:block; margin:0 auto;"></canvas>
-                                <button type="button" id="clear-hadir"
-                                    class="btn btn-warning btn-sm mt-2">Hapus</button>
+                                <button type="button" id="clear-hadir" class="btn btn-warning btn-sm mt-2">Hapus</button>
                                 <input type="hidden" name="ttd_hadir">
                             </div>
                         </td>
@@ -291,8 +293,6 @@
                         Step 2</button>
                     <div>
                         <button type="reset" class="btn btn-danger me-2">Reset</button>
-                        <button type="button" class="btn btn-success me-2" id="btnPreview"><i
-                                class="bi bi-printer"></i> Cetak PDF</button>
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -341,7 +341,7 @@
             });
         }
 
-        document.addEventListener("DOMContentLoaded", async function() {
+        document.addEventListener("DOMContentLoaded", async function () {
             const form = document.getElementById('form-step3');
             const storeName = "step3";
 
@@ -364,10 +364,10 @@
             const currentReg = urlParams.get('reg');
             if (!currentReg) {
                 Swal.fire({
-                        title: 'Error!',
-                        text: 'Nomor Pendaftaran (REG) tidak ditemukan.',
-                        icon: 'error'
-                    })
+                    title: 'Error!',
+                    text: 'Nomor Pendaftaran (REG) tidak ditemukan.',
+                    icon: 'error'
+                })
                     .then(() => {
                         window.location.href = `{{ route('registration.step1.create') }}`;
                     });
@@ -392,17 +392,6 @@
                     clearBtn: document.getElementById("clear-hadir"),
                 }
             };
-
-            //untuk tombol Cetak
-            document.getElementById("btnPreview").addEventListener("click", () => {
-                // Ambil semua data form
-                const formData = new FormData(form);
-                const query = new URLSearchParams(formData).toString();
-
-                // Buka tab baru untuk preview PDF
-                window.open(`{{ route('registration.step3.preview') }}?${query}`, '_blank');
-            });
-
 
 
             // 3. Inisialisasi & Muat Data Draf
@@ -462,17 +451,42 @@
             }
 
             // 5. Event Listeners untuk Tampilan (Toggle)
-            document.getElementById('status_tanah').addEventListener('change', function() {
-                document.getElementById('statusTanahLainnya').style.display = (this.value === 'Lainnya') ?
-                    'block' : 'none';
+            // === PERBAIKAN LOGIKA STATUS LAHAN ===
+            const statusSelect = document.getElementById('status_tanah');
+            const lainnyaInput = document.querySelector('input[name="status_tanah_lainnya"]');
+            const wrapper = document.getElementById('statusTanahLainnya');
+
+            // Jika value 'Lainnya' dipilih dan ada isian lain, tampilkan input
+            if (statusSelect.value === 'Lainnya') {
+                wrapper.style.display = 'block';
+            }
+
+            // --- AMBIL NILAI DARI STEP SEBELUMNYA ---
+            const step1Data = await idb.getDraft(currentReg, 'step1');
+            const step2Data = await idb.getDraft(currentReg, 'step2');
+
+            if (step2Data && step2Data.status_tanah === 'Lainnya' && step2Data.status_tanah_lainnya) {
+                statusSelect.value = 'Lainnya';
+                lainnyaInput.value = step2Data.status_tanah_lainnya;
+                wrapper.style.display = 'block';
+            } else if (step2Data && step2Data.status_tanah) {
+                statusSelect.value = step2Data.status_tanah;
+                wrapper.style.display = 'none';
+            }
+
+            // Auto tampilkan jika pilih 'Lainnya'
+            statusSelect.addEventListener('change', function () {
+                wrapper.style.display = this.value === 'Lainnya' ? 'block' : 'none';
             });
-            document.getElementById('status_kepemilikan').addEventListener('change', function() {
+
+            document.getElementById('status_kepemilikan').addEventListener('change', function () {
                 document.getElementById('nama_perusahaan_wrapper').style.display = (this.value ===
                     'Perusahaan') ? 'block' : 'none';
                 document.getElementById('sewa_wrapper').style.display = (this.value === 'Sewa') ?
                     'block' : 'none';
             });
-            document.getElementById('penjualanSelect').addEventListener('change', function() {
+            
+            document.getElementById('penjualanSelect').addEventListener('change', function () {
                 document.getElementById('penjualanLainnyaWrapper').style.display = (this.value ===
                     'lainnya') ? 'block' : 'none';
             });
@@ -481,7 +495,7 @@
             const radioPembelian = document.querySelectorAll('input[name="pencatatan_pembelian"]');
             const wrapperPembelian = document.getElementById('pencatatan_pembelian_wrapper');
             radioPembelian.forEach(radio => {
-                radio.addEventListener('change', function() {
+                radio.addEventListener('change', function () {
                     wrapperPembelian.style.display = (this.value === 'ya') ? 'block' : 'none';
                 });
             });
@@ -490,7 +504,7 @@
             const radioPenjualan = document.querySelectorAll('input[name="pencatatan_penjualan"]');
             const wrapperPenjualan = document.getElementById('pencatatan_penjualan_wrapper');
             radioPenjualan.forEach(radio => {
-                radio.addEventListener('change', function() {
+                radio.addEventListener('change', function () {
                     wrapperPenjualan.style.display = (this.value === 'ya') ? 'block' : 'none';
                 });
             });

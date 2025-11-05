@@ -14,41 +14,44 @@
                 <tbody>
                     <tr>
                         <td style="width:20%;"><b>Catatan Harian</b></td>
-                        <td><input type="text" name="catatan_harian_nama" class="form-control mt-1"></td>
+                        <td>Nama orang yang mengisi dan statusnya
+                            <input type="text" name="catatan_harian_nama" class="form-control mt-1"></td>
 
                         <td style="width:20%;">
                             <label><input type="checkbox" name="catatan_harian_status[]" value="baik"> baik</label><br>
                             <label><input type="checkbox" name="catatan_harian_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="catatan_harian_status[]" value="kurang"> kurang</label><br>
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada">tidak ada</label>
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3"></textarea></td>
+                        <td><textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3"  required placeholder="Tuliskan keterangan di sini..."></textarea></td>
                     </tr>
 
                     <tr>
                         <td><b>Kegiatan Harian</b></td>
-                        <td><input type="text" name="kegiatan_harian_nama" class="form-control mt-1"></td>
+                        <td>Nama orang yang mengisi dan statusnya
+                            <input type="text" name="kegiatan_harian_nama" class="form-control mt-1"></td>
                         <td>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="baik"> baik</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="kurang"> kurang</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3"></textarea></td>
+                        <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3" required placeholder="Tuliskan keterangan di sini..."></textarea></td>
                     </tr>
 
                     <tr>
                         <td>
                             <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
                         </td>
-                        <td><input type="text" name="data_panen_nama" class="form-control mt-1"></td>
+                        <td>Nama orang yang mengisi dan statusnya
+                            <input type="text" name="data_panen_nama" class="form-control mt-1"></td>
                         <td>
                              <label><input type="checkbox" name="data_panen_status[]" value="baik"> baik</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="kurang"> kurang</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="data_panen_keterangan" class="form-control mt-1" rows="3"></textarea></td>
+                        <td><textarea name="data_panen_keterangan" class="form-control mt-1" rows="3" required placeholder="Tuliskan keterangan di sini..."></textarea></td>
                     </tr>
                 </tbody>
             </table>

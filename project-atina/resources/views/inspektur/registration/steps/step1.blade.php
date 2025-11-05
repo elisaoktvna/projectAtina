@@ -173,7 +173,7 @@
       <h4 class="card-title mt-4">Pemakaian Pupuk/Pestisida/Kapur (3 Tahun)</h4>
       <div class="table-responsive">
         <table class="table table-bordered" id="tabelPemakaian">
-          <thead class="text-center"><tr><th>Jenis</th><th>Jumlah (kg)</th><th>Bulan/Tahun</th></tr></thead>
+          <thead class="text-center"><tr><th>Jenis</th><th>Jumlah</th><th>Bulan/Tahun</th></tr></thead>
           <tbody>
             @for ($i = 0; $i < 5; $i++)
             <tr>

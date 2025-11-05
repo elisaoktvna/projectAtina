@@ -5,8 +5,9 @@
         <div class="card-body">
             <h3 class="card-title text-center">Data Final & Peta Tambak</h3>
 
-            <form id="form-step9" novalidate>
-                @csrf
+           <form id="form-step9" method="POST" novalidate>
+            @csrf
+             
 
                 {{-- Bagian Atas: Info Umum --}}
                 <div class="row g-3 mb-4">
@@ -135,9 +136,10 @@
                                 class="bi bi-check-circle-fill"></i> Simpan & Selesaikan</button>
                         <button type="submit" 
                             formaction="{{ route('registration.previewPdf') }}" 
+                            formmethod="POST"
                             formtarget="_blank"
-                            class="btn btn-info">
-                        Preview PDF
+                            class="btn btn-info btn-sm">
+                            Preview PDF
                         </button>
                     </div>
                 </div>
@@ -647,31 +649,10 @@
         });
       }
     });
-        // revisi
-
-
-        // revisi
-        document.getElementById("btnPreview").addEventListener("click", () => {
-            // Ambil semua data form
-            const form = document.querySelector("form");
-            const formData = new FormData(form);
-
-            // Ambil data gambar (pilih mana yang terisi)
-            const canvasBase64 = canvasHiddenInput.value;
-            const uploadBase64 = uploadHiddenInput.value;
-            // Kirim 'gambar_peta_final' agar backend mudah memprosesnya
-            formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
-
-            const query = new URLSearchParams(formData).toString();
-            // Buka tab baru untuk preview PDF step 9
-            // DIPERBAIKI: Menghapus typo 't' di depan window.open
-            window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
-        });
-        // end revisi
 
         // end
     });
 
-    // untuk button Cetak
+    
 </script>
 @endsection

@@ -185,7 +185,6 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
 });
 
-<<<<<<< Updated upstream
 Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
     Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
         Route::get('/', [SubdistrictController::class, 'index'])->name('index');
@@ -195,15 +194,6 @@ Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
         Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
         Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
     });
-=======
-Route::prefix('kecamatan')->name('kecamatan.')->group(function () {
-    Route::get('/kecamatan', [SubdistrictController::class, 'index'])->name('index');
-    Route::get('/addKecamatan', [SubdistrictController::class, 'create'])->name('create');
-    Route::post('/', [SubdistrictController::class, 'store'])->name('store');
-    Route::get('/{id}/edit', [SubdistrictController::class, 'edit'])->name('edit');
-    Route::put('/{id}', [SubdistrictController::class, 'update'])->name('update');
-    Route::delete('/{id}', [SubdistrictController::class, 'destroy'])->name('destroy');
->>>>>>> Stashed changes
 });
 
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
@@ -318,10 +308,6 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 });
 
 // kesepakatan Standar2
-
-
-
-
 
 
 //route baru
