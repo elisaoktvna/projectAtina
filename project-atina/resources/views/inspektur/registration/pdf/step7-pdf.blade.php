@@ -45,28 +45,28 @@
         font-size: 13px;
     }
 
-    /* ✅ Checkbox CSS Style */
-    .checkbox {
-        display: inline-block;
-        width: 10px;
-        height: 8px;
-        border: 1px solid #000;
-        margin-right: 4px;
-        vertical-align: middle;
-        position: relative;
+   .checkbox {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border: 1px solid #000;
+    margin-right: 5px;
+    vertical-align: middle;
+    position: relative;
     }
 
     .checkbox.checked::after {
         content: "";
         position: absolute;
-        left: 2px;
         top: 1px;
-        width: 6px;
-        height: 10px;
+        left: 4px;
+        width: 3px;
+        height: 6px;
         border: solid #000;
         border-width: 0 2px 2px 0;
         transform: rotate(45deg);
     }
+
 </style>
 
 {{-- 🧾 KONTEN STEP 7 --}}

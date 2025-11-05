@@ -68,12 +68,12 @@
     <tr>
         <td style="width: 20%; text-align: center; vertical-align: middle;">
             {{-- Logo Anda --}}
-            <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+            <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 100px; height: auto;">
         </td>
         <td style="width: 80%; text-align: center; vertical-align: middle;">
-            <div style="font-size: 14px; font-weight: bold;">DAFTAR PERTANYAAN AWAL UNTUK<br>TAMBAK BUDIDAYA UDANG WINDU
+            <div style="font-size: 16px; font-weight: bold;">DAFTAR PERTANYAAN AWAL UNTUK<br>TAMBAK BUDIDAYA UDANG WINDU
                 ECOSHRIMP</div>
-            <div style="font-size: 13px; font-weight: bold;">– untuk pengelola –</div>
+            <div style="font-size: 14px; font-weight: bold;">– untuk pengelola –</div>
         </td>
     </tr>
 </table>
@@ -85,17 +85,17 @@
         <td
             style="width: 50%; border-right: none; border-bottom: 1px solid #000; border-top: none; border-left: none; vertical-align: top;">
             <b>(diisi oleh Project/ICS Manager):</b><br><br>
-            Nomor pendaftaran : <b>{{ $registration->reg ?? '-' }}</b>
+            Nomor pendaftaran :{{ $registration->reg ?? '-' }}
         </td>
         <td
             style="width: 50%; border-left: none; border-bottom: 1px solid #000; border-top: none; vertical-align: top;">
-            Nama tambak : <b>{{ $pond->name_of_farm ?? '-' }}</b><br><br>
-            Kode tambak : <b>{{ $pond->code ?? '-' }}</b>
+            Nama tambak : {{ $pond->name_of_farm ?? '-' }}<br><br>
+            Kode tambak : {{ $pond->code ?? '-' }}
         </td>
     </tr>
 </table>
 
-<p class="bold" style="margin-top:10px; margin-bottom: 5px;">1. Detail dari inspeksi</p>
+<p class="bold" style="margin-top:13px; margin-bottom: 5px;">1. Detail dari inspeksi</p>
 <table>
     <tr>
         <td style="width: 33.3%; height: 120px; text-align:left; position:relative;">
@@ -119,7 +119,7 @@
         </td>
 
         <td style="width: 33.3%; height: 120px; text-align: left; position: relative; vertical-align: top;">
-            Nama & tanda tangan orang yang hadir:
+            Nama & tanda tangan pengelola yang hadir pada waktu inspeksi:
             <div class="text-center" style="margin-top: 10px; height: 70px;">
                 @if (!empty($draftData['ttd_hadir']))
                     <img src="{{ $draftData['ttd_hadir'] }}" alt="TTD Hadir"
@@ -179,7 +179,8 @@
                 </tr>
                 @endif
 
-                {{-- Baris Anemer (tampilkan hanya jika checkbox dipilih) --}}
+                {{-- Baris Anemer (tampilkan
+                 hanya jika checkbox dipilih) --}}
                 @if(!empty($draftData['anemer_checkbox']))
                 <tr>
                     <td style="padding: 4px; border: none; width: 40%;">
@@ -226,7 +227,7 @@
 
     <tr>
         <td colspan="2">
-            <b>Status Lahan:</b><br><br> {{ $draftData['status_tanah'] ?? '-' }}<br>
+            <b>Status Lahan:</b><br>{{ $draftData['status_tanah'] ?? '-' }}<br>
             Cara Pembuktian: {{ !empty($draftData['pembuktian']) ? implode(', ', $draftData['pembuktian']) : '-' }}
                 @if(!empty($draftData['pembuktian_lain'])) ,&nbsp;{{ $draftData['pembuktian_lain'] }} @endif<br>
             Total Luas Lahan: {{ $draftData['luas'] ?? '-' }}&nbsp;&nbsp;&nbsp;&nbsp; ha <br>
@@ -234,7 +235,7 @@
         </td>
 
         <td>
-            <b>Status Pengelolaan Lahan</b><br><br>
+            <b>Status Pengelolaan Lahan</b><br>
             {{ $draftData['status_kepemilikan'] ?? '-' }}
         </td>
     </tr>

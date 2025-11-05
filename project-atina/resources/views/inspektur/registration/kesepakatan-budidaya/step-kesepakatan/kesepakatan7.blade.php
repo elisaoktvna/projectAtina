@@ -8,7 +8,7 @@
         }
     </style>
 
-    <form action="{{ route('kesepakatan7.store7') }}" method="POST">
+    <form action="{{ route('kesepakatan7.store7') }}" method="POST" id="form-kesepakatan">
         @csrf
         <div class="card shadow-sm mb-4">
             <div class="card-body">
@@ -86,6 +86,53 @@
             </table>
 
              <p>Demikian surat kesepakatan standar budidaya udang windu Ecoshrimp ini sudah dipahami, apabila terdapat pelanggaran dalam kesepakatan ini yang tidak diketahui oleh PT. ATINA petambak dengan sukarela menyampaikan dan menerima ketentuan dalam standar ini dan setiap tambak akan diinspeksi minimal 1 kali dalam setahun.</p>
+
+        <table style="width: 100%; border: 1px solid black; border-collapse: collapse; font-size: 14px; margin-bottom: 10px;">
+    <tbody>
+        <tr style="height: 55px;"> {{-- Tingginya saya tambah dikit --}}
+
+            {{-- Kolom 1 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                {{-- Label (Nama) ditaruh di atas --}}
+                <label for="nama_tambak">Nama tambak:</label> <br>
+                {{-- Inputnya pakai garis bawah, kayak formulir kertas --}}
+                <input type="text" id="nama_tambak" name="nama_tambak" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+
+            {{-- Kolom 2 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                <label for="kode_tambak">Kode tambak:</label> <br>
+                <input type="text" id="kode_tambak" name="kode_tambak" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+
+            {{-- Kolom 3 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                <label for="asisten_petani">Asisten petani:</label> <br>
+                <input type="text" id="asisten_petani" name="asisten_petani" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+        </tr>
+
+        <tr style="height: 55px;">
+            {{-- Kolom 1 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                <label for="nama_pemilik">Pemilik / Pengelola:</label> <br>
+                <input type="text" id="nama_pemilik" name="nama_pemilik" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+
+            {{-- Kolom 2 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                <label for="desa">Desa:</label> <br>
+                <input type="text" id="desa" name="desa" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+
+            {{-- Kolom 3 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%; vertical-align: top;">
+                <label for="penjaga_tambak_detail">Penjaga tambak:</label> <br>
+                <input type="text" id="penjaga_tambak_detail" name="penjaga_tambak_detail" style="border: none; border-bottom: 1px dotted #333; width: 100%; background: transparent; margin-top: 5px; font-size: 14px;">
+            </td>
+        </tr>
+    </tbody>
+</table>
 
      <table style="width: 100%; border: 1px solid black; border-collapse: collapse; text-align: center; font-size: 14px;">
         <thead>
@@ -177,16 +224,22 @@
                 Kembali
                 </button>
                 <button type="submit" name="action" value="save" class="btn btn-primary">
-                    Simpan dan Cetak Pdf
-                </button>
+                        Simpan dan Cetak Pdf
+                    </button>
             </div>
         </div>
         </div>
     </form>
 
-    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 <script>
-    // Daftar ID canvas
+    console.log('Script TTD (mode SUBMIT) Dimuat...');
+
+    // 1. Ambil form berdasarkan ID
+    const mainForm = document.getElementById('form-kesepakatan');
+
+    // 2. Siapkan array TTD
+    const signaturePads = [];
     const signatures = [
         { id: 'petambak' },
         { id: 'istri' },
@@ -194,32 +247,61 @@
         { id: 'pt' }
     ];
 
+    // 3. Inisialisasi semua canvas
     signatures.forEach(sig => {
         const canvas = document.getElementById(`signature-${sig.id}`);
         const clearBtn = document.getElementById(`clear-${sig.id}`);
         const hiddenInput = document.getElementById(`ttd-${sig.id}`);
 
-        const pad = new SignaturePad(canvas, {
-            backgroundColor: 'rgba(255,255,255,0)',
-            penColor: 'black'
-        });
+        if (canvas && clearBtn && hiddenInput) {
+            const pad = new SignaturePad(canvas, {
+                backgroundColor: 'rgba(255,255,255,0)',
+                penColor: 'black'
+            });
 
-        clearBtn.addEventListener('click', () => {
-            pad.clear();
-            hiddenInput.value = '';
-        });
+            clearBtn.addEventListener('click', () => {
+                pad.clear();
+                hiddenInput.value = '';
+            });
 
-        // Simpan tanda tangan ke input hidden setiap kali berubah
-        canvas.addEventListener('mouseup', () => {
-            if (!pad.isEmpty()) {
-                hiddenInput.value = pad.toDataURL('image/png');
-            }
-        });
-        canvas.addEventListener('touchend', () => {
-            if (!pad.isEmpty()) {
-                hiddenInput.value = pad.toDataURL('image/png');
-            }
-        });
+            signaturePads.push({ pad: pad, input: hiddenInput });
+        } else {
+            console.error(`ERROR: Elemen TTD '${sig.id}' tidak lengkap.`);
+        }
     });
+
+    // 4. CEGAT EVENT 'SUBMIT' PADA FORM
+    if (mainForm) {
+
+        mainForm.addEventListener('submit', (event) => {
+            console.log('Form di-submit, CEGAT!');
+
+            // Cek apakah yang diklik adalah tombol 'save',
+            // bukan tombol 'back'
+            const action = event.submitter ? event.submitter.value : 'save';
+
+            if (action === 'save') {
+                console.log('Aksi "SAVE". Memproses TTD...');
+
+                // Ambil data TTD dari SEMUA canvas
+                signaturePads.forEach(item => {
+                    if (!item.pad.isEmpty()) {
+                        item.input.value = item.pad.toDataURL('image/png');
+                    } else {
+                        item.input.value = ''; // Pastikan kosong jika memang kosong
+                    }
+                });
+
+                console.log('TTD diproses. Melanjutkan submit...');
+                // Form akan melanjutkan submit-nya secara otomatis
+                // setelah fungsi ini selesai.
+            } else {
+                console.log('Aksi "BACK". Tidak perlu proses TTD.');
+            }
+        });
+
+    } else {
+        console.error('ERROR: Form id="form-kesepakatan" tidak ditemukan!');
+    }
 </script>
 @endsection

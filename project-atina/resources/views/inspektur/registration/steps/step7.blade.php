@@ -53,6 +53,7 @@
                         </td>
                         <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3" placeholder="Keterangan..." required></textarea></td>
                     </tr>
+
                     <tr>
                         <td>
                             <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
@@ -171,9 +172,6 @@
                 <button type="button" class="btn btn-secondary" id="btnBack"><i class="bi bi-arrow-left"></i> Kembali ke Step 6</button>
                 <div>
                     <button type="reset" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                    <button type="button" class="btn btn-success me-2" id="btnPreview">
-                        <i class="bi bi-printer"></i> Cetak / Preview PDF
-                    </button>
                     <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 8 <i class="bi bi-arrow-right"></i></button>
                 </div>
             </div>
@@ -314,19 +312,5 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 });
 
-document.getElementById("btnPreview").addEventListener("click", async () => {
-    // Simpan dulu data draft (kalau kamu pakai IndexedDB)
-    if (typeof saveData === "function") {
-        await saveData();
-    }
-
-    // Ambil semua data form
-    const form = document.querySelector("form");
-    const formData = new FormData(form);
-    const query = new URLSearchParams(formData).toString();
-
-    // Buka tab baru untuk preview PDF
-    window.open(`{{ route('registration.step7.preview') }}?${query}`, '_blank');
-});
 </script>
 @endsection

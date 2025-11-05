@@ -60,168 +60,207 @@
 
 {{-- KONTEN STEP 1 --}}
 <div>
-    <table class="bordered">
+    <table class="bordered" style="width: 100%; border-collapse: collapse;">
         <tr>
-            <td style="width: 20%; text-align: center; vertical-align: middle;">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+            <td style="width: 20%; text-align: center; vertical-align: middle; border: 1px solid #000;">
+                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 100px; height: auto;">
             </td>
-            <td style="width: 80%; text-align: center; vertical-align: middle;">
+            <td style="width: 80%; text-align: center; vertical-align: middle; border: 1px solid #000;">
                 <div style="font-size: 16px; font-weight: bold;">FORMULIR PENDAFTARAN TAMBAK</div>
             </td>
         </tr>
     </table>
+    <div style="font-size: 12px; margin-top: 5px;">Diisi oleh proyek</div>
 
-    <table class="bordered" style="margin-top: 5px;">
+    <!-- Tabel Nomor Pendaftaran dan Kode Tambak (sejajar dengan Luas & Kecamatan) -->
+    <table class="bordered" style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-top: 2px;">
         <tr>
-            <td colspan="2" style="border: none; font-size: 12px; padding: 2px;">Diisi oleh Proyek</td>
-        </tr>
-        <tr>
-            <td style="width: 50%;">Nomor Pendaftaran : {{ $registration->reg ?? '-' }}</td>
-            <td style="width: 50%;">Kode Tambak :{{ $pond->code ?? '-' }}</td>
+            <td style="width: 30%; border: none; padding: 3px 5px;">
+                Nomor Pendaftaran
+            </td>
+            <td style="width: 25%; border: none; padding: 3px 5px;">
+                : {{ $registration->reg ?? '-' }}
+            </td>
+            <td style="width: 15%; border: none; padding: 3px 5px;">
+                Kode Tambak
+            </td>
+            <td style="width: 30%; border: none; padding: 3px 5px;">
+                : {{ $pond->code ?? '-' }}
+            </td>
         </tr>
     </table>
 
     <div style="font-size: 12px; margin-top: 5px;">Diisi oleh petani</div>
 
-    {{-- Tabel Utama Data Petani --}}
+    <!-- Tabel Utama Data Petani + Pemakaian + Tanda Tangan dibungkus satu border -->
     <table
-        style="font-size: 13px; line-height: 1.4; margin-top: 4px; border: 1px solid #000; border-collapse: collapse; width: 100%;">
+        style="width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 13px; line-height: 1.4; margin-top: 4px;">
         <tr>
-            <td style="width: 30%;">Nama Tambak</td>
-            <td>: {{ $pond->name_of_farm ?? '-' }}</td>
-            <td style="width: 15%;">Luas</td>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-            <td>: {{ $draftData['luas'] ?? '-' }} Ha</td>
-        </tr>
-        <tr>
-            <td>Kabupaten</td>
-            <td>: {{ $pond->regency ?? '-' }}</td>
-            <td>Kecamatan</td>
-            <td>: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Desa</td>
-            <td colspan="3">: {{ $pond->village ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Status Kepemilikan</td>
-            <td colspan="3">: {{ $draftData['status_kepemilikan'] ?? '-' }}
-                @if(($draftData['status_kepemilikan'] ?? '') === 'Sewa')
-                    (Sewa dari
-                    {{ !empty($draftData['tanggal_sewa_mulai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_mulai'])->format('d-m-Y') : '...' }}
-                    s/d
-                    {{ !empty($draftData['tanggal_sewa_selesai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_selesai'])->format('d-m-Y') : '...' }})
-                @endif
-            </td>
-        </tr>
-        <tr>
-            <td>Status Tanah</td>
-            <td colspan="3">:
-                {{ ($draftData['status_tanah'] ?? '') === 'Lainnya' ? ($draftData['status_tanah_lainnya'] ?? '') : ($draftData['status_tanah'] ?? '-') }}
-            </td>
-        </tr>
-        <tr>
-            <td>Sejarah Lahan (3 thn terakhir)</td>
-            <td colspan="3">: {{ $draftData['sejarah_lahan'] ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Nama Pemilik / Pengelola</td>
-            <td colspan="3">: {{ $farmer->name_of_farmer ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Alamat</td>
-            <td colspan="3" style="height: 25px;">: {{ $farmer->farm_location ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Telepon / HP</td>
-            <td colspan="3">: {{ $farmer->telephone_number ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Nama Anemer</td>
-            <td colspan="3">: {{ $farmer->assistant_of_farmer ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Nama Pendega</td>
-            <td colspan="3">: {{ $farmer->name_of_caretaker ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td>Rencana Panen Terdekat</td>
-            <td>: {{ $draftData['rencana_panen'] ?? '-' }}</td>
-            <td>Umur Udang</td>
-            <td>: {{ $draftData['umur_udang'] ?? '-' }} hari</td>
-        </tr>
-        <tr>
-            <td>Rencana Jual</td>
-            <td colspan="3">:
-                {{ ($draftData['rencana_jual'] ?? '') === 'dll' ? ($draftData['rencana_jual_lainnya'] ?? '-') : ($draftData['rencana_jual'] ?? '-') }}
+            <td style="padding: 8px; border: none;">
+
+                <!-- Tabel Data Petani -->
+                <table style="width: 100%; border: none; border-collapse: collapse;">
+                    <tr>
+                        <td style="width: 30%; border: none;">Nama Tambak</td>
+                        <td style="border: none;">: {{ $pond->name_of_farm ?? '-' }}</td>
+                        <td style="width: 15%; border: none;">Luas</td>
+                        <td style="border: none;">: {{ $draftData['luas'] ?? '-' }} &nbsp;&nbsp;&nbsp;Ha</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Kabupaten</td>
+                        <td style="border: none;">: {{ $pond->regency ?? '-' }}</td>
+                        <td style="border: none;">Kecamatan</td>
+                        <td style="border: none;">: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Desa</td>
+                        <td colspan="3" style="border: none;">: {{ $pond->village ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Status Kepemilikan</td>
+                        <td colspan="3" style="border: none;">: {{ $draftData['status_kepemilikan'] ?? '-' }}
+                            @if(($draftData['status_kepemilikan'] ?? '') === 'Sewa')
+                                (Sewa dari
+                                {{ !empty($draftData['tanggal_sewa_mulai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_mulai'])->format('d-m-Y') : '...' }}
+                                s/d
+                                {{ !empty($draftData['tanggal_sewa_selesai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_selesai'])->format('d-m-Y') : '...' }})
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Status Tanah</td>
+                        <td colspan="3" style="border: none;">:
+                            {{ ($draftData['status_tanah'] ?? '') === 'Lainnya' ? ($draftData['status_tanah_lainnya'] ?? '') : ($draftData['status_tanah'] ?? '-') }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Sejarah Lahan (3 tahun terakhir)</td>
+                        <td colspan="3" style="border: none;">: {{ $draftData['sejarah_lahan'] ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Nama Pemilik / Penyewa / Pengelola</td>
+                        <td colspan="3" style="border: none;">: {{ $farmer->name_of_farmer ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Alamat</td>
+                        <td colspan="3" style="height: 25px; border: none;">: {{ $farmer->farm_location ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 30%; border: none;">Telepon</td>
+                        <td style="border: none;">: {{ $farmer->telephone_number ?? '-' }}</td>
+                        <td style="width: 15%; border: none;">Hp</td>
+                        <td style="border: none;">: {{ $draftData['Hp'] ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Nama Anemer (bila ada)</td>
+                        <td colspan="3" style="border: none;">: {{ $farmer->assistant_of_farmer ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Nama Pendega</td>
+                        <td colspan="3" style="border: none;">: {{ $farmer->name_of_caretaker ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Rencana Panen Terdekat(bulan / tahun)</td>
+                        <td style="border: none;">: {{ $draftData['rencana_panen'] ?? '-' }}</td>
+                        <td style="border: none;">Umur Udang</td>
+                        <td style="border: none;">: {{ $draftData['umur_udang'] ?? '-' }} &nbsp;&nbsp;&nbsp;hari</td>
+                    </tr>
+                    <tr>
+                        <td style="border: none;">Rencana Jual</td>
+                        <td colspan="3" style="border: none;">:
+                            {{ ($draftData['rencana_jual'] ?? '') === 'dll' ? ($draftData['rencana_jual_lainnya'] ?? '-') : ($draftData['rencana_jual'] ?? '-') }}
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Tabel Pemakaian -->
+                <div style="margin-top: 6px;"></div>
+                <!-- Judul di luar tabel -->
+                <p style="font-size: 13px; margin-bottom: 4px;">
+                    Pemakaian jenis dan berat pupuk, pestisida, kapur dalam 3 tahun terakhir
+                </p>
+                <!-- Tabel data -->
+                <table style="width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 13px;">
+                    <tr style="background-color: #f2f2f2; text-align: center; font-weight: bold;">
+                        <td style="width: 40%; border: 1px solid #000; padding: 4px;">Jenis</td>
+                        <td style="width: 25%; border: 1px solid #000; padding: 4px;">Jumlah (kg)</td>
+                        <td style="width: 35%; border: 1px solid #000; padding: 4px;">Bulan/Tahun</td>
+                    </tr>
+
+                    @php
+                        $pemakaian = [];
+                        if (isset($draftData['jenis[]'])) {
+                            foreach ($draftData['jenis[]'] as $index => $jenis) {
+                                if (!empty($jenis) || !empty($draftData['jumlah[]'][$index]) || !empty($draftData['bulan_tahun[]'][$index])) {
+                                    $pemakaian[] = [
+                                        'jenis' => $jenis,
+                                        'jumlah' => $draftData['jumlah[]'][$index] ?? '',
+                                        'bulan_tahun' => $draftData['bulan_tahun[]'][$index] ?? '',
+                                    ];
+                                }
+                            }
+                        }
+                    @endphp
+
+                    @if (count($pemakaian) > 0)
+                        @foreach ($pemakaian as $item)
+                            <tr>
+                                <td style="height: 22px; border: 1px solid #000; padding: 4px;">{{ $item['jenis'] }}</td>
+                                <td style="text-align: center; border: 1px solid #000; padding: 4px;">{{ $item['jumlah'] }}</td>
+                                <td style="text-align: center; border: 1px solid #000; padding: 4px;">{{ $item['bulan_tahun'] }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    @else
+                        <tr>
+                            <td colspan="3"
+                                style="text-align: center; border: 1px solid #000; padding: 6px; font-style: italic;">
+                                Tidak ada data
+                            </td>
+                        </tr>
+                    @endif
+                </table>
+
+                <!-- Tanda Tangan & Footer -->
+                <div style="margin-top: 10px;">
+                    <p style="font-size: 13px; text-align: justify; border: none;">
+                        Saya yang bertanda tangan di bawah ini menyatakan bahwa informasi yang saya berikan sesuai
+                        dengan kenyataan,
+                        <b>mengerti</b> dan <b>sanggup</b> untuk <b>memenuhi persyaratan sebagai petani udang
+                            Ecoshrimp.</b>
+                        Saya bersedia untuk diinspeksi dan menerima hak koordinasi Proyek Ecoshrimp untuk menentukan dan
+                        menilai
+                        kelayakan lahan sebagai tambak Ecoshrimp.
+                    </p>
+
+                    <table style="width: 100%; border: none; border-collapse: collapse;">
+                        <tr>
+                            <!-- Kolom kiri -->
+                            <td style="width: 70%; vertical-align: bottom; border: none;">
+                                Tanggal :
+                                {{ !empty($draftData['tanggal']) ? \Carbon\Carbon::parse($draftData['tanggal'])->format('d F Y') : '' }}
+                                <br>
+                                <p style="margin-top: 4px; font-size: 12px;">* melampirkan foto kopi identitas</p>
+                            </td>
+
+                            <!-- Kolom kanan -->
+                            <td style="width: 30%; text-align: center; border: none;">
+                                Tanda Tangan
+                                <div style="height: 60px; margin: 5px 0;">
+                                    @if(!empty($draftData['ttd']))
+                                        <img src="{{ $draftData['ttd'] }}" alt="TTD" style="height: 60px; width: auto;">
+                                    @endif
+                                </div>
+                                ( {{ $farmer->name_of_farmer ?? '....................' }} )
+                            </td>
+                        </tr>
+                    </table>
+
+                </div>
             </td>
         </tr>
     </table>
 
-
-
-    {{-- Tabel Pemakaian --}}
-    <table class="bordered" style="margin-top: -1px;">
-        <tr>
-            <td colspan="3" style="font-size: 13px;">Pemakaian jenis dan berat pupuk, pestisida, kapur dalam 3 tahun
-                terakhir</td>
-        </tr>
-        <tr style="background-color: #f2f2f2; text-align: center;">
-            <td style="width: 40%;">Jenis</td>
-            <td style="width: 25%;">Jumlah (kg)</td>
-            <td style="width: 35%;">Bulan/Tahun</td>
-        </tr>
-        @php
-            $pemakaian = [];
-            if (isset($draftData['jenis[]'])) {
-                foreach ($draftData['jenis[]'] as $index => $jenis) {
-                    if (!empty($jenis) || !empty($draftData['jumlah[]'][$index])) {
-                        $pemakaian[] = [
-                            'jenis' => $jenis,
-                            'jumlah' => $draftData['jumlah[]'][$index] ?? '',
-                            'bulan_tahun' => $draftData['bulan_tahun[]'][$index] ?? '',
-                        ];
-                    }
-                }
-            }
-            $maxRows = max(count($pemakaian), 4); // Tampil minimal 4 baris
-        @endphp
-
-        @for ($i = 0; $i < $maxRows; $i++)
-            @php
-                $item = $pemakaian[$i] ?? ['jenis' => '', 'jumlah' => '', 'bulan_tahun' => ''];
-            @endphp
-            <tr>
-                <td style="height: 20px;">{{ $item['jenis'] }}</td>
-                <td style="text-align: center;">{{ $item['jumlah'] }}</td>
-                <td style="text-align: center;">{{ $item['bulan_tahun'] }}</td>
-            </tr>
-        @endfor
-    </table>
-
-    {{-- Tanda Tangan & Footer --}}
-    <div style="margin-top: 10px;">
-        <p style="font-size: 13px; text-align: justify;">Saya yang bertanda tangan dibawah ini menyatakan bahwa
-            informasi yang saya berikan sesuai dengan kenyataan, <b>mengerti</b> dan <b>sanggup</b> untuk <b>memenuhi
-            persyaratan sebagai petani udang Ecoshrimp.</b> Saya bersedia untuk di inspeksi dan menerima hak koordinaasi Proyek Ecoshrimp untuk menentukan dan menilai kelayakan lahan sebagai yambak Ecoshrimp.</p>
-
-        <table class="no-border">
-            <tr>
-                <td style="width: 70%; vertical-align: bottom;">
-                    Tanggal :
-                    {{ !empty($draftData['tanggal']) ? \Carbon\Carbon::parse($draftData['tanggal'])->format('d F Y') : '' }}
-                </td>
-                <td style="width: 30%; text-align: center;">
-                    Tanda Tangan
-                    <div style="height: 60px; margin: 5px 0;">
-                        @if(!empty($draftData['ttd']))
-                            <img src="{{ $draftData['ttd'] }}" alt="TTD" style="height: 60px; width: auto;">
-                        @endif
-                    </div>
-                    ( {{ $farmer->name_of_farmer ?? '....................' }} )
-                </td>
-            </tr>
-        </table>
-    </div>
 
     {{-- Footer Halaman --}}
     <div class="footer">
@@ -239,7 +278,8 @@
         @foreach($draftData['form_attachments'] as $attachment)
             <div class="page-break"></div>
             <h3 style="text-align: center; margin-bottom: 20px;">Lampiran:
-                {{ Str::headline(str_replace('_', ' ', $attachment['id'])) }}</h3>
+                {{ Str::headline(str_replace('_', ' ', $attachment['id'])) }}
+            </h3>
             <div style="text-align: center;">
                 <img src="{{ $attachment['base64'] }}"
                     style="max-width: 100%; max-height: 250mm; object-fit: contain; border: 1px solid #ccc; padding: 5px;">

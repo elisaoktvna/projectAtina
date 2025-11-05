@@ -5,7 +5,8 @@
 
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="#" class="btn text-white" style="background:#3f51b5;">
+        <h3>All Supporting Input Data</h3>
+        <a href="{{ route('laporan.supportinginput.index') }}" class="btn text-white" style="background:#3f51b5;">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </a>
     </div>
@@ -21,18 +22,45 @@
             <i class="bi bi-database"></i> Daftar Data Bahan Penunjang
         </div>
         <div class="card-body">
-
-            <!-- Input Pencarian -->
-            <div class="row mb-3">
-                <div class="col-md-4">
+            <form action="{{ route('laporan.supportinginput.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+                {{-- Kolom Pencarian --}}
+                <div class="col-md-6 col-lg-5">
                     <div class="input-group">
-                        <span class="input-group-text">
-                            <i class="fas fa-search"></i>
-                        </span>
-                        <input type="text" id="searchbahanPenunjang" class="form-control" placeholder="Ketik nama kode/nama tambak...">
+                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchTable" name="code"
+                            value="{{ request('code') }}"
+                            class="form-control" placeholder="Cari berdasarkan Code...">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                        @if(request('code'))
+                            <a href="{{ route('laporan.supportinginput.index') }}" class="btn btn-secondary">Reset</a>
+                        @endif
                     </div>
                 </div>
-            </div>
+
+                {{-- Dropdown Jumlah Data --}}
+                <div class="col-md-3 col-lg-3">
+                    <div class="input-group">
+                        <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                        <select name="per_page" class="form-select" onchange="this.form.submit()">
+                            @foreach ([10, 25, 50, 100] as $size)
+                                <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                    {{ $size }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <label class="input-group-text bg-light">Data</label>
+                    </div>
+                </div>
+
+                {{-- Info Pagination --}}
+                <div class="col-md-3 col-lg-4 text-md-end text-center">
+                    <small class="text-muted">
+                        Menampilkan <strong>{{ $data->firstItem() }}</strong> -
+                        <strong>{{ $data->lastItem() }}</strong>
+                        dari <strong>{{ $data->total() }}</strong> data
+                    </small>
+                </div>
+            </form>
 
             {{-- Tabel --}}
             <div class="table-responsive">
@@ -46,29 +74,26 @@
                             <th>Tanggal</th>
                             <th>Jenis / Nama Produk</th>
                             <th>Kedokan No</th>
-                            <th>Kuantitas(kg)</th>
-                            {{-- <th>unit</th> --}}
+                            <th>Kuantitas (kg)</th>
                             <th>Beli Dari</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse ($data as $index => $item)
                             <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td class="kode-tambak">{{ $item->pond->registration->reg ?? '-' }}</td>
-                                <td class="nama-tambak">{{ $item->pond->code }}</td>
-                                <td>{{ $item->pond->name_of_farm }}</td>
+                                <td>{{ $data->firstItem() + $index }}</td>
+                                <td>{{ $item->pond->registration->reg ?? '-' }}</td>
+                                <td class="kode-tambak">{{ $item->pond->code ?? '-' }}</td>
+                                <td class="nama-tambak">{{ $item->pond->name_of_farm ?? '-' }}</td>
                                 <td>{{ $item->date }}</td>
                                 <td class="nama-input">{{ $item->name_of_input }}</td>
                                 <td>{{ $item->number_of_pond }}</td>
                                 <td>{{ $item->quantity }}</td>
-                                {{-- <td>{{ $item->unit }}</td> --}}
                                 <td>{{ $item->name_of_supplier }}</td>
-
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-3">
+                                <td colspan="9" class="text-center text-muted py-3">
                                     Tidak ada data bahan penunjang
                                 </td>
                             </tr>
@@ -84,25 +109,4 @@
         </div>
     </div>
 </div>
-
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
-<!-- Script Live Search -->
-<script>
-        document.getElementById("searchbahanPenunjang").addEventListener("keyup", function() {
-            let input = this.value.toLowerCase();
-            let rows = document.querySelectorAll("#tabelSupporting tbody tr");
-
-            rows.forEach(function(row) {
-                let kode = row.querySelector(".kode-tambak")?.textContent.toLowerCase() || "";
-                let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase() || "";
-
-                if (kode.includes(input) || nama.includes(input)) {
-                    row.style.display = "";
-                } else {
-                    row.style.display = "none";
-                }
-            });
-        });
-    </script>
 @endsection
