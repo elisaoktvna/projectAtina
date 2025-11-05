@@ -110,32 +110,35 @@ class Kesepakatan1Controller extends Controller
 
 
     // 7 (Final Step)
-   public function index7(Request $request)
+    public function index7(Request $request)
     {
-        // Ambil data lama dari session kalau ada
         $data = $request->session()->get('kesepakatan_data', []);
         return view('inspektur.registration.kesepakatan-budidaya.step-kesepakatan.kesepakatan7', compact('data'));
     }
-
-    public function store7(Request $request)
+   public function store7(Request $request)
     {
         if ($request->action === 'save') {
+
             $data_lama = $request->session()->get('kesepakatan_data', []);
             $data_baru = $request->except('_token', 'action');
             $data = array_merge($data_lama, $data_baru);
 
-            // Debug sementara: cek apakah base64 terkirim
-            // dd($data);
+            //
+            // INI KUNCI AGAR PDF TIDAK ERROR SAAT ADA TTD
+            //
+            Pdf::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true]);
 
-            // Generate PDF dari Blade
+            // Buat PDF
             $pdf = Pdf::loadView(
                 'inspektur.registration.kesepakatan-budidaya.pdf-kesepakatan.index',
                 compact('data')
             )->setPaper('a4', 'landscape');
 
+            $request->session()->forget('kesepakatan_data');
             return $pdf->stream('kesepakatan-budidaya.pdf');
         }
 
-        return redirect()->back();
+        // Ini untuk tombol 'back'
+        return redirect()->route('kesepakatan6.index6');
     }
 }

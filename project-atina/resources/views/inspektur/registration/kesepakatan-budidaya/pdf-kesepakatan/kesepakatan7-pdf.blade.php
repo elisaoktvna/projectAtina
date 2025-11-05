@@ -36,7 +36,7 @@
       'position: fixed' DIHAPUS agar footer tidak menumpuk.
     */
     .footer-bottom {
-        /* position: fixed; <-- DIHAPUS */
+        position: fixed;
         bottom: 10mm;
         left: 0;
         right: 0;
@@ -51,6 +51,9 @@
     */
     .page-sheet {
         page-break-after: always;
+    }
+    .page-sheet:last-child {
+        page-break-after: avoid;
     }
 </style>
 
@@ -129,8 +132,53 @@
     </table>
 
     <p style="margin-top:10px;">
-        Demikian surat kesepakatan standar budidaya udang windu Ecoshrimp ini dipahami oleh pihak terkait dan disepakati bersama.
+        Demikian surat kesepakatan standar budidaya udang windu Ecoshrimp ini sudah dipahami, apabila terdapat pelanggaran dalam kesepakatan ini yang tidak diketahui oleh PT. ATINA petambak dengan sukarela menyampaikan dan menerima ketentuan dalam standar ini dan setiap tambak akan diinspeksi minimal 1 kali dalam setahun.
     </p>
+<table style="width: 100%; border: 1px solid black; border-collapse: collapse; font-size: 14px; margin-bottom: 10px;">
+    <tbody>
+        <tr style="height: 40px;">
+            {{-- Kolom 1 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Nama tambak:
+                {{-- HAPUS style="float: right;" --}}
+                {{-- Tambahkan &nbsp; (spasi) biar rapi --}}
+                <strong>&nbsp;{{ $data['nama_tambak'] ?? '' }}</strong>
+            </td>
+
+            {{-- Kolom 2 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Kode tambak:
+                <strong>&nbsp;{{ $data['kode_tambak'] ?? '' }}</strong>
+            </td>
+
+            {{-- Kolom 3 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Asisten petani:
+                <strong>&nbsp;{{ $data['asisten_petani'] ?? '' }}</strong>
+            </td>
+        </tr>
+
+        <tr style="height: 40px;">
+            {{-- Kolom 1 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Pemilik / Pengelola:
+                <strong>&nbsp;{{ $data['nama_pemilik'] ?? '' }}</strong>
+            </td>
+
+            {{-- Kolom 2 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Desa:
+                <strong>&nbsp;{{ $data['desa'] ?? '' }}</strong>
+            </td>
+
+            {{-- Kolom 3 (33.3%) --}}
+            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
+                Penjaga tambak:
+                <strong>&nbsp;{{ $data['penjaga_tambak_detail'] ?? '' }}</strong>
+            </td>
+        </tr>
+    </tbody>
+</table>
 
    <table>
         <thead>
@@ -142,61 +190,65 @@
             </tr>
         </thead>
         <tbody>
-            {{-- Baris tanda tangan --}}
-            <tr class="ttd">
-                {{-- Petambak --}}
-                <td>
-                    @if(!empty($data['ttd_petambak']))
-                        <img src="{{ $data['ttd_petambak'] }}" alt="TTD Petambak" class="ttd-img">
-                    @else
-                        <span style="color:#999;">(Belum ada tanda tangan)</span>
-                    @endif
-                </td>
+    {{-- Baris tanda tangan --}}
+    <tr class="ttd">
+        {{-- Petambak --}}
+        {{-- Saya tambahkan style="width: 25%; vertical-align: top;" --}}
+        <td style="width: 25%; vertical-align: top;">
+            @if(!empty($data['ttd_petambak']))
+                {{-- Saya tambahkan style di <img> agar ukurannya pas di dalam sel --}}
+                <img src="{{ $data['ttd_petambak'] }}" alt="TTD Petambak" style="width: 100%; max-height: 100px;">
+            @else
+                <span style="color:#999;">(Belum ada tanda tangan)</span>
+            @endif
+        </td>
 
-                {{-- Istri --}}
-                <td>
-                    @if(!empty($data['ttd_istri']))
-                        <img src="{{ $data['ttd_istri'] }}" alt="TTD Istri" class="ttd-img">
-                    @else
-                        <span style="color:#999;">(Belum ada tanda tangan)</span>
-                    @endif
-                </td>
+        {{-- Istri --}}
+        <td style="width: 25%; vertical-align: top;">
+            @if(!empty($data['ttd_istri']))
+                <img src="{{ $data['ttd_istri'] }}" alt="TTD Istri" style="width: 100%; max-height: 100px;">
+            @else
+                <span style="color:#999;">(Belum ada tanda tangan)</span>
+            @endif
+        </td>
 
-                {{-- Penjaga --}}
-                <td>
-                    @if(!empty($data['ttd_penjaga']))
-                        <img src="{{ $data['ttd_penjaga'] }}" alt="TTD Penjaga" class="ttd-img">
-                    @else
-                        <span style="color:#999;">(Belum ada tanda tangan)</span>
-                    @endif
-                </td>
+        {{-- Penjaga --}}
+        <td style="width: 25%; vertical-align: top;">
+            @if(!empty($data['ttd_penjaga']))
+                <img src="{{ $data['ttd_penjaga'] }}" alt="TTD Penjaga" style="width: 100%; max-height: 100px;">
+            @else
+                <span style="color:#999;">(Belum ada tanda tangan)</span>
+            @endif
+        </td>
 
-                {{-- PT ATI --}}
-                <td>
-                    @if(!empty($data['ttd_pt']))
-                        <img src="{{ $data['ttd_pt'] }}" alt="TTD PT ATI" class="ttd-img">
-                    @else
-                        <span style="color:#999;">(Belum ada tanda tangan)</span>
-                    @endif
-                </td>
-            </tr>
+        {{-- PT ATI --}}
+        <td style="width: 25%; vertical-align: top;">
+            @if(!empty($data['ttd_pt']))
+                <img src="{{ $data['ttd_pt'] }}" alt="TTD PT ATI" style="width: 100%; max-height: 100px;">
+            @else
+                <span style="color:#999;">(Belum ada tanda tangan)</span>
+            @endif
+        </td>
+    </tr>
 
-            {{-- Baris Nama --}}
-            <tr>
-                <td class="nama">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
-                <td class="nama">Nama: {{ $data['nama_istri'] ?? '' }}</td>
-                <td class="nama">Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
-                <td class="nama">Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
-            </tr>
+    {{-- Baris Nama --}}
+    <tr>
+        {{-- Saya tambahkan style="width: 25%;" di semua sel nama --}}
+        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
+        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_istri'] ?? '' }}</td>
+        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
+        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
+    </tr>
 
-            {{-- Baris Tanggal --}}
-            <tr>
-                <td class="tanggal">Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
-                <td class="tanggal">Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
-                <td class="tanggal">Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
-                <td class="tanggal">Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
-            </tr>
-        </tbody>
+    {{-- Baris Tanggal --}}
+    <tr>
+        {{-- Saya tambahkan style="width: 25%;" di semua sel tanggal --}}
+        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
+        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
+        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
+        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
+    </tr>
+</tbody>
     </table>
 
 
@@ -220,3 +272,4 @@
         </table>
     </div>
     </div>
+
