@@ -368,7 +368,7 @@
             const getCurrentReg = () => regInput.value.trim();
 
             function populateDropdown(selectElement, items, defaultOptionText) {
-                selectElement.innerHTML = <option value="">-- ${defaultOptionText} --</option>;
+                selectElement.innerHTML = `<option value="">-- ${defaultOptionText} --</option>`;
                 items.forEach(item => {
                     selectElement.options.add(new Option(item.name, item.id));
                 });
@@ -376,7 +376,7 @@
             }
 
             function resetDropdown(selectElement, defaultOptionText) {
-                selectElement.innerHTML = <option value="">-- ${defaultOptionText} --</option>;
+                selectElement.innerHTML = `<option value="">-- ${defaultOptionText} --</option>`;
                 selectElement.disabled = true;
             }
 
@@ -389,7 +389,7 @@
             function filterKecamatan(kabupatenId) {
                 const selectedId = String(kabupatenId);
                 // Dapatkan teks dari opsi yang dipilih
-                const selectedOpt = regencySelect.querySelector(option[value="${selectedId}"]);
+                const selectedOpt = regencySelect.querySelector(`option[value="${selectedId}"]`);
                 const selectedText = selectedOpt ? selectedOpt.text : '';
 
                 if (namaKabupatenInput) namaKabupatenInput.value = selectedText;
@@ -411,7 +411,7 @@
              */
             function filterDesa(kecamatanId) {
                 const selectedId = String(kecamatanId);
-                const selectedOpt = subdistrictSelect.querySelector(option[value="${selectedId}"]);
+                const selectedOpt = subdistrictSelect.querySelector(`option[value="${selectedId}"]`);
                 const selectedText = selectedOpt ? selectedOpt.text : '';
 
                 if (namaKecamatanInput) namaKecamatanInput.value = selectedText;
@@ -431,7 +431,7 @@
              */
             function setDesaName(desaId) {
                 const selectedId = String(desaId);
-                const selectedOpt = villageSelect.querySelector(option[value="${selectedId}"]);
+                const selectedOpt = villageSelect.querySelector(`option[value="${selectedId}"]`);
                 const selectedText = selectedOpt ? selectedOpt.text : '';
                 if (namaDesaInput) namaDesaInput.value = selectedText;
             }
@@ -449,7 +449,7 @@
                     // 1. Ambil data mentah dari IDB
                     const draftData = await idb.getDraft(currentReg, storeName);
                     if (!draftData) {
-                        console.warn(Draft dengan REG ${currentReg} tidak ditemukan di IDB.);
+                        console.warn(`Draft dengan REG ${currentReg} tidak ditemukan di IDB.`);
                         return;
                     }
 
@@ -512,7 +512,7 @@
             };
 
             const addAttachmentField = (id, name, base64 = null) => {
-                const newId = id || lampiran_tambahan_${++attachmentCounter};
+                const newId = id || `lampiran_tambahan_${++attachmentCounter}`;
                 const newName = name || 'lampiran_tambahan[]';
                 const newAttachmentHTML = `
             <div class="col-md-4 attachment-wrapper mt-3">
@@ -639,7 +639,7 @@
                 }
                 const confirm = await Swal.fire({
                     title: "Lanjut ke Step 2?",
-                    text: Semua data akan disimpan dalam draf dengan nomor ${currentReg}.,
+                    text: `Semua data akan disimpan dalam draf dengan nomor ${currentReg}.`,
                     icon: "question",
                     showCancelButton: true,
                     confirmButtonText: "Ya, Lanjut",
@@ -665,7 +665,7 @@
 
                     // Pindah halaman
                     window.location.href =
-                        {{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)};
+                        `{{ route('registration.step2.create') }}?reg=${encodeURIComponent(currentReg)}`;
                 }
             });
 

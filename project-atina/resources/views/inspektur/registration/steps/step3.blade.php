@@ -373,6 +373,7 @@
                         Step 2</button>
                     <div>
                         <button type="reset" class="btn btn-danger me-2">Reset</button>
+                        
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -479,7 +480,7 @@
                 }
             };
 
-            //untuk tombol Cetak
+
 
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();
