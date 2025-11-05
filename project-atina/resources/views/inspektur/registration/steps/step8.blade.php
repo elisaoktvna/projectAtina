@@ -61,9 +61,6 @@
                         ke Step 7</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                        <button type="button" class="btn btn-success me-2" id="btnPreview">
-                            <i class="bi bi-printer"></i> Cetak / Preview PDF
-                        </button>
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 9 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -283,21 +280,6 @@
             });
         });
 
-        // untuk button Cetak
-        document.getElementById("btnPreview").addEventListener("click", async () => {
-            // (Auto-save seharusnya sudah berjalan)
-            const form = document.querySelector("form");
-            const formData = new FormData(form);
-
-            // Ambil data gambar (pilih mana yang terisi)
-            const canvasBase64 = document.getElementById('gambar_tambak').value;
-            const uploadBase64 = document.getElementById('gambar_tambak_upload_base64').value;
-
-            // Kirim 'gambar_tambak_final' agar backend mudah memprosesnya
-            formData.append('gambar_tambak_final', uploadBase64 || canvasBase64 || '');
-
-            const query = new URLSearchParams(formData).toString();
-            window.open(`{{ route('registration.step8.preview') }}?${query}`, '_blank');
-        });
+        
     </script>
 @endsection

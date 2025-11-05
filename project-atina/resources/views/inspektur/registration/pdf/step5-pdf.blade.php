@@ -1,5 +1,5 @@
 <style>
-    /* CSS KHUSUS UNTUK STEP 5 SESUAI CONTOH */
+    /* 🎨 CSS KHUSUS UNTUK STEP 5 (Versi Rapi & Konsisten) */
     @page { margin: 15mm; }
 
     body {
@@ -55,7 +55,7 @@
     .text-right { text-align: right; }
 </style>
 
-{{-- KONTEN STEP 5 --}}
+{{-- =================== KONTEN STEP 5 =================== --}}
 <div>
     @php
         $tables = $draftData['tables'] ?? [];
@@ -67,7 +67,7 @@
     {{-- Windu --}}
     <div class="sub-title" style="margin-left: 20px;">
         <span style="font-family: 'DejaVu Sans';">➤</span>
-        <span style="font-family: 'Times New Roman'; font-weight: bold;"> Windu </span>
+        <span style="font-family: 'Times New Roman'; font-weight: bold;">Windu</span>
         <span style="font-weight: normal;">(yang sudah ditebar dan rencana)</span>
     </div>
 
@@ -88,8 +88,16 @@
                     <tr>
                         <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
                         <td>
-                            @if(!empty($item['tipe_benur'])) Benur (PL): {{ $item['umur_benur'] ?? '-' }} @endif
-                            @if(!empty($item['tipe_gl']))<br>Gelondongan (GL): {{ $item['umur_gl'] ?? '-' }}@endif
+                            @php
+                                $tipeText = '';
+                                if (!empty($item['tipe_benur'])) {
+                                    $tipeText .= 'Benur (PL): ' . ($item['umur_benur'] ?? '-');
+                                }
+                                if (!empty($item['tipe_gl'])) {
+                                    $tipeText .= ($tipeText ? '<br>' : '') . 'Gelondongan (GL): ' . ($item['umur_gl'] ?? '-');
+                                }
+                            @endphp
+                            {!! $tipeText ?: '-' !!}
                         </td>
                         <td class="text-center">{{ $item['jumlah_tebar'] ?? '-' }}</td>
                         <td class="text-center">{{ $item['kedokan'] ?? '-' }}</td>
@@ -106,7 +114,7 @@
     {{-- Bandeng --}}
     <div class="sub-title" style="margin-left: 20px;">
         <span style="font-family: 'DejaVu Sans';">➤</span>
-        <span style="font-family: 'Times New Roman'; font-weight: bold;"> Bandeng </span>
+        <span style="font-family: 'Times New Roman'; font-weight: bold;">Bandeng</span>
         <span style="font-weight: normal;">(yang sudah ditebar dan rencana)</span>
     </div>
 
@@ -141,18 +149,17 @@
 
     {{-- =================== PENGERINGAN =================== --}}
     <div class="section-title">
-        <span style="font-weight: bold;">• Pengeringan </span>
-        <span style="font-weight: normal;">(yang sudah dilakukan dan rencana)</span>
+        • Pengeringan <span style="font-weight: normal;">(yang sudah dilakukan dan rencana)</span>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th>Tanggal mulai</th>
-                <th>Tanggal selesai</th>
-                <th>Lama (hari)</th>
-                <th>Kedokan No.</th>
-                <th>Keterangan</th>
+                <th style="width: 20%;">Tanggal mulai</th>
+                <th style="width: 20%;">Tanggal selesai</th>
+                <th style="width: 15%;">Lama (hari)</th>
+                <th style="width: 15%;">Kedokan No.</th>
+                <th style="width: 30%;">Keterangan</th>
             </tr>
         </thead>
         <tbody>
@@ -173,17 +180,18 @@
     </table>
 
     {{-- =================== PEMAKAIAN BAHAN PENUNJANG =================== --}}
-    <div class="section-title">• Pemakaian bahan penunjang (antibiotik, pupuk, kapur, saponen, dll)</div>
+    <div class="section-title">
+        • Pemakaian bahan penunjang <span style="font-weight: normal;">(antibiotik, pupuk, kapur, saponen, dll)</span>
+    </div>
 
     <table>
         <thead>
             <tr>
-                <th>Tanggal</th>
-                <th>Jenis / Nama produk</th>
-                <th>Kedokan No.</th>
-                <th>Kuantitas (kg)</th>
-                <th>Beli dari</th>
-                <th>Keterangan</th>
+                <th style="width: 20%;">Tanggal</th>
+                <th style="width: 25%;">Jenis / Nama produk</th>
+                <th style="width: 15%;">Kedokan No.</th>
+                <th style="width: 15%;">Kuantitas (kg)</th>
+                <th style="width: 25%;">Keterangan</th>
             </tr>
         </thead>
         <tbody>
@@ -194,12 +202,11 @@
                         <td>{{ $item['nama_produk'] ?? '-' }}</td>
                         <td class="text-center">{{ $item['kedokan'] ?? '-' }}</td>
                         <td class="text-center">{{ $item['kuantitas'] ?? '-' }}</td>
-                        <td>{{ $item['beli_dari'] ?? '-' }}</td>
-                        <td>{{ $item['keterangan'] ?? '-' }}</td>
+                        <td>{{ ucfirst($item['keterangan'] ?? '-') }}</td>
                     </tr>
                 @endif
             @empty
-                <tr><td colspan="6" class="text-center">Tidak ada data.</td></tr>
+                <tr><td colspan="5" class="text-center">Tidak ada data.</td></tr>
             @endforelse
         </tbody>
     </table>

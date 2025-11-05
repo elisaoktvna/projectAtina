@@ -5,8 +5,9 @@
         <div class="card-body">
             <h3 class="card-title text-center">Data Final & Peta Tambak</h3>
 
-            <form id="form-step9" novalidate>
-                @csrf
+           <form id="form-step9" method="POST" novalidate>
+            @csrf
+             
 
                 {{-- Bagian Atas: Info Umum --}}
                 <div class="row g-3 mb-4">
@@ -131,6 +132,13 @@
                         Kembali ke Step 8</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
+                        
+                        <button type="submit" 
+                            formaction="{{ route('registration.previewPdf') }}" 
+                            formmethod="POST"
+                            formtarget="_blank"
+                            class="btn btn-info btn-sm">
+                            Preview PDF
                         <button type="button" class="btn btn-success me-2" id="btnPreview">
                             <i class="bi bi-printer"></i> Cetak / Preview PDF
                         </button>
