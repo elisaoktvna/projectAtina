@@ -21,14 +21,14 @@
             </li>
         @endif
 
-        <li class="nav-item">
+        {{-- <li class="nav-item"> --}}
             {{-- Arahkan href ke route 'registration.start' yang baru --}}
-            <a class="nav-link {{ Request::routeIs('registration.*') ? 'active' : '' }}"
+            {{-- <a class="nav-link {{ Request::routeIs('registration.*') ? 'active' : '' }}"
                 href="{{ route('registration.start') }}">
                 <i class="bi bi-clipboard-plus"></i>
                 <span>Pendaftaran Tambak</span>
             </a>
-        </li>
+        </li> --}}
 
         {{-- Tampil hanya untuk ADMIN --}}
         @if (auth()->user()->role->name == 'inspektur_admin')
