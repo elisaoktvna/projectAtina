@@ -131,14 +131,11 @@
                         Kembali ke Step 8</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                        <button type="button" class="btn btn-success" id="btnFinalSubmit"><i
-                                class="bi bi-check-circle-fill"></i> Simpan & Selesaikan</button>
-                        <button type="submit" 
-                            formaction="{{ route('registration.previewPdf') }}" 
-                            formtarget="_blank"
-                            class="btn btn-info">
-                        Preview PDF
+                        <button type="button" class="btn btn-success me-2" id="btnPreview">
+                            <i class="bi bi-printer"></i> Cetak / Preview PDF
                         </button>
+                        <button type="button" class="btn btn-primary" id="btnNextToStep10"><i
+                                class="bi bi-check-circle-fill"></i> Lanjut ke Persetujuan</button>
                     </div>
                 </div>
             </form>
@@ -147,531 +144,435 @@
 
     {{-- ### SCRIPT SECTION ### --}}
 
+
+
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/idb.js') }}"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{ asset('js/idb.js') }}"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            // --- 1. DEFINISI VARIABEL UTAMA ---
+            const formStep9 = document.getElementById('form-step9');
+            const storeName = "step9";
 
-<script>
-    document.addEventListener("DOMContentLoaded", async function() {
-        // --- 1. DEFINISI VARIABEL UTAMA ---
-        const formStep9 = document.getElementById('form-step9');
-        const storeName = "step9"; // <-- Deklarasi PERTAMA (Benar)
+            // Variabel Canvas Peta
+            const canvas = document.getElementById('map-canvas');
+            const mapPad = new SignaturePad(canvas, {
+                backgroundColor: 'rgb(255, 255, 255)'
+            });
+            const clearCanvasBtn = document.getElementById('clear');
+            const undoBtn = document.getElementById('undo');
+            const canvasHiddenInput = document.getElementsByName('gambar_peta_tambak')[0];
 
-        // Variabel Canvas Peta
-        const canvas = document.getElementById('map-canvas');
-        const mapPad = new SignaturePad(canvas, {
-            backgroundColor: 'rgb(255, 255, 255)'
-        });
-        const clearCanvasBtn = document.getElementById('clear');
-        const undoBtn = document.getElementById('undo');
-        const canvasHiddenInput = document.getElementsByName('gambar_peta_tambak')[0];
+            // Variabel Upload File Peta
+            const fileInput = document.getElementById('peta_tambak_upload');
+            const filePreviewWrapper = document.getElementById('peta_upload_preview_wrapper');
+            const filePreview = document.getElementById('peta_upload_preview');
+            const clearUploadBtn = document.getElementById('clear_peta_upload');
+            const uploadHiddenInput = document.getElementById('peta_tambak_upload_base64');
 
-        // Variabel Upload File Peta
-        const fileInput = document.getElementById('peta_tambak_upload');
-        const filePreviewWrapper = document.getElementById('peta_upload_preview_wrapper');
-        const filePreview = document.getElementById('peta_upload_preview');
-        const clearUploadBtn = document.getElementById('clear_peta_upload');
-        const uploadHiddenInput = document.getElementById('peta_tambak_upload_base64');
+            // ### PERUBAHAN 1: Definisikan input ini di atas agar bisa diakses global ###
+            const koordinatLokasiInput = document.getElementById('koordinat_lokasi');
+            const alamatLokasiInput = document.getElementById('alamat_lokasi');
 
-        // --- 2. FUNGSI-FUNGSI BANTU ---
-        function resizeCanvas() {
-            const ratio = Math.max(window.devicePixelRatio || 1, 1);
-            canvas.width = canvas.offsetWidth * ratio;
-            canvas.height = canvas.offsetHeight * ratio;
-            canvas.getContext("2d").scale(ratio, ratio);
-            mapPad.fromData(mapPad.toData());
-        }
-
-        // --- 3. INISIALISASI HALAMAN ---
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas();
-
-        const urlParams = new URLSearchParams(window.location.search);
-        const currentReg = urlParams.get('reg');
-
-        if (!currentReg) {
-            Swal.fire('Error!', 'Nomor Pendaftaran (REG) tidak ditemukan.', 'error')
-                .then(() => window.location.href = `{{ route('registration.step1.create') }}`);
-            return;
-        }
-
-        // const storeName = "step9"; // <-- DIPERBAIKI: Dihapus karena sudah dideklarasi di atas
-        await idb.initDraft();
-
-        // --- 4. MEMUAT & MENGISI DATA DRAF ---
-
-        // LANGKAH A: Muat dulu semua data yang tersimpan spesifik untuk draf Step 9.
-        const signaturePads = {
-            gambar_peta_tambak: {
-                pad: mapPad
-            }
-        };
-        await idb.restoreDraftToForm(formStep9, currentReg, [storeName], signaturePads);
-
-        // LANGKAH B (Baru): Muat data upload file (manual)
-        const draft = await idb.getDraft(currentReg, storeName);
-        const uploadedBase64 = draft.peta_tambak_upload_base64;
-        if (uploadedBase64) {
-            filePreview.src = uploadedBase64;
-            filePreviewWrapper.style.display = 'block';
-            uploadHiddenInput.value = uploadedBase64;
-        }
-
-        // LANGKAH B: Setelah data Step 9 dimuat, baru isi field yang kosong dengan data dari step lain.
-        async function populateHeaderData() {
-            // Isi field Reg/Kode dari variabel URL
-            const regKodeInput = document.getElementById('reg_kode');
-            if (regKodeInput) regKodeInput.value = currentReg;
-
-            // Ambil data dari draf Step 1
-            const step1Data = await idb.getDraft(currentReg, 'step1');
-            const namaTambakInput = document.getElementById('nama_tambak');
-            if (namaTambakInput && step1Data && step1Data.nama_tambak) {
-                namaTambakInput.value = step1Data.nama_tambak;
+            // --- 2. FUNGSI-FUNGSI BANTU ---
+            function resizeCanvas() {
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+                mapPad.fromData(mapPad.toData());
             }
 
-            const totalLuasInput = document.getElementById('total_luas');
-            if (totalLuasInput.value === '' && step1Data && step1Data.luas) {
-                totalLuasInput.value = step1Data.luas;
+            // --- 3. INISIALISASI HALAMAN ---
+            window.addEventListener("resize", resizeCanvas);
+            resizeCanvas();
 
-                totalLuasInput.dispatchEvent(new Event('input', { bubbles: true }));
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentReg = urlParams.get('reg');
+
+            if (!currentReg) {
+                Swal.fire('Error!', 'Nomor Pendaftaran (REG) tidak ditemukan.', 'error')
+                    .then(() => window.location.href = `{{ route('registration.step1.create') }}`);
+                return;
             }
 
-            // Ambil data dari draf Step 4
-            const step4Data = await idb.getDraft(currentReg, 'step4');
-            const luasEfektifInput = document.getElementById('luas_efektif');
-            if (luasEfektifInput.value === '' && step4Data && step4Data.luas_efektif_ha) {
-                luasEfektifInput.value = step4Data.luas_efektif_ha;
+            await idb.initDraft();
 
-                luasEfektifInput.dispatchEvent(new Event('input', { bubbles: true }));
+            // --- 4. MEMUAT & MENGISI DATA DRAF ---
+            const signaturePads = {
+                gambar_peta_tambak: {
+                    pad: mapPad
+                }
+            };
+            await idb.restoreDraftToForm(formStep9, currentReg, [storeName], signaturePads);
+
+            // Muat data upload file (manual)
+            const draft = await idb.getDraft(currentReg, storeName);
+            const uploadedBase64 = draft.peta_tambak_upload_base64;
+            if (uploadedBase64) {
+                filePreview.src = uploadedBase64;
+                filePreviewWrapper.style.display = 'block';
+                uploadHiddenInput.value = uploadedBase64;
             }
-        }
 
+            async function populateHeaderData() {
+                const regKodeInput = document.getElementById('reg_kode');
+                if (regKodeInput) regKodeInput.value = currentReg;
 
-        // --- 5. PENGATURAN EVENT LISTENER LAINNYA ---
+                const step1Data = await idb.getDraft(currentReg, 'step1');
+                const namaTambakInput = document.getElementById('nama_tambak');
+                if (namaTambakInput && step1Data && step1Data.nama_tambak) {
+                    namaTambakInput.value = step1Data.nama_tambak;
+                }
 
-        // Atur auto-save untuk semua perubahan di form ini
-        idb.setupAutoSave(formStep9, () => currentReg, storeName);
+                const totalLuasInput = document.getElementById('total_luas');
+                if (totalLuasInput.value === '' && step1Data && step1Data.luas) {
+                    totalLuasInput.value = step1Data.luas;
+                    totalLuasInput.dispatchEvent(new Event('input', {
+                        bubbles: true
+                    }));
+                }
 
-        await populateHeaderData();
+                const step4Data = await idb.getDraft(currentReg, 'step4');
+                const luasEfektifInput = document.getElementById('luas_efektif');
+                if (luasEfektifInput.value === '' && step4Data && step4Data.luas_efektif_ha) {
+                    luasEfektifInput.value = step4Data.luas_efektif_ha;
+                    luasEfektifInput.dispatchEvent(new Event('input', {
+                        bubbles: true
+                    }));
+                }
+            }
 
-        // Atur auto-save untuk canvas
-        // perubahan revisi
-        const saveCanvas = () => {
-            const dataURL = mapPad.isEmpty() ? "" : mapPad.toDataURL();
-            idb.saveDraft(currentReg, 'gambar_peta_tambak', dataURL, storeName);
-            if (canvasHiddenInput) canvasHiddenInput.value = dataURL;
-            // Kosongkan file upload jika canvas diisi
-            if (!mapPad.isEmpty()) {
+            // --- 5. PENGATURAN EVENT LISTENER LAINNYA ---
+
+            // Atur auto-save untuk semua perubahan di form ini
+            // Ini yang akan menyimpan alamat_lokasi saat Anda ketik manual
+            idb.setupAutoSave(formStep9, () => currentReg, storeName);
+
+            await populateHeaderData();
+
+            // Atur auto-save untuk canvas
+            const saveCanvas = () => {
+                const dataURL = mapPad.isEmpty() ? "" : mapPad.toDataURL();
+                idb.saveDraft(currentReg, 'gambar_peta_tambak', dataURL, storeName);
+                if (canvasHiddenInput) canvasHiddenInput.value = dataURL;
+                if (!mapPad.isEmpty()) {
+                    fileInput.value = null;
+                    filePreview.src = '';
+                    filePreviewWrapper.style.display = 'none';
+                    uploadHiddenInput.value = '';
+                    idb.saveDraft(currentReg, 'peta_tambak_upload_base64', null, storeName);
+                }
+            };
+            mapPad.addEventListener("endStroke", saveCanvas);
+            clearCanvasBtn.addEventListener("click", () => {
+                mapPad.clear();
+                saveCanvas();
+            });
+
+            undoBtn.addEventListener('click', () => {
+                let data = mapPad.toData();
+                if (data.length) {
+                    data.pop();
+                    mapPad.fromData(data);
+                    saveCanvas();
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (re) => {
+                    const base64 = re.target.result;
+                    filePreview.src = base64;
+                    filePreviewWrapper.style.display = 'block';
+                    uploadHiddenInput.value = base64;
+                    idb.saveDraft(currentReg, 'peta_tambak_upload_base64', base64, storeName);
+                    mapPad.clear();
+                    if (canvasHiddenInput) canvasHiddenInput.value = '';
+                    idb.saveDraft(currentReg, 'gambar_peta_tambak', '', storeName);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            clearUploadBtn.addEventListener('click', () => {
                 fileInput.value = null;
                 filePreview.src = '';
                 filePreviewWrapper.style.display = 'none';
                 uploadHiddenInput.value = '';
                 idb.saveDraft(currentReg, 'peta_tambak_upload_base64', null, storeName);
-            }
-        };
-        mapPad.addEventListener("endStroke", saveCanvas);
-        clearCanvasBtn.addEventListener("click", () => {
-            mapPad.clear();
-            saveCanvas();
-        });
+            });
 
-        // Tombol Undo Canvas
-        undoBtn.addEventListener('click', () => {
-            let data = mapPad.toData();
-            if (data.length) {
-                data.pop();
-                mapPad.fromData(data);
-                saveCanvas();
-            }
-        });
 
-        // --- B. Saat meng-upload file ---
-        fileInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (re) => {
-                const base64 = re.target.result;
-                filePreview.src = base64;
-                filePreviewWrapper.style.display = 'block';
-                uploadHiddenInput.value = base64;
-                idb.saveDraft(currentReg, 'peta_tambak_upload_base64', base64, storeName);
-                // Kosongkan canvas jika file di-upload
-                mapPad.clear();
-                if (canvasHiddenInput) canvasHiddenInput.value = '';
-                idb.saveDraft(currentReg, 'gambar_peta_tambak', '', storeName);
-            };
-            reader.readAsDataURL(file);
-        });
+            // --- 6. FUNGSI SINKRONISASI & PENGAMBILAN KOORDINAT (DIREVISI TOTAL) ---
 
-        // --- C. Tombol Hapus Upload ---
-        clearUploadBtn.addEventListener('click', () => {
-            fileInput.value = null;
-            filePreview.src = '';
-            filePreviewWrapper.style.display = 'none';
-            uploadHiddenInput.value = '';
-            idb.saveDraft(currentReg, 'peta_tambak_upload_base64', null, storeName);
-        });
-        // end perubahan revisi
+            /**
+             * [FUNGSI BARU]
+             * Dipanggil SETIAP KALI koordinat berubah (manual atau GPS).
+             * Mengosongkan alamat lama dan mencoba mencari yang baru.
+             */
+            async function handleCoordinateChange() {
+                const newCoords = koordinatLokasiInput.value.trim();
 
-        // --- 6. FUNGSI SINKRONISASI & PENGAMBILAN KOORDINAT ---
+                // 1. KOSONGKAN ALAMAT (FIX MASALAH "CEKET")
+                // Cek dulu agar tidak memicu save jika nilainya sudah kosong
+                if (alamatLokasiInput.value !== '') {
+                    alamatLokasiInput.value = '';
+                    // Beri tahu idb.js (via setupAutoSave) bahwa alamat sekarang KOSONG
+                    alamatLokasiInput.dispatchEvent(new Event('input', {
+                        bubbles: true
+                    }));
+                }
 
-        async function syncAddressIfNeeded() {
-            if (!currentReg) return;
-            const data = await idb.getDraft(currentReg, storeName);
+                // 2. Cek apakah koordinat valid (format "lat, lon")
+                const coordsArray = newCoords.split(',').map(s => parseFloat(s.trim()));
+                if (coordsArray.length === 2 && !isNaN(coordsArray[0]) && !isNaN(coordsArray[1])) {
+                    const [lat, lon] = coordsArray;
 
-            if (data && data.koordinat_lokasi && !data.alamat_lokasi) {
-                const Toast = Swal.mixin({
-                    toast: true,
-                    position: 'top-end',
-                    showConfirmButton: false,
-                    timer: 3500,
-                    timerProgressBar: true
-                });
-                Toast.fire({
-                    icon: 'info',
-                    title: 'Menyinkronkan alamat...'
-                });
+                    // 3. Jika online, langsung coba fetch alamat baru
+                    if (navigator.onLine) {
+                        const Toast = Swal.mixin({
+                            toast: true,
+                            position: 'top-end',
+                            showConfirmButton: false,
+                            timer: 2000,
+                            timerProgressBar: true
+                        });
+                        Toast.fire({
+                            icon: 'info',
+                            title: 'Mencari alamat baru...'
+                        });
 
-                const [lat, lon] = data.koordinat_lokasi.split(',').map(s => s.trim());
-                const apiUrl =
-                    `/registration/reverse-geocode?lat=${lat}&lon=${lon}`;
+                        const apiUrl = `/registration/reverse-geocode?lat=${lat}&lon=${lon}`;
+                        try {
+                            const response = await fetch(apiUrl);
+                            const apiData = await response.json();
+                            const address = apiData.display_name || 'Alamat tidak ditemukan.';
 
-                try {
-                    const response = await fetch(apiUrl);
-                    const apiData = await response.json();
-                    const address = apiData.display_name || 'Alamat tidak ditemukan.';
-                    document.getElementById('alamat_lokasi').value = address;
-                    await idb.saveDraft(currentReg, 'alamat_lokasi', address, storeName);
-                    Toast.fire({
-                        icon: 'success',
-                        title: 'Alamat berhasil disinkronkan!'
-                    });
-                } catch (error) {
-                    console.error("Gagal sinkronisasi alamat:", error);
-                    Toast.fire({
-                        icon: 'error',
-                        title: 'Gagal menyinkronkan alamat.'
-                    });
+                            alamatLokasiInput.value = address;
+                            // Beri tahu idb.js (via setupAutoSave) tentang alamat BARU
+                            alamatLokasiInput.dispatchEvent(new Event('input', {
+                                bubbles: true
+                            }));
+
+                            Toast.fire({
+                                icon: 'success',
+                                title: 'Alamat baru ditemukan!'
+                            });
+                        } catch (error) {
+                            console.error("Gagal reverse-geocode:", error);
+                            Toast.fire({
+                                icon: 'error',
+                                title: 'Gagal mencari alamat.'
+                            });
+                        }
+                    } else {
+                        console.log("Offline. Alamat akan disinkronkan nanti saat online.");
+                    }
                 }
             }
-        }
-        syncAddressIfNeeded();
-        window.addEventListener('online', syncAddressIfNeeded);
 
-        document.getElementById('btnGetCoords').addEventListener('click', () => {
-            if (!navigator.geolocation) {
-                return Swal.fire('Error', 'Geolocation tidak didukung oleh browser ini.', 'error');
+            /**
+             * [FUNGSI LAMA - Dipertahankan]
+             * Dipanggil HANYA saat halaman load.
+             * Bertugas mengisi alamat jika HANYA JIKA alamat kosong tapi koordinat ada.
+             */
+            async function syncAddressIfNeeded() {
+                if (!currentReg) return;
+                const data = await idb.getDraft(currentReg, storeName);
+
+                // Kondisi ini penting: hanya jalan jika alamat BENAR-BENAR KOSONG
+                if (data && data.koordinat_lokasi && !data.alamat_lokasi) {
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 3500,
+                        timerProgressBar: true
+                    });
+                    Toast.fire({
+                        icon: 'info',
+                        title: 'Menyinkronkan alamat...'
+                    });
+
+                    const [lat, lon] = data.koordinat_lokasi.split(',').map(s => s.trim());
+                    const apiUrl =
+                        `/registration/reverse-geocode?lat=${lat}&lon=${lon}`;
+
+                    try {
+                        const response = await fetch(apiUrl);
+                        const apiData = await response.json();
+                        const address = apiData.display_name || 'Alamat tidak ditemukan.';
+                        alamatLokasiInput.value = address;
+                        await idb.saveDraft(currentReg, 'alamat_lokasi', address, storeName);
+                        Toast.fire({
+                            icon: 'success',
+                            title: 'Alamat berhasil disinkronkan!'
+                        });
+                    } catch (error) {
+                        console.error("Gagal sinkronisasi alamat:", error);
+                        Toast.fire({
+                            icon: 'error',
+                            title: 'Gagal menyinkronkan alamat.'
+                        });
+                    }
+                }
             }
-            Swal.fire({
-                title: 'Mengambil lokasi...',
-                text: 'Mohon tunggu sebentar.',
-                didOpen: () => Swal.showLoading(),
-                allowOutsideClick: false
-            });
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-                    const accuracy = position.coords.accuracy.toFixed(1);
-                    const coordsString = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-                    document.getElementById('koordinat_lokasi').value = coordsString;
-                    document.getElementById('koordinat_lokasi').dispatchEvent(new Event(
-                        'input', {
+
+            // --- Panggil listener ---
+
+            // [BARU] Pasang listener 'input' ke field koordinat.
+            // Ini akan memicu handleCoordinateChange setiap kali diketik manual ATAU diisi GPS
+            koordinatLokasiInput.addEventListener('input', handleCoordinateChange);
+
+            // [LAMA] Tetap panggil ini untuk load awal
+            syncAddressIfNeeded();
+            window.addEventListener('online', syncAddressIfNeeded);
+
+            /**
+             * [DIREVISI/DISEDERHANAKAN]
+             * Tombol GPS sekarang HANYA bertugas mengambil koordinat.
+             * Sisanya (simpan & cari alamat) akan ditangani oleh event 'input' di atas.
+             */
+            document.getElementById('btnGetCoords').addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    return Swal.fire('Error', 'Geolocation tidak didukung oleh browser ini.', 'error');
+                }
+                Swal.fire({
+                    title: 'Mengambil lokasi...',
+                    text: 'Mohon tunggu sebentar.',
+                    didOpen: () => Swal.showLoading(),
+                    allowOutsideClick: false
+                });
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        const accuracy = position.coords.accuracy.toFixed(1);
+                        const coordsString = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+
+                        // 1. Set nilai koordinat
+                        koordinatLokasiInput.value = coordsString;
+
+                        // 2. PICU EVENT 'input'
+                        // Ini akan (A) menyimpan koordinat ke IDB (via setupAutoSave)
+                        // dan (B) memicu listener handleCoordinateChange BARU kita.
+                        koordinatLokasiInput.dispatchEvent(new Event('input', {
                             bubbles: true
                         }));
 
-                    const alamatInput = document.getElementById('alamat_lokasi');
-                    if (navigator.onLine) {
-                        Swal.update({
-                            title: 'Mencari alamat...'
-                        });
-                        const apiUrl =
-                            `/registration/reverse-geocode?lat=${lat}&lon=${lon}`;
-                        fetch(apiUrl).then(response => response.json()).then(data => {
-                            const address = data.display_name ||
-                                'Alamat tidak ditemukan.';
-                            alamatInput.value = address;
-                            alamatInput.dispatchEvent(new Event('input', {
-                                bubbles: true
-                            }));
-                            Swal.close();
-                            Swal.fire('Berhasil!',
-                                `Koordinat: ${coordsString}<br><b>Akurasi: ± ${accuracy} meter</b><br><br>Alamat: ${address}`,
-                                'success');
-                        }).catch(err => {
-                            alamatInput.value = 'Gagal mengambil alamat.';
-                            alamatInput.dispatchEvent(new Event('input', {
-                                bubbles: true
-                            }));
-                            Swal.close();
-                            Swal.fire('Berhasil!',
-                                `Koordinat: ${coordsString}<br><b>Akurasi: ± ${accuracy} meter</b><br><br>(Gagal mengambil detail alamat)`,
-                                'success');
-                        });
-                    } else {
-                        alamatInput.value = '';
-                        alamatInput.dispatchEvent(new Event('input', {
-                            bubbles: true
-                        }));
+                        // 3. Tutup loading dan tampilkan sukses (tanpa logic fetch alamat)
                         Swal.close();
                         Swal.fire('Berhasil!',
-                            `Koordinat: ${coordsString}<br><b>Akurasi: ± ${accuracy} meter</b><br><br><span class='text-danger'>(Anda offline, alamat akan disinkronkan nanti)</span>`,
+                            `Koordinat: ${coordsString}<br><b>Akurasi: ± ${accuracy} meter</b><br><br>Mencari alamat...`,
                             'success');
-                    }
-                },
-                () => {
-                    Swal.fire('Gagal',
-                        'Tidak dapat mengambil lokasi. Pastikan izin lokasi telah diberikan.',
-                        'error');
-                }
-            );
-        });
-
-        // --- 7. LOGIKA TOMBOL NAVIGASI ---
-        document.getElementById("btnBack").addEventListener("click", () => {
-            window.location.href =
-                `{{ route('registration.step8.create') }}?reg=${encodeURIComponent(currentReg)}`;
-        });
-
-        document.getElementById("btnReset").addEventListener("click", (e) => {
-            Swal.fire({
-                title: 'Reset Form?',
-                text: "Draft untuk halaman ini akan dihapus.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, Reset',
-                cancelButtonText: 'Batal',
-            }).then(async (result) => {
-                if (result.isConfirmed) {
-                    await idb.clearDraft(currentReg, storeName);
-                    formStep9.reset();
-                    mapPad.clear();
-                    fileInput.value = null;
-                    filePreview.src = '';
-                    filePreviewWrapper.style.display = 'none';
-                    await populateHeaderData
-                    (); // Panggil lagi untuk mengisi ulang data dari step lain
-                }
-            });
-        });
-        // mulai
-
-        // --- 7. LOGIKA FINAL SUBMIT ---
-
-        /**
-         * Fungsi pintar untuk mengirim data ke server.
-         * Bisa dipanggil berulang kali jika terjadi konflik dan perlu kirim ulang.
-         * @param {string} regToSubmit - Nomor REG yang akan disubmit.
-         */
-        async function submitFinalDataToServer(regToSubmit) {
-            Swal.fire({
-                title: 'Menggabungkan & Mengirim Data...',
-                text: `Mencoba mengirim data untuk REG: ${regToSubmit}`,
-                didOpen: () => Swal.showLoading(),
-                allowOutsideClick: false
-            });
-
-            // 1. Mengumpulkan semua data draft dari IndexedDB
-            const allStepNames = ['step1', 'step2', 'step3', 'step4', 'step5', 'step6', 'step7',
-                'step8', 'step9'
-            ];
-            const combinedData = await idb.getCombinedDraft(regToSubmit, allStepNames);
-
-            // Pastikan 'reg' ada di dalam data yang dikirim ke controller
-            combinedData.reg = regToSubmit;
-
-            try {
-                // 2. Mengirim data ke server
-                const response = await fetch("{{ route('registration.finalize') }}", {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('#form-step9 input[name="_token"]').value
                     },
-                    body: JSON.stringify(combinedData)
+                    () => {
+                        Swal.fire('Gagal',
+                            'Tidak dapat mengambil lokasi. Pastikan izin lokasi telah diberikan.',
+                            'error');
+                    }
+                );
+            });
+
+            // --- 7. LOGIKA TOMBOL NAVIGASI ---
+            // (Tidak ada perubahan di bagian ini)
+            document.getElementById("btnBack").addEventListener("click", () => {
+                window.location.href =
+                    `{{ route('registration.step8.create') }}?reg=${encodeURIComponent(currentReg)}`;
+            });
+
+            document.getElementById("btnReset").addEventListener("click", (e) => {
+                Swal.fire({
+                    title: 'Reset Form?',
+                    text: "Draft untuk halaman ini akan dihapus.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Reset',
+                    cancelButtonText: 'Batal',
+                }).then(async (result) => {
+                    if (result.isConfirmed) {
+                        await idb.clearDraft(currentReg, storeName);
+                        formStep9.reset();
+                        mapPad.clear();
+                        fileInput.value = null;
+                        filePreview.src = '';
+                        filePreviewWrapper.style.display = 'none';
+                        await populateHeaderData
+                            (); // Panggil lagi untuk mengisi ulang data dari step lain
+                    }
                 });
+            });
 
-                const responseData = await response.json();
+            // GANTI DENGAN BLOK BARU INI
+            document.getElementById("btnNextToStep10").addEventListener("click", async () => {
+                // 1. Kita tetap ambil validasi dari kode lama
+                const isMapEmpty = mapPad.isEmpty();
+                const isUploadEmpty = !uploadHiddenInput.value;
 
-                // 3. Jika pengiriman SUKSES
-                if (response.ok) {
-                    await idb.deleteAllDraftsForReg(regToSubmit); // Hapus draft yang berhasil
-                    Swal.fire('Sukses!', 'Pendaftaran berhasil dikirim dan menunggu approval.',
-                            'success')
-                        .then(() => window.location.href = '/dashboard/inspektur');
-                    return; // Proses selesai
+                if (isMapEmpty && isUploadEmpty) {
+                    return Swal.fire('Gambar Peta Kosong',
+                        'Anda harus (pilih salah satu) menggambar peta di canvas ATAU upload file gambar peta.',
+                        'warning');
                 }
 
-                // 4. Jika GAGAL karena REG BENTROK/DUPLIKAT (Error 422)
-                if (response.status === 422 && responseData.errors && responseData.errors.reg) {
-
-                    const {
-                        value: newReg
-                    } = await Swal.fire({
-                        title: 'Nomor Pendaftaran Bentrok!',
-                        html: `Nomor REG "<b>${regToSubmit}</b>" sudah digunakan di server.<br>Silakan masukkan nomor pendaftaran baru untuk draft ini.`,
-                        icon: 'warning',
-                        input: 'number',
-                        inputLabel: 'Nomor Pendaftaran Baru',
-                        inputPlaceholder: 'Masukkan nomor unik baru',
-                        showCancelButton: true,
-                        confirmButtonText: 'Simpan & Kirim Ulang',
-                        cancelButtonText: 'Batal',
-                        inputValidator: (value) => {
-                            if (!value) return 'Anda harus mengisi nomor baru!';
-                            if (value == regToSubmit)
-                                return 'Nomor baru tidak boleh sama dengan yang lama!';
+                // 2. Validasi form (juga dari kode lama)
+                if (!formStep9.checkValidity()) {
+                    let firstErrorField = null;
+                    formStep9.querySelectorAll(':invalid').forEach((el) => {
+                        if (!firstErrorField) {
+                            firstErrorField = el;
                         }
                     });
-
-                    // Jika pengguna memasukkan nomor baru
-                    if (newReg) {
-                        Swal.fire({
-                            title: 'Mengganti Nomor REG...',
-                            text: 'Mohon tunggu...',
-                            didOpen: () => Swal.showLoading()
-                        });
-                        await idb.renameAllDraftsForReg(regToSubmit, newReg); // Ganti nama di IndexedDB
-                        Swal.close();
-
-                        // Panggil lagi fungsi ini untuk mencoba kirim ulang dengan REG baru
-                        await submitFinalDataToServer(newReg);
+                    formStep9.reportValidity();
+                    let fieldName = firstErrorField ? firstErrorField.name.replace(/_/g, ' ') :
+                        'salah satu field';
+                    let label = firstErrorField ? document.querySelector(
+                        `label[for='${firstErrorField.id}']`) : null;
+                    let fieldLabel = "field yang tidak dikenal";
+                    if (label) {
+                        fieldLabel = label.textContent;
+                    } else if (firstErrorField) {
+                        let parent = firstErrorField.closest('div');
+                        if (parent && parent.querySelector('label')) {
+                            fieldLabel = parent.querySelector('label').textContent;
+                        } else {
+                            fieldLabel = `(field: ${fieldName})`;
+                        }
                     }
-
-                } else {
-                    // 5. Jika GAGAL karena error lain (validasi field lain, server error, dll)
-                    let errorMessage = responseData.message || 'Terjadi kesalahan di server.';
-                    if (responseData.errors) {
-                        errorMessage = Object.values(responseData.errors).flat().join('<br>');
-                    }
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Validasi!',
-                        html: errorMessage
-                    });
+                    return Swal.fire('Form Belum Lengkap',
+                        `Harap periksa kembali isian Anda. Field <b>'${fieldLabel}'</b> sepertinya belum terisi dengan benar.`,
+                        'warning');
                 }
 
-            } catch (error) {
-                // 6. Jika GAGAL karena masalah jaringan (fetch error)
-                console.error('Fetch Error:', error);
-                Swal.fire('Error Jaringan!',
-                    'Gagal terhubung ke server. Data Anda tetap aman. Coba lagi nanti.', 'error');
-            }
-        }
+                // 3. INI BAGIAN BARUNYA: Pindah ke Step 10
+                try {
+                    // Simpan data step 9 saat ini (sebagai 'completed')
+                    await idb.saveDraft(currentReg, 'step9_completed', true, storeName);
 
-        // Event listener utama untuk tombol submit, sekarang lebih sederhana
-        // revisi
-        // Event listener utama untuk tombol submit
-        // --- GANTI KODE LAMA ANDA DENGAN YANG BARU INI ---
-    document.getElementById("btnFinalSubmit").addEventListener("click", async () => {
+                    // Arahkan ke Step 10
+                    window.location.href =
+                        `{{ route('registration.step10.create') }}?reg=${encodeURIComponent(currentReg)}`;
 
-      // --- 1. Validasi Peta/Gambar ---
-      const isMapEmpty = mapPad.isEmpty();
-      const isUploadEmpty = !uploadHiddenInput.value;
-
-      if (isMapEmpty && isUploadEmpty) {
-        return Swal.fire('Gambar Peta Kosong',
-          'Anda harus (pilih salah satu) menggambar peta di canvas ATAU upload file gambar peta.',
-          'warning');
-      }
-
-      // --- 2. Validasi Form HTML5 ---
-      // Cek semua field yang punya atribut 'required'
-      if (!formStep9.checkValidity()) {
-        // Kita cari field pertama yang error untuk dilaporkan
-        let firstErrorField = null;
-        formStep9.querySelectorAll(':invalid').forEach((el) => {
-          if (!firstErrorField) {
-            firstErrorField = el;
-          }
-        });
-
-        // Tampilkan error bawaan browser yang menunjuk ke field
-        formStep9.reportValidity();
-
-        // Tampilkan juga SweetAlert yang lebih spesifik
-        let fieldName = firstErrorField ? firstErrorField.name.replace(/_/g, ' ') : 'salah satu field';
-        let label = firstErrorField ? document.querySelector(`label[for='${firstErrorField.id}']`) : null;
-
-        // Ambil teks label, atau gunakan 'name' jika label tidak ada
-                // KODE INI DIPERBAIKI UNTUK MENGAMBIL LABEL "Luas per Petak"
-        let fieldLabel = "field yang tidak dikenal";
-                if (label) {
-                    fieldLabel = label.textContent;
-                } else if (firstErrorField) {
-                    // Jika label tidak pakai 'for', cari label terdekat
-                    let parent = firstErrorField.closest('div');
-                    if(parent && parent.querySelector('label')) {
-                        fieldLabel = parent.querySelector('label').textContent;
-                    } else {
-                        fieldLabel = `(field: ${fieldName})`;
-                    }
+                } catch (err) {
+                    console.error("Gagal menyimpan step 9:", err);
+                    Swal.fire('Error', 'Gagal menyimpan data Step 9 sebelum lanjut. Coba lagi.',
+                        'error');
                 }
+            });
 
-        return Swal.fire('Form Belum Lengkap',
-          `Harap periksa kembali isian Anda. Field <b>'${fieldLabel}'</b> sepertinya belum terisi dengan benar.`,
-          'warning');
-      }
-
-      // --- 3. Konfirmasi (Jika semua lolos) ---
-      const result = await Swal.fire({
-        title: 'Selesaikan Pendaftaran?',
-        text: "Pastikan semua data sudah benar. Data akan dikirim ke server.",
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#28a745',
-        confirmButtonText: 'Ya, Selesaikan!',
-        cancelButtonText: 'Batal',
-      });
-
-      if (!result.isConfirmed) return;
-
-      // --- 4. Simpan penanda selesai ---
-      await idb.saveDraft(currentReg, 'step9_completed', true, storeName);
-
-      // --- 5. Kirim data ---
-      if (navigator.onLine) {
-        await submitFinalDataToServer(currentReg);
-      } else {
-        Swal.fire({
-          title: 'Anda Sedang Offline',
-          html: "Data Anda aman tersimpan.<br>Silakan tekan tombol ini lagi saat kembali online.",
-          icon: 'info'
+            document.getElementById("btnPreview").addEventListener("click", () => {
+                const form = document.querySelector("form");
+                const formData = new FormData(form);
+                const canvasBase64 = canvasHiddenInput.value;
+                const uploadBase64 = uploadHiddenInput.value;
+                formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
+                const query = new URLSearchParams(formData).toString();
+                window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
+            });
         });
-      }
-    });
-        // revisi
-
-
-        // revisi
-        document.getElementById("btnPreview").addEventListener("click", () => {
-            // Ambil semua data form
-            const form = document.querySelector("form");
-            const formData = new FormData(form);
-
-            // Ambil data gambar (pilih mana yang terisi)
-            const canvasBase64 = canvasHiddenInput.value;
-            const uploadBase64 = uploadHiddenInput.value;
-            // Kirim 'gambar_peta_final' agar backend mudah memprosesnya
-            formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
-
-            const query = new URLSearchParams(formData).toString();
-            // Buka tab baru untuk preview PDF step 9
-            // DIPERBAIKI: Menghapus typo 't' di depan window.open
-            window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
-        });
-        // end revisi
-
-        // end
-    });
-
-    // untuk button Cetak
-</script>
+    </script>
 @endsection
