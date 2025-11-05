@@ -23,7 +23,8 @@
                     ['label' => 'Panen & Pasca Panen', 'route' => 'registration.step6.create'],
                     ['label' => 'Pencatatan', 'route' => 'registration.step7.create'],
                     ['label' => 'Gambar Tambak & Memo Laporan', 'route' => 'registration.step8.create'],
-                    ['label' => 'Data Final & Peta Tambak', 'route' => 'registration.step9.create'],
+                    ['label' => 'Peta Tambak', 'route' => 'registration.step9.create'],
+                    ['label' => 'Data Final & Persetujuan', 'route' => 'registration.step10.create'],
                     // Tambahkan step 7, 8, 9 di sini jika ada
                 ],
             ],

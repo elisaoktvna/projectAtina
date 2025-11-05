@@ -7,7 +7,7 @@
         <div class="card-body">
             <p></p>
             <h2 class="card-title text-center">
-                KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER TRADE INDONESIA<br>
+                KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU <br>
                 WILAYAH SIDOARJO
             </h2>
             <h5><b>Ecoshrimp</b></h5>

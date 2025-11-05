@@ -5,11 +5,18 @@ namespace App\Models;
 
 
 use App\Models\Farmer;
-use App\Models\Subdistrict;
-use App\Models\ShrimpSeedSpread;
+use App\Models\Inspection;
 use App\Models\MilkfishSeedSpread;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\OtherSpeciesSeedSpread;
+use App\Models\Registration;
+use App\Models\Regency;
+use App\Models\ShrimpSeedSpread;
+use App\Models\Subdistrict;
+use App\Models\SupportingInput;
+use App\Models\User;
+use App\Models\Village;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Pond extends Model
 {
@@ -17,12 +24,12 @@ class Pond extends Model
     protected $fillable = [
         'registration_id',
         'farmer_id',
-        'subdistrict_id',
+        'regency_id',      // Sesuai migrasi
+        'subdistrict_id',  // Sesuai migrasi
+        'village_id',
         'inspector_id',
         'code',
         'name_of_farm',
-        'village',
-        'regency',
         'coordinates',
         'total_area',
         'effective_area',
@@ -57,10 +64,28 @@ class Pond extends Model
         return $this->belongsTo(Farmer::class);
     }
 
+    // revisi
+    public function regency()
+    {
+        return $this->belongsTo(Regency::class);
+    }
+
+    /**
+     * [BARU] RELASI: Tambak ini berlokasi di satu Kecamatan.
+     */
+    public function subdistrict()
+    {
+        return $this->belongsTo(Subdistrict::class);
+    }
+
+    /**
+     * RELASI: Tambak ini berlokasi di satu Desa.
+     */
     public function village()
     {
         return $this->belongsTo(Village::class);
     }
+    // end
 
     /**
      * RELASI BARU: Tambak ini diinspeksi oleh satu User (Inspektur).
