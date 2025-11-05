@@ -14,7 +14,11 @@ return new class extends Migration
             // Foreign Keys
             $table->foreignId('registration_id')->unique()->constrained('registrations')->onDelete('cascade')->onUpdate('cascade');
             $table->foreignId('farmer_id')->constrained('farmers')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreignId('village_id')->constrained('villages')->onDelete('cascade')->onUpdate('cascade');
+            // revisi
+            $table->foreignId('regency_id')->nullable()->constrained('regencies')->onDelete('set null')->onUpdate('cascade');
+            $table->foreignId('subdistrict_id')->nullable()->constrained('subdistricts')->onDelete('set null')->onUpdate('cascade');
+            $table->foreignId('village_id')->nullable()->constrained('villages')->onDelete('set null')->onUpdate('cascade');
+            // end
             $table->foreignId('inspector_id')->nullable()->constrained('users')->onDelete('set null')->onUpdate('cascade');
 
             // Data Identitas Tambak

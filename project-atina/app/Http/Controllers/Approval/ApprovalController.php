@@ -12,6 +12,7 @@ use App\Models\SupportingInput;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\ShrimpSeedSpread;
 use App\Models\MilkfishSeedSpread;
+use App\Models\OtherSpeciesSeedSpread;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Controllers\Controller;
@@ -56,7 +57,30 @@ class ApprovalController extends Controller
             return redirect()->route('approval.index')->with('error', 'Pendaftaran ini sudah diproses.');
         }
 
-        return view('inspektur.approvals.approval', compact('registration'));
+        // kode otomatis
+        $draftData = $registration->draft_data;
+        $kecamatanName = $draftData['nama_kecamatan'] ?? 'NN';
+        $prefix = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $kecamatanName), 0, 2));
+
+        if (strlen($prefix) < 2) {
+            $prefix = str_pad($prefix, 2, 'X');
+        }
+
+        // Cari kode tertinggi (tanpa lock, karena ini hanya preview)
+        $latestPond = Pond::where('code', 'LIKE', $prefix . '%')
+                            ->orderBy('code', 'desc')
+                            ->first();
+
+        $nextNumber = 1;
+        if ($latestPond) {
+            $lastNumber = (int) substr($latestPond->code, 2);
+            $nextNumber = $lastNumber + 1;
+        }
+
+        // Kode preview yang akan ditampilkan di view
+        $previewCode = $prefix . str_pad($nextNumber, 2, '0', STR_PAD_LEFT);
+
+        return view('inspektur.approvals.approval', compact('registration', 'previewCode'));
     }
 
     // memproses formulir persetujuan, membuat data master, dan generate PDF
@@ -69,7 +93,7 @@ class ApprovalController extends Controller
             DB::transaction(function () use ($request, $registration, &$farmer, &$pond) {
 
                 $validatedApproval = $request->validate([
-                    'code' => 'required|string|unique:ponds,code',
+                    // 'code' => 'required|string|unique:ponds,code',
                     'farm_status' => 'nullable|string|in:active,inactive,other',
                     'registered_by_initials' => 'nullable|string|max:10',
                 ]);
@@ -83,6 +107,25 @@ class ApprovalController extends Controller
 
                 // 3. Ambil data lengkap dari kolom JSON
                 $draftData = $registration->draft_data;
+
+                // logika kode otomatis
+                $kecamatanName = $draftData['nama_kecamatan'] ?? 'NN';
+                $prefix = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $kecamatanName), 0, 2));
+                if (strlen($prefix) < 2) {
+                    $prefix = str_pad($prefix, 2, 'X');
+                }
+                // lockForUpdate() penting untuk mencegah duplikat jika ada 2 approval bersamaan
+                $latestPond = Pond::where('code', 'LIKE', $prefix . '%')
+                                    ->orderBy('code', 'desc')
+                                    ->lockForUpdate()
+                                    ->first();
+                $nextNumber = 1;
+                if ($latestPond) {
+                    $lastNumber = (int) substr($latestPond->code, 2);
+                    $nextNumber = $lastNumber + 1;
+                }
+                $newGeneratedCode = $prefix . str_pad($nextNumber, 2, '0', STR_PAD_LEFT);
+                // end
 
                 // 4. Buat atau Update data Farmer
                 $farmer = Farmer::updateOrCreate(
@@ -102,8 +145,10 @@ class ApprovalController extends Controller
                     'registration_id' => $registration->id,
                     'farmer_id' => $farmer->id,
                     'inspector_id' => $registration->inspector_id,
-                    'subdistrict_id' => $draftData['id_kecamatan'] ?? 1,
-                    'code' => strtoupper($validatedApproval['code']),
+                    'regency_id' => $draftData['id_regency'] ?? null,
+                    'subdistrict_id' => $draftData['id_subdistrict'] ?? null,
+                    'village_id' => $draftData['id_village'] ?? null,
+                    'code' => $newGeneratedCode,
                     'name_of_farm' => $draftData['nama_tambak'],
                     'village' => $draftData['desa'] ?? null,
                     'regency' => $draftData['kabupaten'] ?? null,
@@ -155,6 +200,34 @@ class ApprovalController extends Controller
                     }
                 }
 
+                // logika new 04/11/2024
+               // [BARU] 8. Buat data Tebar Benih Spesies Lain
+                // Menggunakan key 'tebar_spesies_lainnya' sesuai data Anda
+                $tebarLainData = $draftData['tables']['tebar_spesies_lainnya'] ?? [];
+
+                foreach ($tebarLainData as $item) {
+                    // Hanya simpan jika ada tanggal dan nama spesies
+                    if (!empty($item['tanggal']) && !empty($item['spesies'])) {
+
+                        OtherSpeciesSeedSpread::create([
+                            'id_pond' => $pond->id,
+                            'date' => $item['tanggal'],
+
+                            // [DIUBAH] Menyesuaikan dengan $fillable Anda
+                            // Kita asumsikan form mengirim 'tipe' dan 'umur'
+                            'type_of_stock' => $item['tipe'] ?? null,
+                            'stock_age' => $item['umur'] ?? null,
+
+                            'total_release' => $item['jumlah_tebar'] ?? null,
+                            'number_of_pond' => $item['kedokan'] ?? null,
+                            'source_of_stock' => $item['beli_dari'] ?? null,
+
+                            'species' => $item['spesies'], // <-- Sesuai $fillable
+                            'remarks' => $item['keterangan'] ?? null, // <-- Sesuai $fillable
+                        ]);
+                    }
+                }
+
                 $BahanPenunjang = $draftData['tables']['pemakaian_penunjang'] ?? [];
                 foreach ($BahanPenunjang as $item) {
                     if (!empty($item['tanggal'])) {
@@ -176,6 +249,7 @@ class ApprovalController extends Controller
 
         } catch (\Exception $e) {
         // Tangkap semua error lain (gagal query, dll)
+        Log::error('Gagal memproses approval: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]); // [BARU] Logging
         return redirect()->back()->with('error', 'Gagal memproses approval: ' . $e->getMessage())->withInput(); // <-- DAN DI SINI
         }
 
@@ -225,8 +299,8 @@ class ApprovalController extends Controller
         $registration->update([
             'status' => 'rejected',
             'rejection_reason' => $validated['rejection_reason'],
-            'approved_by' => '1',
-            // 'approved_by' => Auth::id(),
+            // 'approved_by' => '1',
+            'approved_by' => Auth::id(),
             'approved_at' => now(),
         ]);
 

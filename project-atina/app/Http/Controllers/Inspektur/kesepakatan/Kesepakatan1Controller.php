@@ -115,42 +115,30 @@ class Kesepakatan1Controller extends Controller
         $data = $request->session()->get('kesepakatan_data', []);
         return view('inspektur.registration.kesepakatan-budidaya.step-kesepakatan.kesepakatan7', compact('data'));
     }
-
-    public function store7(Request $request)
+   public function store7(Request $request)
     {
-        if ($request->action === 'back') {
-            return redirect()->route('kesepakatan6.index6');
-        }
-
         if ($request->action === 'save') {
+
             $data_lama = $request->session()->get('kesepakatan_data', []);
             $data_baru = $request->except('_token', 'action');
-
-            // 3. GABUNGKAN SEMUA DATA (Hasilnya adalah Array)
             $data = array_merge($data_lama, $data_baru);
-            // PENTING: $data['ttd_petambak'] sekarang berisi string "data:image/png;base64,..."
 
+            //
+            // INI KUNCI AGAR PDF TIDAK ERROR SAAT ADA TTD
+            //
+            Pdf::setOptions(['isRemoteEnabled' => true, 'isHtml5ParserEnabled' => true]);
 
-            // --- BAGIAN INI DIHAPUS SEMUA ---
-            // Kita tidak perlu lagi membuat folder 'temp'
-            // Kita tidak perlu lagi memproses $fields
-            // Kita tidak perlu lagi menyimpan file sementara ($temp_files)
-            // Alasannya: Data Base64 sudah siap dipakai.
-
-
-            // 5. Kirim data LENGKAP (sebagai Array) ke view PDF
+            // Buat PDF
             $pdf = Pdf::loadView(
                 'inspektur.registration.kesepakatan-budidaya.pdf-kesepakatan.index',
-                compact('data') // $data (berisi Base64) dikirim ke view
+                compact('data')
             )->setPaper('a4', 'landscape');
 
-            // Hapus juga bagian 'unlink' file sementara, karena sudah tidak ada
-
             $request->session()->forget('kesepakatan_data');
-
             return $pdf->stream('kesepakatan-budidaya.pdf');
         }
 
-        return redirect()->back();
+        // Ini untuk tombol 'back'
+        return redirect()->route('kesepakatan6.index6');
     }
 }

@@ -1,6 +1,76 @@
 @extends('inspektur.registration.index')
 
 @section('registration-content')
+    {{-- Link Font Awesome & CSS untuk lampiran foto (DARI STEP 1) --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .attachment-box {
+            position: relative;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background-color: #f8f9fa;
+        }
+
+        .attachment-label {
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .attachment-label i {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .attachment-input {
+            display: none;
+        }
+
+        .attachment-preview {
+            max-width: 100%;
+            max-height: 100%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            object-fit: cover;
+            /* Tambahan agar gambar proporsional */
+        }
+
+        .remove-attachment-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            line-height: 23px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 10;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .attachment-wrapper {
+            position: relative;
+        }
+    </style>
+
     <div class="card">
         <div class="card-body">
             <h3 class="card-title text-center">
@@ -111,6 +181,18 @@
                                     @endforeach
                                     <input type="text" class="form-control mt-2" name="pembuktian_lain"
                                         placeholder="Lainnya...">
+                                    {{-- tambahan revisi presentasi september --}}
+                                    <h6 class="mt-4">Upload Bukti Pendukung (Opsional)</h6>
+                                    <div id="lampiran-container" class="row g-3">
+                                        {{-- Kontainer ini akan diisi oleh JavaScript --}}
+                                    </div>
+                                    <div class="col-12 mt-3">
+                                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                            id="add-attachment-btn">
+                                            <i class="fas fa-plus"></i> Tambah Bukti
+                                        </button>
+                                    </div>
+                                    {{-- end --}}
                                     <div class="row mt-2">
                                         <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input
                                                 type="number" class="form-control" name="luas" readonly></div>
@@ -325,7 +407,9 @@
                     previewWrapper.style.display = 'block';
 
                     // Picu auto-save dari idb.js
-                    hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    hiddenInput.dispatchEvent(new Event('input', {
+                        bubbles: true
+                    }));
                 };
                 reader.readAsDataURL(file);
             });
@@ -337,11 +421,15 @@
                 previewWrapper.style.display = 'none';
 
                 // Picu auto-save dari idb.js
-                hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                hiddenInput.dispatchEvent(new Event('input', {
+                    bubbles: true
+                }));
             });
         }
 
-        document.addEventListener("DOMContentLoaded", async function () {
+        // upload pembuktian
+
+        document.addEventListener("DOMContentLoaded", async function() {
             const form = document.getElementById('form-step3');
             const storeName = "step3";
 
@@ -398,6 +486,173 @@
             await idb.initDraft();
             await idb.restoreDraftToForm(form, currentReg, ['step1', storeName], signaturePads);
 
+            const lampiranContainer = document.getElementById('lampiran-container');
+            const addAttachmentBtn = document.getElementById('add-attachment-btn');
+            let attachmentCounter = 0; // Untuk file tambahan
+
+            // 2. Fungsi untuk menyimpan SEMUA lampiran ke IDB
+            // 2. Fungsi untuk menyimpan SEMUA lampiran ke IDB (VERSI PERBAIKAN)
+        const saveAllAttachmentsToIDB = async () => {
+            const currentReg = getCurrentReg(); // Fungsi ini sudah ada di kodemu
+            if (!currentReg) return;
+
+            const attachments = [];
+            lampiranContainer.querySelectorAll('.attachment-input').forEach(input => {
+                const preview = input.closest('.attachment-box').querySelector('.attachment-preview');
+
+                if (preview) {
+                    const base64 = preview.getAttribute('data-base64');
+                    const type = preview.getAttribute('data-type');
+
+                    // SEKARANG kita cek berdasarkan data-base64, BUKAN preview.src
+                    if (base64 && type) {
+                        attachments.push({
+                            id: input.id,
+                            name: input.name, // misal: 'pembuktian_files[]'
+                            base64: base64, // Ambil dari data-base64
+                            type: type
+                        });
+                    }
+                }
+            });
+
+            // Menyimpan array 'attachments' ke dalam key 'form_attachments' di IDB
+            // 'storeName' (yaitu "step3") sudah didefinisikan di atas
+            await idb.saveDraft(currentReg, 'form_attachments', attachments, storeName);
+            console.log(`[Debug] ${attachments.length} lampiran disimpan ke IDB (step3.form_attachments)`);
+        };
+
+            // 3. Fungsi untuk menambah kotak upload baru
+            // 3. Fungsi untuk menambah kotak upload baru (VERSI PERBAIKAN)
+        const addAttachmentField = (id = null, name = null, base64 = null, fileType = null) => {
+            // Tentukan ID dan Nama
+            const newId = id || `lampiran_tambahan_${++attachmentCounter}`;
+            // Penting: 'name' ini akan dipakai saat submit ke server
+            const newName = name || 'pembuktian_files[]';
+
+            let previewHTML;
+            if (base64) {
+                if (fileType && fileType.startsWith('image/')) {
+                    // Jika gambar
+                    previewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview Tambahan"
+                                        style="display: block;" data-type="${fileType}" data-base64="${base64}">`;
+                } else if (fileType) {
+                    // Jika bukan gambar (misal PDF)
+                    previewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
+                                        style="display: flex; width: 100%; height: 100%;" data-type="${fileType}" data-base64="${base64}">
+                                    <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;"></i>
+                                   </div>`;
+                } else {
+                    // Fallback jika tipe tidak diketahui tapi ada base64
+                    previewHTML = `<img src="" class="attachment-preview" alt="Preview Tambahan" style="display: none;" data-type="" data-base64="">`;
+                }
+            } else {
+                // Default untuk preview kosong
+                previewHTML = `<img src="" class="attachment-preview" alt="Preview Tambahan" style="display: none;" data-type="" data-base64="">`;
+            }
+
+            const newAttachmentHTML = `
+            <div class="col-md-4 attachment-wrapper mt-3">
+                <div class="attachment-box">
+                    <label for="${newId}" class="form-label attachment-label" style="display: ${base64 ? 'none' : 'flex'};">
+                        <i class="fas fa-plus"></i>
+                        <span>Bukti Pendukung</span>
+                    </label>
+                    <input class="form-control attachment-input" type="file" id="${newId}" name="${newName}" accept="image/*,application/pdf">
+                    ${previewHTML}
+                    <button type="button" class="remove-attachment-btn">&times;</button>
+                </div>
+            </div>`;
+            lampiranContainer.insertAdjacentHTML('beforeend', newAttachmentHTML);
+        };
+
+            // 4. Fungsi untuk me-restore lampiran dari IDB saat halaman dimuat
+            const restoreAttachments = async (reg) => {
+                const draftData = await idb.getDraft(reg, storeName);
+                if (!draftData) return;
+
+                // Bersihkan dulu jika ada (walaupun seharusnya kosong)
+                lampiranContainer.querySelectorAll('.attachment-wrapper').forEach(w => w.remove());
+                attachmentCounter = 0;
+
+                const savedAttachments = draftData
+                .form_attachments; // Ambil dari key 'form_attachments'
+
+                if (savedAttachments && Array.isArray(savedAttachments)) {
+                    console.log(`[Debug] Me-restore ${savedAttachments.length} lampiran dari IDB.`);
+                    savedAttachments.forEach(att => {
+                        // Ini adalah lampiran tambahan, buat kotaknya
+                        addAttachmentField(att.id, att.name, att.base64, att.type);
+                    });
+                } else {
+                    console.log("[Debug] Tidak ada 'form_attachments' di draf IDB step3.");
+                }
+            };
+
+            // 5. Panggil restoreAttachments (Ini PENTING)
+            await restoreAttachments(currentReg);
+
+
+            // 6. Event Listener untuk 'Tambah Bukti'
+            addAttachmentBtn.addEventListener('click', () => {
+                addAttachmentField();
+            });
+
+            // 7. Event Listener untuk 'Hapus' (pada tombol X)
+            lampiranContainer.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('remove-attachment-btn')) {
+                    e.target.closest('.attachment-wrapper').remove();
+                    await saveAllAttachmentsToIDB(); // Simpan perubahan ke IDB
+                }
+            });
+
+            // 8. Event Listener untuk 'Change' (saat file dipilih)
+            // 8. Event Listener untuk 'Change' (saat file dipilih) (VERSI PERBAIKAN)
+        lampiranContainer.addEventListener('change', async (e) => {
+            if (e.target.classList.contains('attachment-input')) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const isImage = file.type.startsWith('image/');
+                const isPdf = file.type === 'application/pdf';
+                const box = e.target.closest('.attachment-box');
+
+                // Hapus preview lama (jika ada)
+                let preview = box.querySelector('.attachment-preview');
+                if (preview) {
+                    preview.remove();
+                }
+
+                const reader = new FileReader();
+                reader.onload = async (re) => {
+                    const base64 = re.target.result;
+                    let newPreviewHTML;
+
+                    if (isImage) {
+                         newPreviewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview"
+                                                style="display: block;" data-type="${file.type}" data-base64="${base64}">`;
+                    } else if (isPdf) {
+                         newPreviewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
+                                                style="display: flex; width: 100%; height: 100%;" data-type="${file.type}" data-base64="${base64}">
+                                            <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;" title="${file.name}"></i>
+                                          </div>`;
+                    } else {
+                        // Tipe file lain tidak didukung
+                        Swal.fire('Error', 'Tipe file tidak didukung. Harap upload Gambar (jpg, png) atau PDF.', 'error');
+                        e.target.value = null; // Reset input file
+                        return;
+                    }
+
+                    // Masukkan preview baru ke dalam box
+                    box.insertAdjacentHTML('beforeend', newPreviewHTML);
+                    box.querySelector('.attachment-label').style.display = 'none';
+
+                    await saveAllAttachmentsToIDB(); // Simpan ke IDB
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
             setupFileUpload(
                 'file_pembelian',
                 'pencatatan_pembelian_base64',
@@ -413,6 +668,8 @@
                 'preview_penjualan_img',
                 'clear_penjualan'
             );
+
+            // fungsi baru untuk upload pembuktian
 
             // --- Logika Tambahan untuk Restore Tampilan ---
 
@@ -451,6 +708,7 @@
             }
 
             // 5. Event Listeners untuk Tampilan (Toggle)
+
             // === PERBAIKAN LOGIKA STATUS LAHAN ===
             const statusSelect = document.getElementById('status_tanah');
             const lainnyaInput = document.querySelector('input[name="status_tanah_lainnya"]');
@@ -477,7 +735,12 @@
             // Auto tampilkan jika pilih 'Lainnya'
             statusSelect.addEventListener('change', function () {
                 wrapper.style.display = this.value === 'Lainnya' ? 'block' : 'none';
-            });
+
+            // document.getElementById('status_tanah').addEventListener('change', function() {
+            //     document.getElementById('statusTanahLainnya').style.display = (this.value ===
+            //             'Lainnya') ?
+            //         'block' : 'none';
+
 
             document.getElementById('status_kepemilikan').addEventListener('change', function () {
                 document.getElementById('nama_perusahaan_wrapper').style.display = (this.value ===

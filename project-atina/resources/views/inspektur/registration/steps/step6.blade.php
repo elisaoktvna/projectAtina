@@ -29,15 +29,15 @@
                                 <strong>Pompa</strong><br>
                                 <label><input type="radio" name="pompa" value="tidak"> tidak pakai</label><br>
                                 <label><input type="radio" name="pompa" value="pakai"> pakai, kapan</label><br>
-                                <input type="text" name="catatan_pompa" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_pompa" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                             <td style="width: 35%; vertical-align: top;">
                                 <strong>Kincir</strong><br>
                                 <label><input type="radio" name="kincir" value="tidak"> tidak pakai</label><br>
                                 <label><input type="radio" name="kincir" value="pakai"> pakai, kapan</label><br>
-                                <input type="text" name="catatan_kincir" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_kincir" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                         </tr>
                         <tr>
@@ -45,8 +45,8 @@
                                 <strong>Penggunaan pengaman:</strong><br>
                                 <label><input type="radio" name="pengaman" value="tidak"> tidak pakai</label><br>
                                 <label><input type="radio" name="pengaman" value="pakai"> pakai, sebutkan:</label><br>
-                                <input type="text" name="catatan_pengaman" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_pengaman" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                                 <div class="mt-3">
                                     <strong>Kondisi:</strong><br>
                                     <label><input type="radio" name="kondisi_pengaman" value="baik"> Baik</label>
@@ -59,8 +59,8 @@
                                 <label><input type="radio" name="pakan" value="tidak"> tidak pakai</label><br>
                                 <label><input type="radio" name="pakan" value="pakai"> pakai, (kapan, kuantitas,
                                     jenis)</label><br>
-                                <input type="text" name="catatan_pakan" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_pakan" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                         </tr>
                         <tr>
@@ -68,22 +68,22 @@
                                 <strong>Pencatatan penyakit:</strong><br>
                                 <label><input type="radio" name="penyakit" value="tidak"> tidak ada</label><br>
                                 <label><input type="radio" name="penyakit" value="ada"> ada pencatatan</label><br>
-                                <input type="text" name="catatan_penyakit" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_penyakit" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                             <td style="vertical-align: top;">
                                 <strong>Pencatatan temuan kematian:</strong><br>
                                 <label><input type="radio" name="kematian" value="tidak"> tidak ada</label><br>
                                 <label><input type="radio" name="kematian" value="ada"> ada pencatatan</label><br>
-                                <input type="text" name="catatan_kematian" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_kematian" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                             <td style="vertical-align: top;">
                                 <strong>Pencatatan pembuangan lumpur:</strong><br>
                                 <label><input type="radio" name="lumpur" value="tidak"> tidak ada</label><br>
                                 <label><input type="radio" name="lumpur" value="ada"> ada pencatatan</label><br>
-                                <input type="text" name="catatan_lumpur" class="form-control mt-2"
-                                    placeholder="Catatan tambahan...">
+                                <textarea name="catatan_lumpur" class="form-control mt-2"
+                                    placeholder="Catatan tambahan..." rows="3"></textarea>
                             </td>
                         </tr>
                     </tbody>

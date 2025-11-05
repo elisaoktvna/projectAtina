@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Inspektur\Registration;
 use Carbon\Carbon;
 use App\Models\Pond;
 use App\Models\Farmer;
+use App\Models\Regency;
+use App\Models\Village;
 use App\Models\PondStatus;
 use App\Models\Subdistrict;
 use Illuminate\Http\Request;
@@ -16,7 +18,7 @@ class Step1Controller extends Controller
 
     public function create()
     {
-        $subdistricts = Subdistrict::all();
+        // $subdistricts = Subdistrict::all();
 
         // Ambil reg & code terakhir
 
@@ -24,7 +26,15 @@ class Step1Controller extends Controller
         $lastReg  = $lastPond ? $lastPond->reg  : '000';
         $lastCode = $lastPond ? $lastPond->code : '---';
 
-        return view('inspektur.registration.steps.step1', compact('subdistricts','lastReg','lastCode'));
+        // revisi step 1
+        $regencies = Regency::orderBy('regency_name')->get(['id', 'regency_name']);
+        $allSubdistricts = Subdistrict::orderBy('subdistrict_name')
+                            ->get(['id', 'subdistrict_name', 'regency_id']);
+
+        $allVillages = Village::orderBy('village_name')
+                            ->get(['id', 'village_name', 'subdistrict_id']);
+
+        return view('inspektur.registration.steps.step1', compact('lastReg','lastCode', 'regencies', 'allSubdistricts', 'allVillages'));
     }
 
     public function store(Request $request)

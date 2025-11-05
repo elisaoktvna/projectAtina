@@ -14,44 +14,64 @@
                 <tbody>
                     <tr>
                         <td style="width:20%;"><b>Catatan Harian</b></td>
-                        <td>Nama orang yang mengisi dan statusnya
-                            <input type="text" name="catatan_harian_nama" class="form-control mt-1"></td>
 
                         <td style="width:20%;">
-                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik"> baik</label><br>
+                            <label class="form-label small mb-0">Nama Pengisi:</label>
+                            <select name="catatan_harian_nama" class="form-select mt-1 nama-pengisi-select" required>
+                                <option value="" selected disabled>-- Pilih Nama --</option>
+                                {{-- Opsi akan diisi oleh JavaScript dari data Step 1 --}}
+                            </select>
+                        </td>
+
+                        <td style="width:20%;">
+                            <label><input type="checkbox" name="catatan_harian_status[]" value="baik" > baik</label><br>
                             <label><input type="checkbox" name="catatan_harian_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="catatan_harian_status[]" value="kurang"> kurang</label><br>
                             <label><input type="checkbox" name="catatan_harian_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3"  required placeholder="Tuliskan keterangan di sini..."></textarea></td>
+
+
+                        <td style="width:40%;">
+                           <textarea name="catatan_harian_keterangan" class="form-control mt-1" rows="3" placeholder="Keterangan..."></textarea>
+                        </td>
                     </tr>
 
                     <tr>
                         <td><b>Kegiatan Harian</b></td>
-                        <td>Nama orang yang mengisi dan statusnya
-                            <input type="text" name="kegiatan_harian_nama" class="form-control mt-1"></td>
                         <td>
-                            <label><input type="checkbox" name="kegiatan_harian_status[]" value="baik"> baik</label><br>
+                            <label class="form-label small mb-0">Nama Pengisi:</label>
+                            <select name="kegiatan_harian_nama" class="form-select mt-1 nama-pengisi-select" required>
+                                <option value="" selected disabled>-- Pilih Nama --</option>
+                                {{-- Opsi akan diisi oleh JavaScript dari data Step 1 --}}
+                            </select>
+                        </td>
+                        <td>
+                            <label><input type="checkbox" name="kegiatan_harian_status[]" value="baik" > baik</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="kurang"> kurang</label><br>
                             <label><input type="checkbox" name="kegiatan_harian_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3" required placeholder="Tuliskan keterangan di sini..."></textarea></td>
+                        <td><textarea name="kegiatan_harian_keterangan" class="form-control mt-1" rows="3" placeholder="Keterangan..." required></textarea></td>
                     </tr>
 
                     <tr>
                         <td>
                             <b>Data Panen</b><br><small>(siklus sebelumnya; windu, bandeng, dll)</small>
                         </td>
-                        <td>Nama orang yang mengisi dan statusnya
-                            <input type="text" name="data_panen_nama" class="form-control mt-1"></td>
                         <td>
-                             <label><input type="checkbox" name="data_panen_status[]" value="baik"> baik</label><br>
+                            <label class="form-label small mb-0">Nama Pengisi:</label>
+                            <select name="data_panen_nama" class="form-select mt-1 nama-pengisi-select" required>
+                                <option value="" selected disabled>-- Pilih Nama --</option>
+                                {{-- Opsi akan diisi oleh JavaScript dari data Step 1 --}}
+                            </select>
+                        </td>
+                        <td>
+                             <label><input type="checkbox" name="data_panen_status[]" value="baik" > baik</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="cukup"> cukup</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="kurang"> kurang</label><br>
                             <label><input type="checkbox" name="data_panen_status[]" value="tidak ada"> tidak ada</label>
                         </td>
-                        <td><textarea name="data_panen_keterangan" class="form-control mt-1" rows="3" required placeholder="Tuliskan keterangan di sini..."></textarea></td>
+                        <td><textarea name="data_panen_keterangan" class="form-control mt-1" rows="3" placeholder="Keterangan..." required></textarea></td>
                     </tr>
                 </tbody>
             </table>
@@ -68,24 +88,24 @@
                             <label class="me-2"><input type="checkbox" name="kontaminasi[]" value="perkampungan"> dari perkampungan</label>
                             <label class="me-2"><input type="checkbox" name="kontaminasi[]" value="tambak tetangga"> dari tambak tetangga</label>
                             <label class="me-2"><input type="checkbox" name="kontaminasi[]" value="lain-lain"> lain-lain</label>
-                            <input type="text" name="potensi_polusi" class="form-control-sm mt-1" style="width:50%;" placeholder="Jelaskan...">
+                            <textarea name="potensi_polusi" class="form-control mt-1" rows="2" placeholder="Jelaskan..." required></textarea>
                         </td>
                     </tr>
                      <tr>
                         <td colspan="2">
                             <b>Kondisi kontaminasi dan polusi (apa, dari mana, bagaimana, kapan):</b><br>
-                            <textarea name="kondisi_kontaminasi" class="form-control" rows="2"></textarea>
+                            <textarea name="kondisi_kontaminasi" class="form-control" rows="2" required></textarea>
                         </td>
                     </tr>
                     <tr>
                         <td style="width:50%; vertical-align:top;">
                             <b>Bagaimana anda membuang sampah di tambak:</b><br>
                             <label class="mt-2">Baterai:</label>
-                            <input type="text" name="sampah_baterai" class="form-control">
+                            <textarea name="sampah_baterai" class="form-control" rows="2" placeholder="Jelaskan cara membuang baterai..." required></textarea>
                             <label class="mt-2">Plastik, kaleng dll:</label>
-                            <input type="text" name="sampah_plastik" class="form-control">
+                            <textarea name="sampah_plastik" class="form-control" rows="2" placeholder="Jelaskan cara membuang plastik..." required></textarea>
                             <label class="mt-2">Lain-lain:</label>
-                            <input type="text" name="sampah_lain" class="form-control">
+                            <textarea name="sampah_lain" class="form-control" rows="2" placeholder="Jelaskan cara membuang sampah lain..." required></textarea>
                             <b class="d-block mt-3">Ada toilet di tambak?</b>
                             <label><input type="radio" name="toilet" value="ada"> Ada</label>
                             <label class="ms-3"><input type="radio" name="toilet" value="tidak"> Tidak</label>
@@ -106,7 +126,7 @@
                             <div>
                                 <input type="checkbox" name="lingkungan[]" value="lain lain" id="lingkungan_lain_checkbox">
                                 <label for="lingkungan_lain_checkbox">lain lain:</label>
-                                <input type="text" name="lingkungan_lain_keterangan" class="form-control-sm" placeholder="Sebutkan...">
+                                <textarea name="lingkungan_lain_keterangan" class="form-control-sm" placeholder="Sebutkan..." rows="2"></textarea>
                             </div>
                         </td>
                     </tr>
@@ -114,7 +134,7 @@
                         <td colspan="2">
                             <b>Kondisi tanaman</b><br>
                             <label>Jenis pohon yang ada digalengan:</label>
-                            <input type="text" name="kondisi_tanaman" class="form-control mb-2">
+                            <textarea name="kondisi_tanaman" class="form-control mb-2" rows="2" placeholder="Sebutkan jenis-jenis pohon..." required></textarea>
                             <label>Jumlah pohon di galengan:</label>
                             <div class="mt-1">
                                 <label class="me-2"><input type="radio" name="jumlah_pohon" value="baik"> Baik</label>
@@ -122,7 +142,7 @@
                                 <label class="me-2"><input type="radio" name="jumlah_pohon" value="kurang"> Kurang</label>
                             </div>
                             <small class="text-muted d-block mb-2">(Baik = Min 100%, dengan jarak tanam 7 m; Cukup = >80% dan <100%; Kurang = <80%)</small>
-                            <input type="text" name="jumlah_pohon_ket" placeholder="Jumlah & jelaskan" class="form-control-sm" style="width:40%;">
+                            <textarea name="jumlah_pohon_ket" placeholder="Jumlah & jelaskan" class="form-control" rows="2" required></textarea>
                             <b class="d-block mt-2">Sempadan curah, sungai, pantai (jelaskan):</b>
                             <label><input type="radio" name="sempadan" value="baik"> Baik</label>
                             <label class="ms-2"><input type="radio" name="sempadan" value="cukup"> Cukup</label>
@@ -202,6 +222,50 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // Proceed with setup if the form is valid
     await idb.initDraft();
+
+    async function populateNamaPengisi() {
+        try {
+            // Asumsi: data step1 disimpan di store 'step1'
+            const step1Data = await idb.getDraft(currentReg, "step1");
+
+            if (!step1Data) {
+                console.warn("Data 'step1' tidak ditemukan di IndexedDB.");
+                return;
+            }
+
+            // Kumpulkan nama-nama dari data step1
+            const names = [
+                step1Data.nama_petani,
+                step1Data.nama_pendega,
+                step1Data.nama_anemer
+            ];
+
+            // Filter nama agar unik dan hilangkan data yang kosong (null/undefined/'')
+            const uniqueNames = [...new Set(names.filter(name => name && name.trim() !== ''))];
+
+            // Cari semua elemen <select> yang akan kita isi
+            const allSelects = document.querySelectorAll('.nama-pengisi-select');
+
+            // Isi setiap <select> dengan nama-nama yang unik
+            allSelects.forEach(select => {
+                uniqueNames.forEach(name => {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.text = name;
+                    select.appendChild(option);
+                });
+            });
+
+            console.log("Daftar nama pengisi berhasil dimuat:", uniqueNames);
+
+        } catch (error) {
+            console.error("Gagal memuat data nama pengisi dari step1:", error);
+        }
+    }
+
+    // Panggil fungsi baru SEBELUM me-restore draft step7
+    await populateNamaPengisi();
+
     await idb.restoreDraftToForm(step7Form, currentReg, [storeName]);
 
     // Update the call to setupAutoSave to use step7Form

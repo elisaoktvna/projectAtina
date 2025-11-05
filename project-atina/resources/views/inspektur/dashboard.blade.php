@@ -2,120 +2,109 @@
 @section('content')
 
 <!-- Judul Dashboard -->
-<div style="margin-bottom:20px; padding:20px; background:linear-gradient(90deg, #3f51b5, #5c4bc5); border-radius:8px; color:white; box-shadow:0 2px 6px rgba(0,0,0,0.2); text-align:center;">
-    <h1 style="margin:0; font-size:26px; font-weight:bold;">Selamat Datang di Dashboard Manajemen Produksi ATINA</h1>
-    <p style="margin:5px 0 0; font-size:14px;">Pantau dan kelola data produksi serta anggota tambak dengan mudah dan cepat</p>
+<div style="margin-bottom:20px; padding:20px; background:linear-gradient(90deg, #3f51b5, #5c4bc5); border-radius:8px; color:white; text-align:center;">
+    <h1 style="margin:0; font-size:26px; font-weight:bold;">Dashboard Produksi Tambak ATINA</h1>
+    <p style="margin:5px 0 0; font-size:14px;">Laporan total tambak, petani, dan hasil produksi di seluruh wilayah</p>
 </div>
 
-<!-- Card Tabel -->
-<div style="background:#fff; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); padding:16px; margin-bottom:20px;">
-    <h5 style="margin:0 0 16px 0;">Data Anggota Tambak Tahun <span id="tahunLabel"></span></h5>
-
-    <!-- Filter Tahun -->
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <form method="GET" action="{{ route('dashboard.inspektur') }}">
-            <select name="tahun" style="padding:6px; border-radius:4px; border:1px solid #ccc; min-width:100px;">
-                <option value="">Semua Tahun</option>
-                {{-- @foreach($tahunList as $t) --}}
-                    <option value="#</option>
-                {{-- @endforeach --}}
-            </select>
-            <button type="submit" style="background:#3f51b5; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">
-                Tampilkan
-            </button>
-        </form>
+<!-- Card Summary -->
+<div class="row text-center mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm border-0" style="background:#3f51b5; color:white;">
+            <div class="card-body">
+                <h4>{{ $totalPetani ?? 0 }}</h4>
+                <p class="mb-0">Total Petani</p>
+            </div>
+        </div>
     </div>
-
-
-    <!-- Tabel -->
-    <table style="width:100%; border-collapse:collapse; text-align:center; border:1px solid #ddd;">
-        <thead>
-            <tr style="background:#5c4bc5; color:white;">
-                <th style="padding:8px; border:1px solid #ddd;">Wilayah</th>
-                <th style="padding:8px; border:1px solid #ddd;">Petani</th>
-                <th style="padding:8px; border:1px solid #ddd;">Tambak</th>
-                <th style="padding:8px; border:1px solid #ddd;">Luas (Ha)</th>
-            </tr>
-        </thead>
-        <tbody>
-            {{-- @forelse($data as $row) --}}
-                <tr>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                </tr>
-            {{-- @empty --}}
-                <tr>
-                    <td colspan="4" style="padding:8px; border:1px solid #ddd;">Tidak ada data</td>
-                </tr>
-            {{-- @endforelse --}}
-
-            {{-- Grand total --}}
-            {{-- @if($data->isNotEmpty()) --}}
-                <tr style="font-weight:bold; background:#f7f7f7;">
-                    <td style="padding:8px; border:1px solid #ddd;">Total</td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                    <td style="padding:8px; border:1px solid #ddd;"></td>
-                </tr>
-            {{-- @endif --}}
-        </tbody>
-    </table>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm border-0" style="background:#198754; color:white;">
+            <div class="card-body">
+                <h4>{{ $totalTambak ?? 0 }}</h4>
+                <p class="mb-0">Total Tambak</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm border-0" style="background:#ff9800; color:white;">
+            <div class="card-body">
+                <h4>{{ number_format($totalLuas ?? 0) }} </h4>
+                <p class="mb-0">Total Kecamatan Terdaftar</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm border-0" style="background:#e91e63; color:white;">
+            <div class="card-body">
+                <h4>{{ $totalProduksi ?? 0 }}</h4>
+                <p class="mb-0">Total Desa Terdaftar</p>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div style="background:#fff; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1); padding:16px; margin-top:20px;">
-    <h5 style="margin-bottom:16px;">Grafik Tebar Benih per Kecamatan <span id="tahunLabel"></span></h5>
-    <canvas id="grafikBenih" height="120"></canvas>
+<!-- Tabel Ringkasan per Kabupaten -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header text-white fw-bold" style="background:#3f51b5;">
+        <i class="bi bi-table"></i> Ringkasan Produksi per Kabupaten
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>Kabupaten</th>
+                    <th>Total Petani</th>
+                    <th>Total Tambak</th>
+                    <th>Total Luas (Ha)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($laporanKabupaten as $row)
+                <tr>
+                    <td>{{ $row->regency_name }}</td>
+                    <td>{{ $row->total_petani }}</td>
+                    <td>{{ $row->total_tambak }}</td>
+                    <td>{{ number_format($row->total_area, 2) }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="5" class="text-muted">Tidak ada data tersedia</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Grafik Produksi -->
+<div class="card shadow-sm border-0">
+    <div class="card-header text-white fw-bold" style="background:#3f51b5;">
+        <i class="bi bi-bar-chart-fill"></i> Grafik Tebar Benih per Kabupaten
+    </div>
+    <div class="card-body">
+        <canvas id="grafikProduksi" height="120"></canvas>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // Contoh data tebar benih per tahun (bisa kamu load dari backend Laravel nanti)
-    const dataBenihPerTahun = {
-        2024: [
-            { kecamatan: 'Kec. Sedati', shrimp: 12000, milkfish: 8000, other: 3000 },
-            { kecamatan: 'Kec. Buduran', shrimp: 10000, milkfish: 6000, other: 2500 },
-            { kecamatan: 'Kec. Candi', shrimp: 14000, milkfish: 7000, other: 4000 }
-        ],
-        2025: [
-            { kecamatan: 'Kec. Sedati', shrimp: 15000, milkfish: 9000, other: 3500 },
-            { kecamatan: 'Kec. Buduran', shrimp: 11000, milkfish: 7500, other: 2700 },
-            { kecamatan: 'Kec. Candi', shrimp: 16000, milkfish: 8000, other: 4200 }
-        ]
-    };
-
-    // Setup chart
-    const ctxBenih = document.getElementById('grafikBenih').getContext('2d');
-    const chartBenih = new Chart(ctxBenih, {
+    const ctx = document.getElementById('grafikProduksi').getContext('2d');
+    const grafikProduksi = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: [], // kecamatan
-            datasets: [
-                { label: 'Shrimp', data: [], backgroundColor: 'rgba(54, 162, 235, 0.7)' },
-                { label: 'Milkfish', data: [], backgroundColor: 'rgba(255, 99, 132, 0.7)' },
-                { label: 'Other Species', data: [], backgroundColor: 'rgba(255, 206, 86, 0.7)' }
-            ]
+            labels: @json($laporanKabupaten->pluck('regency_name') ?? []),
+            datasets: [{
+                label: 'Produksi (kg)',
+                data: @json($laporanKabupaten->pluck('total_produksi') ?? []),
+                backgroundColor: 'rgba(63, 81, 181, 0.7)',
+            }]
         },
         options: {
             responsive: true,
-            plugins: { legend: { position: 'top' } },
-            scales: { y: { beginAtZero: true, title: { display: true, text: 'Jumlah Tebar Benih' } } }
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
         }
     });
-
-    // Fungsi update chart sesuai tahun
-    function updateChartBenih(tahun) {
-        const data = dataBenihPerTahun[tahun] || [];
-
-        chartBenih.data.labels = data.map(d => d.kecamatan);
-        chartBenih.data.datasets[0].data = data.map(d => d.shrimp);
-        chartBenih.data.datasets[1].data = data.map(d => d.milkfish);
-        chartBenih.data.datasets[2].data = data.map(d => d.other);
-        chartBenih.update();
-    }
-
-    // Init (misal default tahun 2025)
-    updateChartBenih(2025);
 </script>
+
 @endsection

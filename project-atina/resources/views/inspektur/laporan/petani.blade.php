@@ -4,12 +4,12 @@
 <div class="container-fluid">
 
     {{-- Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="" class="btn text-white" style="background:#3f51b5;">
-            <i class="bi bi-arrow-clockwise"></i> Refresh
-        </a>
-    </div>
-
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3>All Farmers Data</h3>
+            <a href="{{ route('laporan.farmer.index') }}" class="btn text-white" style="background:#3f51b5;">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </a>
+        </div>
 
     {{-- Notifikasi --}}
     @if(session('success'))
@@ -19,79 +19,92 @@
     {{-- Card Wrapper --}}
     <div class="card shadow-sm border-0">
         <div class="card-header text-white fw-bold mb-3" style="background:#3f51b5;">
-            <i class="bi bi-database"></i> Daftar data petani
+            <i class="bi bi-database"></i> Daftar Data Petani
         </div>
         <div class="card-body">
+                <form action="{{ route('laporan.farmer.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+                    {{-- Kolom Pencarian --}}
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchTable" name="code"
+                                value="{{ request('code') }}"
+                                class="form-control" placeholder="Cari berdasarkan Code...">
+                            <button type="submit" class="btn btn-primary">Cari</button>
+                            @if(request('code'))
+                                <a href="{{ route('laporan.farmer.index') }}" class="btn btn-secondary">Reset</a>
+                            @endif
+                        </div>
+                    </div>
 
-             <!-- Input Pencarian -->
-            <div class="row mb-3">
-                <div class="col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text">
-                        <i class="fas fa-search"></i>
-                    </span>
-                    <input type="text" id="searchPetani" class="form-control" placeholder="Ketik nama petani...">
-                </div>
-            </div>
-            </div>
+                    {{-- Dropdown Jumlah Data --}}
+                    <div class="col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                            <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                @foreach ([10, 25, 50, 100] as $size)
+                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                        {{ $size }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <label class="input-group-text bg-light">Data</label>
+                        </div>
+                    </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        <small class="text-muted">
+                            Menampilkan <strong>{{ $farmers->firstItem() }}</strong> - <strong>{{ $farmers->lastItem() }}</strong>
+                            dari <strong>{{ $farmers->total() }}</strong> data
+                        </small>
+                    </div>
+                </form>
 
             {{-- Tabel --}}
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
-                    <thead class="text-dark">
+                    <thead class="table-light text-center fw-semibold">
                         <tr>
                             <th>No</th>
                             <th>Nama Petani</th>
                             <th>Nama Anemer</th>
                             <th>Nama Pendega</th>
-                            <th>No. telepon</th>
+                            <th>No. Telepon</th>
                             <th>Alamat</th>
                             <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
-                    @forelse($farmers as $farmer)
-                        <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $farmer->name_of_farmer }}</td>
-                            <td>{{ $farmer->assistant_of_farmer }}</td>
-                            <td>{{ $farmer->name_of_caretaker }}</td>
-                            <td>{{ $farmer->telephone_number }}</td>
-                            <td>{{ $farmer->farm_location }}</td>
-                            <td>{{ $farmer->status }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-3">
-                                Tidak ada data petani
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
+                        @forelse($farmers as $index => $farmer)
+                            <tr>
+                                <td class="text-center">{{ $farmers->firstItem() + $index }}</td>
+                                <td>{{ $farmer->name_of_farmer }}</td>
+                                <td>{{ $farmer->assistant_of_farmer }}</td>
+                                <td>{{ $farmer->name_of_caretaker }}</td>
+                                <td>{{ $farmer->telephone_number }}</td>
+                                <td>{{ $farmer->farm_location }}</td>
+                                <td>
+                                    <span class="badge bg-success">Aktif</span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-3">
+                                    Tidak ada data petani
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
                 </table>
             </div>
 
             {{-- Pagination --}}
-            <div class="mt-3">
+            <div class="mt-3 d-flex justify-content-center">
+                {{ $farmers->appends(request()->all())->links('pagination::bootstrap-5') }}
             </div>
+
         </div>
     </div>
 </div>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<!-- Script Live Search -->
-<script>
-    document.getElementById("searchKecamatan").addEventListener("keyup", function() {
-        let input = this.value.toLowerCase();
-        let rows = document.querySelectorAll("#tabelKecamatan tbody tr");
-
-        rows.forEach(function(row) {
-            let nama = row.querySelector(".nama-kecamatan")?.textContent.toLowerCase();
-            if (nama.includes(input)) {
-                row.style.display = "";
-            } else {
-                row.style.display = "none";
-            }
-        });
-    });
-</script>
 @endsection

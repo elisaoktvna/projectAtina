@@ -33,15 +33,16 @@
                     @csrf
                     {{-- KODE TAMBAK FINAL --}}
                     <div class="mb-3">
-                        <label for="code" class="form-label"><strong>Kode Tambak Final</strong> <span
-                                class="text-danger">*</span></label>
-                        <input type="text" class="form-control form-control-lg @error('code') is-invalid @enderror"
-                            id="code" name="code" value="{{ old('code') }}" required
-                            style="text-transform: uppercase;" placeholder="Contoh: SIDO-001">
-                        <div class="form-text">Kode ini akan menjadi ID resmi untuk tambak di masterlist. Input akan
-                            otomatis menjadi huruf kapital.</div>
+                        <label for="code" class="form-label"><strong>Kode Tambak Final (Otomatis)</strong></label>
+
+                        <input type="text" class="form-control form-control-lg"
+                            id="code" name="code" value="{{ $previewCode }}" disabled
+                            style="text-transform: uppercase; background-color: #e9ecef;">
+
+                        <div class="form-text">Kode ini di-generate otomatis oleh sistem berdasarkan Kecamatan.</div>
+
                         @error('code')
-                            <div class="invalid-feedback">{{ $message }}</div>
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
 
