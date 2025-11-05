@@ -1,12 +1,14 @@
 <style>
-    /* CSS KHUSUS UNTUK STEP 6 */
-    @page { margin: 15mm; }
+    /* 🎨 CSS KHUSUS UNTUK STEP 6 (versi fix ukuran checkbox) */
+    @page {
+        margin: 15mm;
+    }
 
     body {
         font-family: "Times New Roman", Times, serif;
         font-size: 13px;
+        line-height: 1.3;
         margin: 10px;
-        line-height: 1.4;
     }
 
     .step6-table {
@@ -15,74 +17,100 @@
         margin-bottom: 6px;
     }
 
-    .step6-table th, .step6-table td {
+    .step6-table th,
+    .step6-table td {
         border: 1px solid #000;
-        padding: 3px;
+        padding: 4px;
         vertical-align: top;
+        font-size: 13px;
     }
 
     .step6-table th {
         text-align: center;
         background: #f2f2f2;
-        font-size: 9px;
+        font-size: 11px;
     }
 
     h3 {
         margin: 4px 0;
         font-size: 11px;
-        font-family: "Times New Roman", Times, serif;
     }
 
-    /* Simbol bulat kecil dengan font DejaVu Sans agar rapi di PDF */
+    /* 🔘 Simbol bulat kecil */
     .symbol-dot {
         font-family: "DejaVu Sans", sans-serif;
-        font-size: 9px; /* lebih kecil dari teks judul */
+        font-size: 9px;
         margin-right: 4px;
     }
 
-    /* ✅ Checkbox proporsional dan rapi di PDF */
+    /* ✅ Checkbox kecil (stabil di DomPDF) */
     .checkbox {
         display: inline-block;
-        width: 10px;
-        height: 10px;
-        border: 1px solid #000;
-        margin-right: 5px;
+        width: 2.5mm;
+        /* ukuran lebih kecil tapi proporsional */
+        height: 2.5mm;
+        border: 0.3mm solid #000;
+        /* garis tipis */
+        margin-right: 2mm;
         vertical-align: middle;
         position: relative;
         box-sizing: border-box;
+        transform: scale(0.9);
+        /* untuk jaga skala di font besar */
     }
 
     /* posisi centang */
     .checkbox.checked::after {
         content: "";
         position: absolute;
-        top: 1px;
-        left: 3px;
-        width: 3px;
-        height: 6px;
+        top: 0.3mm;
+        left: 0.8mm;
+        width: 1mm;
+        height: 2mm;
         border: solid #000;
-        border-width: 0 1.5px 1.5px 0;
+        border-width: 0 0.3mm 0.3mm 0;
         transform: rotate(45deg);
     }
 
     .note {
         display: block;
         margin-top: 2px;
-        font-size: 13px;
+        font-size: 12px;
         font-style: normal;
     }
 
+    /* Footer */
     .footer {
         position: fixed;
         bottom: -10mm;
         left: 0;
         right: 0;
-        font-size: 9px;
+        width: 100%;
+        font-size: 12px;
     }
 
-    .text-left { text-align: left; }
-    .text-center { text-align: center; }
-    .text-right { text-align: right; }
+    .footer table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .footer td {
+        border: 1px solid black;
+        padding: 3px;
+        font-size: 12px;
+    }
+
+    .text-left {
+        text-align: left;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .text-right {
+        text-align: right;
+    }
 </style>
 
 {{-- KONTEN STEP 6 --}}
@@ -96,14 +124,41 @@
     <strong><span class="symbol-dot">•</span>Budidaya</strong><br>
     <table class="step6-table">
         <tr>
-            <td rowspan="2" style="width:30%;">
+            <td rowspan="2" style="width:30%; vertical-align: top; font-family: 'DejaVu Sans';">
                 <strong>Penggunaan air tanah:</strong><br>
-                <span class="checkbox {{ ($budidaya['air_tanah'] ?? '') == 'air_sumur' ? 'checked' : '' }}"></span> air sumur<br>
-                <span class="checkbox {{ ($budidaya['air_tanah'] ?? '') == 'air_sungai' ? 'checked' : '' }}"></span> air sungai
+
+                {{-- Air Sumur --}}
+                <span style="display: inline-block; margin-top: 2px;">
+                    {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sumur') ? '&#9745;' : '&#9744;' !!}
+                    <span style="margin-left: 5px;">Air Sumur</span>
+                </span><br>
+
+                {{-- Sub-checkbox: Ada / Tidak Ada --}}
+                @if(isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sumur')
+                            <div style="margin-left: 20px;">
+                                <span>
+                                    {!! (isset($budidaya['air_sumur_ada']) && $budidaya['air_sumur_ada'] == 1) ? '&#9745;' : '&#9744;' !!}
+                                    <span style="margin-left: 5px;">Ada</span>
+                                </span><br>
+                                <span>
+                                    {!! (isset($budidaya['air_sumur_tidak_ada']) && $budidaya['air_sumur_tidak_ada'] == 1 || (isset($budidaya['air_sumur_tidak_ada']) && $budidaya['air_sumur_tidak_ada'] == 0)) ?
+                    ($budidaya['air_sumur_tidak_ada'] == 1 ? '&#9745;' : '&#9744;') : '&#9744;' !!}
+                                    <span style="margin-left: 5px;">Tidak Ada</span>
+                                </span>
+                            </div>
+                @endif
+
+                {{-- Air Sungai --}}
+                <span style="display: inline-block; margin-top: 5px;">
+                    {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sungai') ? '&#9745;' : '&#9744;' !!}
+                    <span style="margin-left: 5px;">Air Sungai</span>
+                </span>
             </td>
+
             <td style="width:35%;">
                 <strong>Pompa</strong><br>
-                <span class="checkbox {{ ($budidaya['pompa'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak pakai<br>
+                <span class="checkbox {{ ($budidaya['pompa'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                pakai<br>
                 <span class="checkbox {{ ($budidaya['pompa'] ?? '') == 'pakai' ? 'checked' : '' }}"></span> pakai
                 @if(!empty($budidaya['catatan_pompa']))
                     <span class="note">Catatan: {{ $budidaya['catatan_pompa'] }}</span>
@@ -111,7 +166,8 @@
             </td>
             <td style="width:35%;">
                 <strong>Kincir</strong><br>
-                <span class="checkbox {{ ($budidaya['kincir'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak pakai<br>
+                <span class="checkbox {{ ($budidaya['kincir'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                pakai<br>
                 <span class="checkbox {{ ($budidaya['kincir'] ?? '') == 'pakai' ? 'checked' : '' }}"></span> pakai
                 @if(!empty($budidaya['catatan_kincir']))
                     <span class="note">Catatan: {{ $budidaya['catatan_kincir'] }}</span>
@@ -122,7 +178,8 @@
         <tr>
             <td>
                 <strong>Penggunaan pengaman:</strong><br>
-                <span class="checkbox {{ ($budidaya['pengaman'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak pakai<br>
+                <span class="checkbox {{ ($budidaya['pengaman'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                pakai<br>
                 <span class="checkbox {{ ($budidaya['pengaman'] ?? '') == 'pakai' ? 'checked' : '' }}"></span> pakai
                 @if(!empty($budidaya['catatan_pengaman']))
                     <span class="note">Catatan: {{ $budidaya['catatan_pengaman'] }}</span>
@@ -130,7 +187,8 @@
             </td>
             <td>
                 <strong>Pakan</strong><br>
-                <span class="checkbox {{ ($budidaya['pakan'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak pakai<br>
+                <span class="checkbox {{ ($budidaya['pakan'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                pakai<br>
                 <span class="checkbox {{ ($budidaya['pakan'] ?? '') == 'pakai' ? 'checked' : '' }}"></span> pakai
                 @if(!empty($budidaya['catatan_pakan']))
                     <span class="note">Catatan: {{ $budidaya['catatan_pakan'] }}</span>
@@ -141,24 +199,30 @@
         <tr>
             <td>
                 <strong>Pencatatan penyakit:</strong><br>
-                <span class="checkbox {{ ($budidaya['penyakit'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak ada<br>
-                <span class="checkbox {{ ($budidaya['penyakit'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada pencatatan
+                <span class="checkbox {{ ($budidaya['penyakit'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                ada<br>
+                <span class="checkbox {{ ($budidaya['penyakit'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada
+                pencatatan
                 @if(!empty($budidaya['catatan_penyakit']))
                     <span class="note">Catatan: {{ $budidaya['catatan_penyakit'] }}</span>
                 @endif
             </td>
             <td>
                 <strong>Pencatatan kematian:</strong><br>
-                <span class="checkbox {{ ($budidaya['kematian'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak ada<br>
-                <span class="checkbox {{ ($budidaya['kematian'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada pencatatan
+                <span class="checkbox {{ ($budidaya['kematian'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                ada<br>
+                <span class="checkbox {{ ($budidaya['kematian'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada
+                pencatatan
                 @if(!empty($budidaya['catatan_kematian']))
                     <span class="note">Catatan: {{ $budidaya['catatan_kematian'] }}</span>
                 @endif
             </td>
             <td>
                 <strong>Pencatatan lumpur:</strong><br>
-                <span class="checkbox {{ ($budidaya['lumpur'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak ada<br>
-                <span class="checkbox {{ ($budidaya['lumpur'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada pencatatan
+                <span class="checkbox {{ ($budidaya['lumpur'] ?? '') == 'tidak' ? 'checked' : '' }}"></span> tidak
+                ada<br>
+                <span class="checkbox {{ ($budidaya['lumpur'] ?? '') == 'ada' ? 'checked' : '' }}"></span> ada
+                pencatatan
                 @if(!empty($budidaya['catatan_lumpur']))
                     <span class="note">Catatan: {{ $budidaya['catatan_lumpur'] }}</span>
                 @endif
@@ -177,24 +241,30 @@
     <table class="step6-table">
         <thead>
             <tr>
-                <th>Tanggal</th><th>Umur (Hari)</th><th>Total (kg)</th>
-                <th>Kedokan</th><th>Pembeli</th><th>Keterangan</th>
+                <th>Tanggal</th>
+                <th>Umur (Hari)</th>
+                <th>Total (kg)</th>
+                <th>Kedokan</th>
+                <th>Pembeli</th>
+                <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
             @forelse($panen['panen_windu'] ?? [] as $item)
                 @if(!empty($item['tanggal']))
-                <tr>
-                    <td>{{ $item['tanggal'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['umur'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
-                    <td>{{ $item['pembeli'] ?? '' }}</td>
-                    <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
-                </tr>
+                    <tr>
+                        <td>{{ $item['tanggal'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['umur'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
+                        <td>{{ $item['pembeli'] ?? '' }}</td>
+                        <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
+                    </tr>
                 @endif
             @empty
-                <tr><td colspan="6" class="text-center">Tidak ada data.</td></tr>
+                <tr>
+                    <td colspan="6" class="text-center">Tidak ada data.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>
@@ -207,24 +277,30 @@
     <table class="step6-table">
         <thead>
             <tr>
-                <th>Tanggal</th><th>Umur (Bulan)</th><th>Total (kg)</th>
-                <th>Kedokan</th><th>Pembeli</th><th>Keterangan</th>
+                <th>Tanggal</th>
+                <th>Umur (Bulan)</th>
+                <th>Total (kg)</th>
+                <th>Kedokan</th>
+                <th>Pembeli</th>
+                <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
             @forelse($panen['panen_bandeng'] ?? [] as $item)
                 @if(!empty($item['tanggal']))
-                <tr>
-                    <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
-                    <td class="text-center">{{ $item['umur'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
-                    <td>{{ $item['pembeli'] ?? '' }}</td>
-                    <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
-                </tr>
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
+                        <td class="text-center">{{ $item['umur'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
+                        <td>{{ $item['pembeli'] ?? '' }}</td>
+                        <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
+                    </tr>
                 @endif
             @empty
-                <tr><td colspan="6" class="text-center">Tidak ada data.</td></tr>
+                <tr>
+                    <td colspan="6" class="text-center">Tidak ada data.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>
@@ -236,21 +312,29 @@
 
     <table class="step6-table">
         <thead>
-            <tr><th>Tanggal</th><th>Jenis</th><th>Total (kg)</th><th>Pembeli</th><th>Keterangan</th></tr>
+            <tr>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Total (kg)</th>
+                <th>Pembeli</th>
+                <th>Keterangan</th>
+            </tr>
         </thead>
         <tbody>
             @forelse($panen['panen_lain'] ?? [] as $item)
                 @if(!empty($item['tanggal']))
-                <tr>
-                    <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
-                    <td>{{ $item['jenis'] ?? '' }}</td>
-                    <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                    <td>{{ $item['pembeli'] ?? '' }}</td>
-                    <td class="text-center">{{ ucfirst($item['keterangan'] ?? '-') }}</td>
-                </tr>
+                    <tr>
+                        <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
+                        <td>{{ $item['jenis'] ?? '' }}</td>
+                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
+                        <td>{{ $item['pembeli'] ?? '' }}</td>
+                        <td class="text-center">{{ ucfirst($item['keterangan'] ?? '-') }}</td>
+                    </tr>
                 @endif
             @empty
-                <tr><td colspan="5" class="text-center">Tidak ada data.</td></tr>
+                <tr>
+                    <td colspan="5" class="text-center">Tidak ada data.</td>
+                </tr>
             @endforelse
         </tbody>
     </table>

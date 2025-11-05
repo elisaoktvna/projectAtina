@@ -15,8 +15,14 @@
                         <tr>
                             <td rowspan="2" style="width: 30%; vertical-align: top;">
                                 <strong>Penggunaan air tanah:</strong><br>
-                                <label><input type="radio" name="air_tanah" value="air_sumur"> air sumur (ada/tidak
-                                    ada)</label><br>
+                                <label style="display: flex; align-items: center; gap: 8px;">
+                                    <input type="radio" name="air_tanah" value="air_sumur">
+                                    <span>Air Sumur</span>
+                                    <div style="display: flex; align-items: center; gap: 5px; margin-left: 10px;">
+                                        <label><input type="checkbox" name="air_sumur_ada" value="1"> Ada</label>
+                                        <label><input type="checkbox" name="air_sumur_tidak_ada" value="0"> Tidak Ada</label>
+                                    </div>
+                                </label><br>
                                 <label><input type="radio" name="air_tanah" value="air_sungai"> air sungai</label><br>
                             </td>
                             <td style="width: 35%; vertical-align: top;">
@@ -158,9 +164,6 @@
                         Kembali ke Step 5</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                        <button type="button" class="btn btn-success me-2" id="btnPreview">
-                            <i class="bi bi-printer"></i> Cetak / Preview PDF
-                        </button>
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 7 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -436,19 +439,6 @@
                 });
             });
         });
-        document.getElementById("btnPreview").addEventListener("click", async () => {
-            // Simpan data IndexedDB dulu (kalau kamu pakai draft)
-            if (typeof saveData === "function") {
-                await saveData();
-            }
-
-            // Ambil semua data form
-            const form = document.querySelector("form");
-            const formData = new FormData(form);
-            const query = new URLSearchParams(formData).toString();
-
-            // Buka tab baru untuk preview PDF
-            window.open(`{{ route('registration.step6.preview') }}?${query}`, "_blank");
-        });
+       
     </script>
 @endsection

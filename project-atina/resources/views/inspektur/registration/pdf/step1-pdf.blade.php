@@ -56,6 +56,10 @@
         left: 0;
         right: 0;
     }
+
+    .page-break {
+        page-break-before: always;
+    }
 </style>
 
 {{-- KONTEN STEP 1 --}}
@@ -120,9 +124,10 @@
                         <td style="border: none;">Status Kepemilikan</td>
                         <td colspan="3" style="border: none;">: {{ $draftData['status_kepemilikan'] ?? '-' }}
                             @if(($draftData['status_kepemilikan'] ?? '') === 'Sewa')
-                                (Sewa dari
+                                (dari : &nbsp;&nbsp;
                                 {{ !empty($draftData['tanggal_sewa_mulai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_mulai'])->format('d-m-Y') : '...' }}
-                                s/d
+                                &nbsp;&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;
+                                s/d &nbsp;&nbsp;
                                 {{ !empty($draftData['tanggal_sewa_selesai']) ? \Carbon\Carbon::parse($draftData['tanggal_sewa_selesai'])->format('d-m-Y') : '...' }})
                             @endif
                         </td>
@@ -168,9 +173,30 @@
                     <tr>
                         <td style="border: none;">Rencana Jual</td>
                         <td colspan="3" style="border: none;">:
-                            {{ ($draftData['rencana_jual'] ?? '') === 'dll' ? ($draftData['rencana_jual_lainnya'] ?? '-') : ($draftData['rencana_jual'] ?? '-') }}
+                            @php
+                                $rencanaJual = $draftData['rencana_jual'] ?? '';
+                                $rencanaJualLainnya = $draftData['rencana_jual_lainnya'] ?? '-';
+
+                                switch ($rencanaJual) {
+                                    case 'Lelang':
+                                        $rencanaJualText = 'Lelang';
+                                        break;
+                                    case 'Atina':
+                                        $rencanaJualText = 'PT. ALTER TRADE INDONESIA (ATINA)';
+                                        break;
+                                    case 'dll':
+                                        $rencanaJualText = $rencanaJualLainnya ?: '-';
+                                        break;
+                                    default:
+                                        $rencanaJualText = '-';
+                                        break;
+                                }
+                            @endphp
+
+                            {{ $rencanaJualText }}
                         </td>
                     </tr>
+
                 </table>
 
                 <!-- Tabel Pemakaian -->
@@ -183,7 +209,7 @@
                 <table style="width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 13px;">
                     <tr style="background-color: #f2f2f2; text-align: center; font-weight: bold;">
                         <td style="width: 40%; border: 1px solid #000; padding: 4px;">Jenis</td>
-                        <td style="width: 25%; border: 1px solid #000; padding: 4px;">Jumlah (kg)</td>
+                        <td style="width: 25%; border: 1px solid #000; padding: 4px;">Jumlah</td>
                         <td style="width: 35%; border: 1px solid #000; padding: 4px;">Bulan/Tahun</td>
                     </tr>
 
@@ -273,17 +299,52 @@
         </table>
     </div>
 
-    {{-- Lampiran akan dibuat di halaman terpisah --}}
-    @if(!empty($draftData['form_attachments']))
-        @foreach($draftData['form_attachments'] as $attachment)
-            <div class="page-break"></div>
-            <h3 style="text-align: center; margin-bottom: 20px;">Lampiran:
-                {{ Str::headline(str_replace('_', ' ', $attachment['id'])) }}
-            </h3>
-            <div style="text-align: center;">
-                <img src="{{ $attachment['base64'] }}"
-                    style="max-width: 100%; max-height: 250mm; object-fit: contain; border: 1px solid #ccc; padding: 5px;">
-            </div>
-        @endforeach
+    {{-- ✅ Bagian Lampiran (Tampilkan hanya jika ada gambar valid) --}}
+    @php
+        $attachments = [];
+        if (!empty($draftData['form_attachments'])) {
+            foreach ($draftData['form_attachments'] as $att) {
+                if (!empty($att['base64'])) {
+                    $attachments[] = $att;
+                }
+            }
+        }
+    @endphp
+
+    @if(count($attachments) > 0)
+        <div class="page-break"></div>
+        <h3 style="text-align: center; margin-bottom: 20px;">Lampiran</h3>
+
+        @php
+            $maxHeightPerPage = 270;
+            $currentHeight = 0;
+        @endphp
+
+        <div style="page-break-inside: avoid;">
+            @foreach($attachments as $index => $attachment)
+                @php
+                    $estimatedImageHeight = 90;
+                    $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran'));
+                @endphp
+
+                @if($currentHeight + $estimatedImageHeight > $maxHeightPerPage)
+                    </div>
+                    <div class="page-break"></div>
+                    <h3 style="text-align: center; margin-bottom: 20px;">Lampiran (lanjutan)</h3>
+                    <div style="page-break-inside: avoid;">
+                        @php $currentHeight = 0; @endphp
+                @endif
+
+                <div style="text-align: center; margin-bottom: 10px; page-break-inside: avoid;">
+                    <p style="font-size: 14px; margin-bottom: 5px;"><b>{{ $title }}</b></p>
+                    <img src="{{ $attachment['base64'] }}"
+                        style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
+                </div>
+
+                @php $currentHeight += $estimatedImageHeight; @endphp
+            @endforeach
+        </div>
     @endif
+
+
 </div>

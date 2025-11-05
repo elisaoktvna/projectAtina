@@ -160,7 +160,7 @@
             </td>
 
             <td style="width:50%;">
-                <b>Lingkungan sekitar (pilihan ganda OK)</b><br>
+                <b>Lingkungan sekitar (pilihan ganda ok)</b><br>
                 @php $lingkungan = $draftData['lingkungan'] ?? []; @endphp
 
                 @foreach (['lahan pertanian','berohan','tambak tradisi','tambak intensif/semi','desa','perumahan','pantai','curah','sungai','hutan bakau','hutan lindung'] as $opt)
@@ -180,13 +180,13 @@
             <td colspan="2">
                 <b>Kondisi tanaman</b><br>
                 Jenis pohon yang ada di galengan: <br>
-                {{ $draftData['kondisi_tanaman'] ?? '-' }} <br>
+                {{ $draftData['kondisi_tanaman'] ?? '-' }} <br><br>
 
                 Jumlah pohon di galengan:
                 {!! cssRadio('baik', $draftData['jumlah_pohon'] ?? '') !!} Baik &nbsp;
                 {!! cssRadio('cukup', $draftData['jumlah_pohon'] ?? '') !!} Cukup &nbsp;
-                {!! cssRadio('kurang', $draftData['jumlah_pohon'] ?? '') !!} Kurang
-                ; (Jumlah & keterangan): {{ $draftData['jumlah_pohon_ket'] ?? '-' }} <br><br>
+                {!! cssRadio('kurang', $draftData['jumlah_pohon'] ?? '') !!} Kurang ;<br>
+                (Jumlah & keterangan): {{ $draftData['jumlah_pohon_ket'] ?? '-' }} <br><br>
 
                 <b>Sempadan curah, sungai, pantai (jelaskan):</b><br>
                 {!! cssRadio('baik', $draftData['sempadan'] ?? '') !!} Baik &nbsp;
