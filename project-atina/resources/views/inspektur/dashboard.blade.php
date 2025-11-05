@@ -28,7 +28,7 @@
     <div class="col-md-3 mb-3">
         <div class="card shadow-sm border-0" style="background:#ff9800; color:white;">
             <div class="card-body">
-                <h4>{{ number_format($totalLuas ?? 0) }} </h4>
+                <h4>{{ number_format($totalKecamatan ?? 0) }} </h4>
                 <p class="mb-0">Total Kecamatan Terdaftar</p>
             </div>
         </div>
@@ -36,7 +36,7 @@
     <div class="col-md-3 mb-3">
         <div class="card shadow-sm border-0" style="background:#e91e63; color:white;">
             <div class="card-body">
-                <h4>{{ $totalProduksi ?? 0 }}</h4>
+                <h4>{{ $totalDesa ?? 0 }}</h4>
                 <p class="mb-0">Total Desa Terdaftar</p>
             </div>
         </div>

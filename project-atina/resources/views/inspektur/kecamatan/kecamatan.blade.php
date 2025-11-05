@@ -34,7 +34,7 @@
                     <span class="input-group-text">
                         <i class="fas fa-search"></i>
                     </span>
-                    <input type="text" id="searchKecamatan" class="form-control" placeholder="Type the name of the subdistrict">
+                    <input type="text" id="searchKecamatan" class="form-control" placeholder="Ketik nama kecamatan">
                 </div>
             </div>
             </div>

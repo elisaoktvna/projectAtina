@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Farmer;
 use App\Models\Pond;
 use App\Models\Regency;
+use App\Models\Village;
 
 class DashboardController extends Controller
 {
@@ -17,6 +18,8 @@ class DashboardController extends Controller
             $totalPetani = Farmer::count();
             $totalTambak = Pond::count();
             $totalArea = Pond::sum('total_area');
+            $totalKecamatan = Subdistrict::count();
+            $totalDesa = Village::count();
 
             $laporanKabupaten = Regency::with(['subdistricts.villages.ponds'])
                 ->get()
@@ -30,7 +33,7 @@ class DashboardController extends Controller
                 });
 
             return view('Inspektur.dashboard', compact(
-                'totalPetani', 'totalTambak', 'totalArea', 'laporanKabupaten'
+                'totalPetani', 'totalTambak', 'totalArea', 'laporanKabupaten', 'totalKecamatan', 'totalDesa'
             ));
         }
  }
