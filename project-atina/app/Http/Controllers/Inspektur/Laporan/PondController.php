@@ -15,7 +15,7 @@ class PondController extends Controller
         $perPage = $request->input('per_page', 10); // default 10 data per halaman
 
         // Query data dengan relasi
-        $query = Pond::with(['farmer', 'subdistrict', 'inspector', 'registration']);
+        $query = Pond::with(['farmer', 'regency', 'subdistrict', 'village', 'inspector', 'registration']);
 
         // Jika ada pencarian berdasarkan code
         if (!empty($search)) {

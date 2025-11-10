@@ -157,4 +157,16 @@ class Pond extends Model
     {
         return $this->hasMany(Inspection::class, 'pond_id');
     }
+
+     public function latestInspection()
+    {
+        return $this->hasOne(Inspection::class, 'pond_id')->latestOfMany();
+    }
+
+    public function latestFinishedHarvest()
+    {
+        return $this->hasOne(HarvestMonitor::class, 'pond_id')
+                    ->where('status', 'harvested')
+                    ->latestOfMany('harvest_date');
+    }
 }
