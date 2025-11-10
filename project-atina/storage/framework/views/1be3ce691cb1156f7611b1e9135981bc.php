@@ -5,3 +5,4 @@
     <div class="credits">
     </div>
   </footer>
+<?php /**PATH D:\ProjectAtina\project-atina\resources\views/layout/inspektur/footer.blade.php ENDPATH**/ ?>

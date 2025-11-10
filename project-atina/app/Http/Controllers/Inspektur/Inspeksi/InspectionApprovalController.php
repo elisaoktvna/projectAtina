@@ -2,84 +2,98 @@
 
 namespace App\Http\Controllers\Inspektur\Inspeksi;
 
+
 use App\Models\Pond;
 use App\Models\Inspection;
+use App\Models\SupportingInput; // Pastikan Model ini ada
+use App\Models\InspectionHarvest; // Pastikan Model ini ada
+use App\Models\ShrimpSeedSpread;
+use App\Models\MilkfishSeedSpread;
+use App\Models\OtherSpeciesSeedSpread;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Exception;
+use Illuminate\Support\Arr;
 
 class InspectionApprovalController extends Controller
 {
-    public function index()
+  public function index()
     {
         $pendingInspections = Inspection::where('status', 'pending')
-                                    ->with([
-                                        // Pilih juga kolom spesifik dari relasi
-                                        'pond:id,name_of_farm,farmer_id',
-                                        'pond.farmer:id,name_of_farmer'
-                                    ])
-                                    ->latest() // Ini adalah 'order by created_at desc'
-                                    // BARIS KUNCI: Pilih HANYA kolom yang Anda butuhkan untuk tabel.
-                                    ->select('id', 'kode_inspeksi', 'pond_id', 'created_at')
-                                    ->get();
+                                        ->with([
+                                            'pond:id,name_of_farm,farmer_id',
+                                            'pond.farmer:id,name_of_farmer'
+                                        ])
+                                        ->latest()
+                                        ->select('id', 'kode_inspeksi', 'pond_id', 'created_at')
+                                        ->get();
 
         return view('inspektur.inspeksi.approval-inspeksi.index', ['inspections' => $pendingInspections]);
     }
 
-    // Menampilkan detail satu inspeksi untuk ditinjau dan dibandingkan antara data lama master dan data baru draft
     public function show(Inspection $inspection)
     {
-        // 1. Ambil data DRAFT (formatnya flat)
-        $flatFormData = $inspection->full_form_data;
+        // 1. Ambil data MASTER (ASLI) dari database
+        $originalPond = Pond::with('farmer')->find($inspection->pond_id);
 
-        // 2. Siapkan array kosong untuk data yang sudah di-parsing (nested)
-        $parsedData = [];
-
-        // 3. Looping data flat untuk mengubahnya jadi nested
-        foreach ($flatFormData as $key => $value) {
-            // Regex ini mencari key seperti: "windu_data[1][tanggal]"
-            // dan juga "bandeng_data[1][keterangan][]"
-            if (preg_match('/^([a-zA-Z0-9_]+)\[(\d+)\]\[([a-zA-Z0-9_]+)\](\[\])?$/', $key, $matches)) {
-
-                $mainKey  = $matches[1]; // Contoh: 'windu_data'
-                $index    = $matches[2]; // Contoh: '1'
-                $property = $matches[3]; // Contoh: 'tanggal' atau 'keterangan'
-
-                // Masukkan value ke dalam array nested
-                $parsedData[$mainKey][$index][$property] = $value;
-
-            } else if (strpos($key, '[') === false) {
-                // Ini untuk key simple seperti "name_of_farm", "village", dll.
-                $parsedData[$key] = $value;
-            }
-            // Key lain yang lebih kompleks (seperti foto_bahan[]) bisa ditambahkan di sini jika perlu
+        if (!$originalPond) {
+            return redirect()->route('inspeksi.approval.index')->with('error', 'Data Tambak asli tidak ditemukan.');
         }
 
-        // 4. Ambil data MASTER (ASLI) dari database
-        $originalPond = Pond::with([
-            'farmer',
-            'shrimpSeedSpreads',
-            'milkfishSeedSpreads',
-            'otherSpeciesSeedSpreads'
-        ])->find($inspection->pond_id);
+        // 2. Ambil data DRAFT (formatnya flat) dan PARSE
+        $flatFormData = $inspection->full_form_data;
+        $parsedData = $this->parseFlatFormData($flatFormData);
 
-        // 5. Kirim data yang SUDAH DI-PARSING ($parsedData) ke view
+        // 3. (BARU) Definisikan helper logic untuk pengecekan data di sini
+        $checkData = function($data) {
+            if (!isset($data) || !is_array($data)) {
+                return false;
+            }
+            // Periksa apakah ada item di dalam array yang memiliki data valid
+            foreach ($data as $item) {
+                if (is_array($item) && !empty(array_filter($item))) {
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        // 4. (BARU) Lakukan semua pengecekan di Controller
+        $winduExists = $checkData($parsedData['windu_data'] ?? null);
+        $bandengExists = $checkData($parsedData['bandeng_data'] ?? null);
+        $lainnyaExists = $checkData($parsedData['lainnya_data'] ?? null);
+        $panenWinduExists = $checkData($parsedData['panen_windu'] ?? null);
+        $panenLainnyaExists = $checkData($parsedData['spesies_lainnya'] ?? null);
+        $bahanPenunjangExists = $checkData($parsedData['bahan_penunjang'] ?? null);
+
+
+        // 5. Kirim data yang SUDAH DI-PARSING DAN DIPROSES ke view
         return view('inspektur.inspeksi.approval-inspeksi.show', [
             'inspection'   => $inspection,
-            'form'         => $parsedData, // <-- Gunakan $parsedData, BUKAN $flatFormData
+            'form'         => $parsedData,
             'originalPond' => $originalPond,
+            'winduExists'          => $winduExists,
+            'bandengExists'        => $bandengExists,
+            'lainnyaExists'        => $lainnyaExists,
+            'panenWinduExists'     => $panenWinduExists,
+            'panenLainnyaExists'   => $panenLainnyaExists,
+            'bahanPenunjangExists' => $bahanPenunjangExists,
         ]);
     }
 
-    // Memproses persetujuan laporan, memperbarui data master, dan menambahkan data tebar benih baru dari draft
+
     public function approve(Request $request, Inspection $inspection)
     {
-        // Mulai transaksi database untuk memastikan integritas data.
+        // 1. Ambil dan Parse data dari JSON
+        $flatFormData = $inspection->full_form_data;
+        $formData = $this->parseFlatFormData($flatFormData);
+
         DB::beginTransaction();
         try {
-            $formData = $inspection->full_form_data;
             $pond = Pond::with('farmer')->findOrFail($inspection->pond_id);
 
             // BAGIAN 1: UPDATE DATA MASTER (POND & FARMER)
@@ -93,99 +107,185 @@ class InspectionApprovalController extends Controller
                 }
                 if (!empty($farmerDataToUpdate)) $pond->farmer->update($farmerDataToUpdate);
             }
-            $pondDataToUpdate = [];
-            $pondFields = ['subdistrict_id', 'name_of_farm', 'village', 'regency', 'total_area', 'effective_area'];
-            foreach ($pondFields as $field) {
-                if (isset($formData[$field]) && $pond->{$field} != $formData[$field]) {
-                    $pondDataToUpdate[$field] = $formData[$field];
-                }
-            }
-            if (!empty($pondDataToUpdate)) $pond->update($pondDataToUpdate);
 
-            // BAGIAN 2: HANYA MENAMBAHKAN DATA TEBAR BENIH BARU
-            // A. Udang Windu
-            if (isset($formData['windu_data']) && is_array($formData['windu_data'])) {
-                foreach ($formData['windu_data'] as $seedData) {
-                    if (empty(array_filter($seedData))) continue;
+            // =================================================================
+            // BAGIAN 2: PERBAIKAN LOGIKA PENYIMPANAN DATA RELASI
+            // =================================================================
+
+            $pondId = $pond->id; // Ambil pond_id untuk di-pass manual
+
+            // A. Tebar Benih Udang Windu (dari Step 1)
+            if (!empty($formData['windu_data'])) {
+                foreach (array_filter($formData['windu_data'], 'array_filter') as $seedData) {
                     $dataToCreate = [
-                        'date' => $seedData['tanggal'] ?? null,
-                        'total_release' => $seedData['jumlah_tebar'] ?? null,
-                        'number_of_pond' => $seedData['kedokan'] ?? null,
-                        'name_of_supplier' => $seedData['beli_dari'] ?? null,
+                        'id_pond'         => $pondId, // PERBAIKAN: Sesuaikan dengan $fillable Model
+                        'date'            => $seedData['tanggal'] ?? null,
+                        'total_release'   => $seedData['jumlah_tebar'] ?? null,
+                        'number_of_pond'  => $seedData['kedokan'] ?? null,
+                        'name_of_supplier'=> $seedData['beli_dari'] ?? null,
                     ];
-                    if (!empty($seedData['umur_benur'])) {
+                    if (!empty($seedData['tipe_benur']) && !empty($seedData['umur_benur'])) {
                         $dataToCreate['stock_age'] = $seedData['umur_benur']; $dataToCreate['type_of_stock'] = 'Benur';
-                    } elseif (!empty($seedData['umur_gl'])) {
+                    } elseif (!empty($seedData['tipe_gl']) && !empty($seedData['umur_gl'])) {
                         $dataToCreate['stock_age'] = $seedData['umur_gl']; $dataToCreate['type_of_stock'] = 'Gelondongan';
                     }
-                    if (isset($seedData['keterangan']) && is_array($seedData['keterangan']) && !empty(array_filter($seedData['keterangan']))) {
-                        $dataToCreate['remarks'] = implode(', ', array_filter($seedData['keterangan']));
-                    }
-                    $pond->shrimpSeedSpreads()->create($dataToCreate);
+
+                    // <-- PERBAIKAN 2: Logika 'remarks' ('keterangan') DIHAPUS
+                    // karena Model ShrimpSeedSpread Anda tidak memiliki kolom 'remarks'
+
+                    // PERBAIKAN: Ganti relasi kembali ke 'inspection'
+                    $inspection->shrimpSeedSpreads()->create($dataToCreate);
                 }
             }
-            // B. Bandeng
-            if (isset($formData['bandeng_data']) && is_array($formData['bandeng_data'])) {
-                foreach ($formData['bandeng_data'] as $seedData) {
-                    if (empty(array_filter($seedData))) continue;
-                    $dataToCreate = [
-                        'date' => $seedData['tanggal'] ?? null,
-                        'type_of_stock' => $seedData['tipe'] ?? null,
-                        'total_release' => $seedData['jumlah_tebar'] ?? null,
-                        'number_of_pond' => $seedData['kedokan'] ?? null,
+
+            // B. Tebar Benih Bandeng (dari Step 1)
+            if (!empty($formData['bandeng_data'])) {
+                foreach (array_filter($formData['bandeng_data'], 'array_filter') as $seedData) {
+
+                    // <-- PERBAIKAN 3: Logika 'remarks' ('keterangan') DIHAPUS
+                    // karena Model MilkfishSeedSpread Anda tidak memiliki kolom 'remarks'
+
+                    $inspection->milkfishSeedSpreads()->create([ // PERBAIKAN: Ganti relasi kembali ke 'inspection'
+                        'id_pond'         => $pondId, // PERBAIKAN: Sesuaikan dengan $fillable Model
+                        'date'            => $seedData['tanggal'] ?? null,
+                        'type_of_stock'   => $seedData['tipe'] ?? null,
+                        'total_release'   => $seedData['jumlah_tebar'] ?? null,
+                        'number_of_pond'  => $seedData['kedokan'] ?? null,
                         'source_of_stock' => $seedData['beli_dari'] ?? null,
-                    ];
-                    if (isset($seedData['keterangan']) && is_array($seedData['keterangan']) && !empty(array_filter($seedData['keterangan']))) {
-                        $dataToCreate['remarks'] = implode(', ', array_filter($seedData['keterangan']));
-                    }
-                    $pond->milkfishSeedSpreads()->create($dataToCreate);
+                        // 'remarks' DIHAPUS
+                    ]);
                 }
             }
-            // C. Spesies Lain
-            if (isset($formData['lainnya_data']) && is_array($formData['lainnya_data'])) {
-                foreach ($formData['lainnya_data'] as $seedData) {
-                    if (empty(array_filter($seedData))) continue;
-                    $dataToCreate = [
-                        'date' => $seedData['tanggal'] ?? null,
-                        'species' => $seedData['spesies'] ?? null,
-                        'total_release' => $seedData['jumlah_tebar'] ?? null,
-                        'number_of_pond' => $seedData['kedokan'] ?? null,
-                        'source_of_stock' => $seedData['beli_dari'] ?? null,
-                    ];
-                    if (isset($seedData['keterangan']) && is_array($seedData['keterangan']) && !empty(array_filter($seedData['keterangan']))) {
-                        $dataToCreate['remarks'] = implode(', ', array_filter($seedData['keterangan']));
+
+            // C. Tebar Benih Spesies Lain (dari Step 1)
+             if (!empty($formData['lainnya_data'])) {
+                foreach (array_filter($formData['lainnya_data'], 'array_filter') as $seedData) {
+
+                    // <-- PERBAIKAN 4: 'remarks' ('keterangan') DIPERBAIKI
+                    // Model OtherSpeciesSeedSpread PUNYA kolom 'remarks'
+                    $remarks = null;
+                    if (isset($seedData['keterangan']) && is_array($seedData['keterangan'])) {
+                        // Gunakan Arr::flatten untuk mengatasi array bertingkat [['value']]
+                        $remarks = implode(', ', array_filter(Arr::flatten($seedData['keterangan'])));
                     }
-                    $pond->otherSpeciesSeedSpreads()->create($dataToCreate);
+
+                    $inspection->otherSpeciesSeedSpreads()->create([ // PERBAIKAN: Ganti relasi kembali ke 'inspection'
+                        'id_pond'         => $pondId, // PERBAIKAN: Sesuaikan dengan $fillable Model
+                        'date'            => $seedData['tanggal'] ?? null,
+                        'species'         => $seedData['spesies'] ?? null,
+                        'total_release'   => $seedData['jumlah_tebar'] ?? null,
+                        'number_of_pond'  => $seedData['kedokan'] ?? null,
+                        'source_of_stock' => $seedData['beli_dari'] ?? null,
+                        'remarks'         => $remarks, // <-- Gunakan variabel $remarks yang sudah aman
+                    ]);
+                }
+            }
+
+            // D. Data Panen (dari Step 2)
+            // ... (Kode panen Anda masih di-comment, jadi kita lewati) ...
+            // JIKA NANTI DIAKTIFKAN, pastikan model Panen Anda punya kolom 'remarks'
+            // dan gunakan Arr::flatten() seperti di PERBAIKAN 4
+
+            // E. Bahan Penunjang (dari Step 2)
+            if (!empty($formData['bahan_penunjang'])) {
+                foreach (array_filter($formData['bahan_penunjang'], 'array_filter') as $inputData) {
+
+                    // <-- PERBAIKAN 5: Logika 'remarks' ('keterangan') DIHAPUS
+                    // karena Model SupportingInput Anda tidak memiliki kolom 'remarks'
+                    // Data Anda ('Persiapan Budidaya') adalah string, tapi kolomnya tidak ada.
+
+                    $inspection->supportingInputs()->create([ // PERBAIKAN: Ganti relasi kembali ke 'inspection'
+                        'id_pond'         => $pondId, // PERBAIKAN: Sesuaikan dengan $fillable Model
+                        'start_date'      => $inputData['mulai'] ?? null,
+                        'end_date'        => $inputData['selesai'] ?? null,
+                        'name_of_input'   => $inputData['jenis_produk'] ?? null,
+                        'number_of_pond'  => $inputData['petak_pengguna'] ?? null,
+                        'quantity'        => $inputData['kuantitas'] ?? null,
+                        'unit'            => 'kg', // Asumsi unit
+                        'name_of_supplier'=> $inputData['asal_beli'] ?? null,
+                        // 'remarks' DIHAPUS
+                    ]);
                 }
             }
 
             // BAGIAN 3: FINALISASI (PDF & STATUS)
-            $pdf = Pdf::loadView('pdf.laporan_inspeksi', ['inspection' => $inspection, 'form' => $formData]);
-            $filename = 'inspeksi-' . $inspection->kode_inspeksi . '.pdf';
-            $path = 'inspections/' . $filename;
-            Storage::disk('public')->put($path, $pdf->output());
+            try {
+                $inspection->load('inspector');
 
-            $inspection->update([
-                'status' => 'approved',
-                'path_pdf' => $path,
-                'supervisor_id' => auth()->id(),
-                'supervisor_approved_at' => now(),
-            ]);
+                // Kita perlu load relasi pond dan farmer untuk PDF
+                $inspection->load('pond.farmer');
+
+                // Ambil data form yang sudah diparsing untuk PDF
+                $pdf = Pdf::loadView('inspektur.inspeksi.pdf.report', [
+                    'inspection' => $inspection,
+                    'form' => $formData,
+                    'originalPond' => $pond // Kirim data pond yg original
+                ]);
+
+                $filename = 'inspeksi-' . $inspection->kode_inspeksi . '.pdf';
+                $path = 'inspections/' . $filename;
+                Storage::disk('public')->put($path, $pdf->output());
+
+                $inspection->update([
+                    'status' => 'approved',
+                    'path_pdf' => $path,
+                    'supervisor_id' => auth()->id(),
+                    'supervisor_approved_at' => now(),
+                    'manager_id' => auth()->id(),
+                    'manager_approved_at' => now(),
+                ]);
+
+            } catch (Exception $pdfError) {
+                Log::error('Gagal generate PDF untuk inspeksi ' . $inspection->id . ': ' . $pdfError->getMessage() . ' di baris ' . $pdfError->getLine());
+                $inspection->update([
+                    'status' => 'approved',
+                    'path_pdf' => null,
+                    'supervisor_id' => auth()->id(),
+                    'supervisor_approved_at' => now(),
+                    'manager_id' => auth()->id(),      // <--- TAMBAHAN
+                    'manager_approved_at' => now(),
+                ]);
+            }
 
             DB::commit();
-            return redirect()->route('inspeksi.approval.index')->with('success', 'Laporan disetujui! Data master diperbarui dan data tebar benih baru telah ditambahkan.');
+            return redirect()->route('inspeksi.approval.index')->with('success', 'Laporan disetujui! Data master diperbarui dan data baru telah ditambahkan.');
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
+            Log::error('Gagal menyetujui inspeksi: ' . $e->getMessage() . ' di baris ' . $e->getLine());
             return redirect()->back()->with('error', 'GAGAL: Terjadi kesalahan saat memproses laporan. ' . $e->getMessage());
         }
     }
-    
-    // memproses penolakan laporan inspeksi
+
     public function reject(Request $request, Inspection $inspection)
     {
-        $inspection->status = 'rejected';
-        $inspection->save();
+        $inspection->update([
+            'status' => 'rejected',
+            'supervisor_id' => auth()->id(),
+            'manager_id' => auth()->id(),
+        ]);
         return redirect()->route('inspeksi.approval.index')->with('success', 'Laporan telah ditolak.');
+    }
+
+    private function parseFlatFormData(array $flatData): array
+    {
+        $nestedData = [];
+        foreach ($flatData as $key => $value) {
+            if (preg_match('/^([a-zA-Z0-9_]+)\[(\d+)\]\[([a-zA-Z0-9_]+)\](?:\[\])?$/', $key, $matches)) {
+                $mainKey  = $matches[1];
+                $index    = $matches[2];
+                $subKey   = $matches[3];
+
+                if (str_ends_with($key, '[]')) {
+                    $nestedData[$mainKey][$index][$subKey][] = $value;
+                } else {
+                    $nestedData[$mainKey][$index][$subKey] = $value;
+                }
+            } elseif (!str_contains($key, '[')) {
+                $nestedData[$key] = $value;
+            }
+        }
+
+        return array_merge($flatData, $nestedData);
     }
 }

@@ -8,7 +8,6 @@ use App\Http\Controllers\RegencyController;
 use App\Http\Controllers\VillagesController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
-use App\Http\Controllers\RegisteredUserController;
 use App\Http\Controllers\MonitoringPanenController;
 use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
@@ -33,9 +32,12 @@ use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
+use App\Http\Controllers\Inspektur\Produktivitas\ProductivityController;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
+use App\Http\Controllers\Inspektur\Inspeksi\LembarKerjaInspeksiController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationPdfController;
 use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
+use App\Http\Controllers\Inspektur\MonitoringPanen\HarvestMonitorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -206,6 +208,12 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
         Route::get('/farmer', [FarmerController::class, 'index'])->name('farmer.index');
         Route::get('/other-species-seed-spread', [OtherSpeciesSeedSpreadController::class, 'index'])->name('otherspecies.index');
         Route::get('/supporting-input', [SupportingInputController::class, 'index'])->name('supportinginput.index');
+
+        Route::get('/produktifitas', [ProductivityController::class, 'index'])->name('produktifitas.index');
+
+        // route export
+        Route::get('/export/excel', [MasterListController::class, 'exportExcel'])->name('exportExcel');
+        Route::get('/export/pdf', [MasterListController::class, 'exportPdf'])->name('exportPdf');
     });
 });
 
@@ -215,6 +223,10 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
     Route::get('/lembar-kerja', [PercobaanController::class, 'index'])->name('ponds.index');
     // RUTE BARU: Untuk melihat PDF berdasarkan kode tambak
     Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');
+
+    Route::get('/lembar-kerja-inspeksi', [LembarKerjaInspeksiController::class, 'index'])->name('lembar-kerja.inspeksi.index');
+    Route::get('/lembar-kerja-inspeksi/{pond}', [LembarKerjaInspeksiController::class, 'show'])->name('lembar-kerja.inspeksi.show');
+    Route::get('/lembar-kerja-inspeksi/pdf/{inspection}', [LembarKerjaInspeksiController::class, 'viewPdf'])->name('lembar-kerja.inspeksi.pdf');
 
 });
 
@@ -317,6 +329,33 @@ Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'pre
 // monitoring panen
 Route::get('/monitoringpanen', [MonitoringPanenController::class, 'index'])->name('monitoringpanen.index');
 Route::get('/rekap-panen-tambak', [MonitoringPanenController::class, 'rekappanen'])->name('rekappanen.rekap');
+
+
+Route::prefix('harvest')->name('harvest.')->middleware(['auth'])->group(function () {
+
+    // TAHAP 0: Daftar Tambak untuk Memulai (Langkah 10)
+    Route::get('/ponds', [HarvestMonitorController::class, 'indexPonds'])->name('ponds.index');
+
+    // TAHAP 1: Form Pernyataan (Langkah 9)
+    Route::get('/ponds/{pond}/create-statement', [HarvestMonitorController::class, 'createStatement'])->name('statement.create');
+    Route::post('/ponds/{pond}/store-statement', [HarvestMonitorController::class, 'storeStatement'])->name('statement.store');
+
+    // TAHAP 2: Approval Manajer (Langkah 11)
+   Route::get('/approval', [HarvestMonitorController::class, 'indexApproval'])->name('approval.index');
+    Route::get('/approval/{harvest}', [HarvestMonitorController::class, 'showApproval'])->name('approval.show');
+    Route::post('/{harvest}/approve', [HarvestMonitorController::class, 'approve'])->name('approve');
+
+
+    // TAHAP 3: Input Hasil Panen (Langkah 12)
+    Route::get('/input-result', [HarvestMonitorController::class, 'indexInput'])->name('input.index');
+    Route::get('/{harvest}/edit-result', [HarvestMonitorController::class, 'editInput'])->name('input.edit');
+    Route::put('/{harvest}/update-result', [HarvestMonitorController::class, 'updateInput'])->name('input.update');
+
+    // TAHAP 4: Master Data Panen (Langkah 13)
+    Route::get('/master-data', [HarvestMonitorController::class, 'indexMaster'])->name('master.index');
+
+    Route::get('/{harvest}/export-pdf', [HarvestMonitorController::class, 'exportPdf'])->name('export_pdf');
+});
 
 
 

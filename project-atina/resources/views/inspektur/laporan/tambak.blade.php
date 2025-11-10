@@ -92,9 +92,9 @@
                                 <td>{{ $pond->farmer->name_of_caretaker ?? '-' }}</td>
                                 <td>{{ $pond->farmer->assistant_of_farmer ?? '-' }}</td>
                                 <td>{{ $pond->inspector->nama ?? '-' }}</td>
-                                <td>{{ $pond->regency }}</td>
+                                <td>{{ $pond->regency?->regency_name ?? '-' }}</td>
                                 <td>{{ $pond->subdistrict->subdistrict_name ?? '-' }}</td>
-                                <td>{{ $pond->village }}</td>
+                                <td>{{ $pond->village?->village_name ?? '-' }}</td>
                                 <td>{{ $pond->total_area }}</td>
                                 <td class="text-center">
                                     <a href="#" class="btn btn-sm btn-primary me-1">
