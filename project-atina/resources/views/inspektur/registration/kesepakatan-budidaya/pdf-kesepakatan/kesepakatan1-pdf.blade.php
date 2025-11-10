@@ -3,12 +3,12 @@
             body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
-           
+
         }
 
         .bordered {
-            margin-top: 0;
-            margin-bottom: 15px;
+            margin-top: -100px;
+            margin-bottom: 10px;
         }
         .bordered th,
     .bordered td {
@@ -37,7 +37,7 @@
             font-weight: bold;
             text-align: center;
         }
-         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
+         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; margin-bottom: -30px; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
 
@@ -50,7 +50,7 @@
         <div>
         <table class="bordered">
             <tr>
-                <td style="width: 20%; text-align: center; vertical-align: middle;">
+                <td style="width: 20%; text-align: center; vertical-align: middle; margin-top: 10px;">
                     <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
                 </td>
                 <td style="width: 80%; text-align: center; vertical-align: middle;">
@@ -60,8 +60,9 @@
                 </td>
             </tr>
         </table>
+        </div>
 
-        <div style=" font-size: 15px; font-weight: bold; margin-top:15px">Ecoshrimp</div>
+        <div style=" font-size: 15px; font-weight: bold; margin-top:7px">Ecoshrimp</div>
         <p style="margin: 0; font-size: 12px;">
             Ecoshrimp dilankan untuk memberikan manfaat kepada petani dan konsumen. <br>
             Ecoshrimp ditujukan untuk mampu meningkaykan taraf sosial, ekonomi, dan kelestarian lingkungan bagi petani

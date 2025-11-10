@@ -100,6 +100,13 @@ class Kesepakatan1Controller extends Controller
 
     public function store6(Request $request)
     {
+        // Validasi WAJIB di backend
+    $validatedData = $request->validate([
+        'upah_nominal' => 'required',
+        'upah_periode' => 'required',
+        'persen_udang' => 'nullable|numeric', // 'nullable' berarti boleh kosong
+        'persen_ikan' => 'nullable|numeric'
+    ]);
         $data_lama = $request->session()->get('kesepakatan_data', []);
         $data_baru = $request->except('_token', 'action');
         $data_lengkap = array_merge($data_lama, $data_baru);
@@ -142,3 +149,5 @@ class Kesepakatan1Controller extends Controller
         return redirect()->route('kesepakatan6.index6');
     }
 }
+//  return redirect()->route('kesempakatan6.index6');
+//  //digunaakn untuk tombol bak

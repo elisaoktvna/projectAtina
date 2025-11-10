@@ -8,6 +8,8 @@ use App\Http\Controllers\RegencyController;
 use App\Http\Controllers\VillagesController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\PercobaanController;
+use App\Http\Controllers\RegisteredUserController;
+use App\Http\Controllers\MonitoringPanenController;
 use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
@@ -32,9 +34,8 @@ use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationController;
 use App\Http\Controllers\Inspektur\Laporan\MilkfishSeedSpreadController;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionApprovalController;
-use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 use App\Http\Controllers\Inspektur\Registration\RegistrationPdfController;
-use App\Http\Controllers\MonitoringPanenController;
+use App\Http\Controllers\Inspektur\Laporan\OtherSpeciesSeedSpreadController;
 
 /*
 |--------------------------------------------------------------------------
@@ -316,7 +317,6 @@ Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'pre
 // monitoring panen
 Route::get('/monitoringpanen', [MonitoringPanenController::class, 'index'])->name('monitoringpanen.index');
 Route::get('/rekap-panen-tambak', [MonitoringPanenController::class, 'rekappanen'])->name('rekappanen.rekap');
-
 
 
 
