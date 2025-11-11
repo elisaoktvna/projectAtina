@@ -213,6 +213,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
 
         // route export
         Route::get('/export/excel', [MasterListController::class, 'exportExcel'])->name('exportExcel');
+        Route::get('/pond/export-excel', [PondController::class, 'exportExcel'])->name('pond.exportExcel');
         Route::get('/export/pdf', [MasterListController::class, 'exportPdf'])->name('exportPdf');
     });
 });

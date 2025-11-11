@@ -1,21 +1,31 @@
+<table style="border-collapse: collapse; font-size: 11px;">
 
-<div style="text-align: center; font-size: 16px; font-weight: bold;">
-    MASTER LIST ECOSHRIMP MEMBER OF PT. ALTER TRADE INDONESIA
-</div>
-<div style="text-align: center; font-weight: bold; color: #FF0000;">
-    Update: <?php echo e(now()->format('F Y')); ?>
+    <thead style="font-weight: bold; vertical-align: middle;">
 
-</div>
-<div>
-    
-</div>
-
-
-<table border="1" style="border-collapse: collapse; font-size: 11px;">
-
-    
-    <thead style="background-color:#f8f9fa; font-weight: bold; text-align: center; vertical-align: middle;">
+        
         <tr>
+            <td colspan="52" style="font-size: 16px; font-weight: bold;">
+                MASTER LIST ECOSHRIMP MEMBER OF PT. ALTER TRADE INDONESIA
+            </td>
+        </tr>
+
+        
+        <tr>
+            <td colspan="52" style="font-weight: bold; color: #FF0000;">
+                Update: <?php echo e(now()->format('F Y')); ?>
+
+            </td>
+        </tr>
+
+        
+        <tr>
+            <td colspan="52" style="height: 15px;">
+                
+            </td>
+        </tr>
+
+        
+        <tr style="background-color:#f8f9fa; text-align: center;">
             <th rowspan="2">No</th>
             <th rowspan="2">Reg</th>
             <th rowspan="2">Code</th>
@@ -43,7 +53,7 @@
             <th colspan="8" style="background-color:#e9f7fb;">Supporting Inputs</th>
             <th colspan="7" style="background-color:#fdeaea;">Audit / Training</th>
         </tr>
-        <tr>
+        <tr style="background-color:#f8f9fa; text-align: center;">
             
             <th>Date</th>
             <th>Pond</th>
@@ -84,7 +94,6 @@
         </tr>
     </thead>
 
-    
     <tbody>
         <?php $__empty_1 = true; $__currentLoopData = $ponds; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $pond): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
             <?php
@@ -106,10 +115,7 @@
                         <td rowspan="<?php echo e($maxRows); ?>" style="text-align: center;"><?php echo e($loop->iteration); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->registration->reg ?? '-'); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->code); ?></td>
-
-                        
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->regency?->regency_name ?? '-'); ?></td>
-
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->name_of_farm); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->farmer->name_of_farmer ?? '-'); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->farmer->assistant_of_farmer ?? '-'); ?></td>
@@ -128,15 +134,10 @@
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->registered_by_initials ?? '-'); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->inspector->nama ?? '-'); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->legality_of_farm ?? '-'); ?></td>
-                        <td rowspan="<?php echo e($maxRows); ?>">-</td> 
-
-                        
+                        <td rowspan="<?php echo e($maxRows); ?>" style="text-align: center;">-</td> 
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->registration->approved_at?->format('d-m-Y') ?? '-'); ?></td>
-
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->farm_status); ?></td>
                         <td rowspan="<?php echo e($maxRows); ?>"><?php echo e($pond->registration->approved_at?->format('d-m-Y') ?? '-'); ?></td>
-
-                        
                         <?php
                            $locationParts = [
                                 $pond->village?->village_name,
@@ -187,24 +188,23 @@
                     <td style="text-align: center;"><?php echo e($input?->number_of_pond ?? '-'); ?></td>
                     <td style="text-align: center;"><?php echo e($input?->quantity ?? '-'); ?></td>
                     <td><?php echo e($input?->unit ?? '-'); ?></td>
-                    <td>-</td> 
-                    <td>-</td> 
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
                     <td><?php echo e($input?->name_of_supplier ?? '-'); ?></td>
 
                     
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
                 </tr>
             <?php endfor; ?>
         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
             <tr>
-                
-                <td colspan="51" style="text-align: center; padding: 20px;">
+                <td colspan="52" style="text-align: center; padding: 20px;">
                     Data Tidak Ditemukan
                 </td>
             </tr>

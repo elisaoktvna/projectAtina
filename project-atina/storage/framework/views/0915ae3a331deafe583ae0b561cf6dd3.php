@@ -51,6 +51,12 @@
                         </div>
                     </div>
 
+                    <div class="col-md-4 col-lg-2"> 
+                        <a href="<?php echo e(route('laporan.pond.exportExcel', request()->query())); ?>" class="btn btn-success w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export Excel
+                        </a>
+                    </div>
+
                     
                     <div class="col-md-3 col-lg-4 text-md-end text-center">
                         <small class="text-muted">

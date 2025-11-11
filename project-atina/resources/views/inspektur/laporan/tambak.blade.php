@@ -52,6 +52,12 @@
                         </div>
                     </div>
 
+                    <div class="col-md-4 col-lg-2"> {{-- Kolom baru --}}
+                        <a href="{{ route('laporan.pond.exportExcel', request()->query()) }}" class="btn btn-success w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export Excel
+                        </a>
+                    </div>
+
                     {{-- Info Pagination --}}
                     <div class="col-md-3 col-lg-4 text-md-end text-center">
                         <small class="text-muted">

@@ -62,9 +62,7 @@
                             <a href="<?php echo e(route('laporan.exportExcel', request()->query())); ?>" class="btn btn-success">
                                 <i class="bi bi-file-earmark-excel"></i> Export Excel
                             </a>
-                            <a href="<?php echo e(route('laporan.exportPdf', request()->query())); ?>" class="btn btn-danger">
-                                <i class="bi bi-file-earmark-pdf"></i> Export PDF
-                            </a>
+                            
                         </div>
                     </div>
                 </div>
