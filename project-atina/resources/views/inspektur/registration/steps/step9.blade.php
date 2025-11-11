@@ -7,7 +7,7 @@
 
            <form id="form-step9" method="POST" novalidate>
             @csrf
-             
+
 
                 {{-- Bagian Atas: Info Umum --}}
                 <div class="row g-3 mb-4">
@@ -132,15 +132,15 @@
                         Kembali ke Step 8</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-                        
-                        <button type="submit" 
-                            formaction="{{ route('registration.previewPdf') }}" 
+
+                        <button type="submit"
+                            formaction="{{ route('registration.previewPdf') }}"
                             formmethod="POST"
                             formtarget="_blank"
                             class="btn btn-info btn-sm">
                             Preview PDF
-                        <button type="button" class="btn btn-success me-2" id="btnPreview">
-                            <i class="bi bi-printer"></i> Cetak / Preview PDF
+                        {{-- <button type="button" class="btn btn-success me-2" id="btnPreview">
+                            <i class="bi bi-printer"></i> Cetak / Preview PDF --}}
                         </button>
                         <button type="button" class="btn btn-primary" id="btnNextToStep10"><i
                                 class="bi bi-check-circle-fill"></i> Lanjut ke Persetujuan</button>
@@ -579,7 +579,7 @@
                 const uploadBase64 = uploadHiddenInput.value;
                 formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
                 const query = new URLSearchParams(formData).toString();
-                window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
+                window.open(`{{ route('registration.previewPdf') }}?${query}`, '_blank');
             });
         });
     </script>

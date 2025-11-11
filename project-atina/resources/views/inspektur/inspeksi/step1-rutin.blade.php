@@ -748,7 +748,7 @@
                         if (checkedValues.length > 0) formDataObject[key] = checkedValues;
                     });
                 });
-                return formDataObject; 
+                return formDataObject;
             }
         });
     </script>
