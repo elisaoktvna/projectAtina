@@ -16,6 +16,7 @@ class Registration extends Model
         'inspection_date',
         'approved_by',
         'approved_at',
+        'ttd_approver',
         'rejection_reason',
         'pdf_path',
     ];

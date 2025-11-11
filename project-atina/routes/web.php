@@ -13,6 +13,7 @@ use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Setting\ProfileController;
 use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
@@ -224,6 +225,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
     Route::get('/lembar-kerja', [PercobaanController::class, 'index'])->name('ponds.index');
     // RUTE BARU: Untuk melihat PDF berdasarkan kode tambak
     Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');
+    Route::get('/ponds/{code}/pdfbudidaya', [PercobaanController::class, 'viewPdfBudidaya'])->name('ponds.view-pdf-budidaya');
 
     Route::get('/lembar-kerja-inspeksi', [LembarKerjaInspeksiController::class, 'index'])->name('lembar-kerja.inspeksi.index');
     Route::get('/lembar-kerja-inspeksi/{pond}', [LembarKerjaInspeksiController::class, 'show'])->name('lembar-kerja.inspeksi.show');
@@ -356,6 +358,19 @@ Route::prefix('harvest')->name('harvest.')->middleware(['auth'])->group(function
     Route::get('/master-data', [HarvestMonitorController::class, 'indexMaster'])->name('master.index');
 
     Route::get('/{harvest}/export-pdf', [HarvestMonitorController::class, 'exportPdf'])->name('export_pdf');
+});
+
+Route::middleware(['auth'])->group(function () {
+    // ...
+
+    // Rute untuk menampilkan halaman profil
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+    // Rute untuk memproses ganti password
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    // Mungkin Anda juga butuh rute untuk update data profil (nama, foto)
+   Route::post('/profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
 });
 
 

@@ -17,21 +17,23 @@
             <div class="alert alert-info mb-4">
                 <i class="bi bi-info-circle-fill me-2"></i>
                 Formulir ini dapat diisi meskipun perangkat sedang <strong>offline</strong>.
-                Data akan disimpan di perangkat dan dikirim otomatis saat ada sinyal.
             </div>
 
             {{-- FORM UTAMA --}}
             <form id="harvest-offline-form">
-                {{-- Kita tidak butuh @csrf di sini karena submitnya via JS offline dulu --}}
                 {{-- Hidden Inputs penting --}}
                 <input type="hidden" name="pond_id" value="{{ $pond->id }}">
+
+                {{-- (TAMBAHAN) Simpan nama inspektur yang login --}}
+                <input type="hidden" name="inspector_name_signature" value="{{ auth()->user()->nama ?? 'Inspektur ATINA' }}">
+
 
                 <h5 class="card-title text-center mb-4 fw-bold">
                     PERNYATAAN PETANI<br>
                     <small class="text-muted fw-normal" style="font-size: 0.9rem;">Untuk Standar Ecoshrimp Setiap Pengiriman Udang</small>
                 </h5>
 
-                {{-- BAGIAN 1: DATA TAMBAK (OTOMATIS READONLY) --}}
+                {{-- ... (BAGIAN 1: DATA TAMBAK - Biarkan sama) ... --}}
                 <div class="row g-3 mb-4 bg-light p-3 rounded border">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Nama Tambak</label>
@@ -56,7 +58,7 @@
                     </div>
                 </div>
 
-                {{-- BAGIAN 2: DATA INPUT MANUAL --}}
+                {{-- ... (BAGIAN 2: DATA INPUT MANUAL - Biarkan sama) ... --}}
                 <div class="row g-3 mb-4">
                     <div class="col-md-4">
                         <label for="nomor_panen" class="form-label fw-semibold required">Nomor Panen <span class="text-danger">*</span></label>
@@ -72,9 +74,8 @@
                     </div>
                 </div>
 
-                {{-- BAGIAN 3: PERTANYAAN (24 Item) --}}
+                {{-- ... (BAGIAN 3: PERTANYAAN - Biarkan sama) ... --}}
                 <h6 class="mb-3 fw-bold border-bottom pb-2">Daftar Bahan Penunjang (Beri tanda [ √ ] pada jawaban yang benar)</h6>
-
                 @php
                     $pertanyaan = [
                         'Saponen (berasal dari biji/bungkil teh)', 'Tembakau', 'Tuba',
@@ -89,9 +90,9 @@
                         'Pakan Buatan Pabrik (Pelet)', 'Antibiotik'
                     ];
                 @endphp
-
                 <div class="table-responsive mb-4">
                     <table class="table table-bordered table-sm table-striped align-middle" id="tabelBahan">
+                        {{-- ... (Isi tabel pertanyaan biarkan sama) ... --}}
                         <thead class="table-light text-center align-middle">
                             <tr>
                                 <th rowspan="2" style="width: 5%;">No</th>
@@ -109,7 +110,6 @@
                             <tr>
                                 <td class="text-center">{{ $index + 1 }}</td>
                                 <td>{{ $soal }}</td>
-                                {{-- Radio button dengan name array: q[1], q[2], dst --}}
                                 <td class="text-center">
                                     <input class="form-check-input" type="radio" name="q[{{ $index + 1 }}]" value="tanah" required>
                                 </td>
@@ -125,23 +125,43 @@
                     </table>
                 </div>
 
-                {{-- BAGIAN 4: TANDA TANGAN --}}
-                <div class="row mb-4">
-                    <div class="col-md-6 offset-md-3">
+                {{-- =============================================== --}}
+                {{-- BAGIAN 4: TANDA TANGAN (DIUBAH) --}}
+                {{-- =============================================== --}}
+                <div class="row mb-4 justify-content-center">
+
+                    {{-- TTD PETANI --}}
+                    <div class="col-md-5">
                         <label class="form-label fw-semibold d-block text-center required">Tanda Tangan Petani <span class="text-danger">*</span></label>
                         <div class="border border-secondary rounded p-2 bg-light text-center" style="height: 200px;">
-                            <canvas id="signature-pad" class="w-100 h-100" style="touch-action: none;"></canvas>
+                            <canvas id="signature-pad-petani" class="w-100 h-100" style="touch-action: none;"></canvas>
                         </div>
-                        {{-- Hidden input untuk menyimpan data Base64 tanda tangan --}}
                         <input type="hidden" name="farmer_signature_path" id="farmer_signature_path">
-
                         <div class="d-flex justify-content-between mt-2">
-                            <small class="text-muted fst-italic">*Tanda tangan di dalam kotak di atas</small>
-                            <button type="button" class="btn btn-sm btn-outline-danger" id="clear-signature">
-                                <i class="bi bi-eraser me-1"></i> Hapus TTD
+                            <small class="text-muted fst-italic">*TTD Petani di kotak ini</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="clear-signature-petani">
+                                <i class="bi bi-eraser me-1"></i> Hapus
                             </button>
                         </div>
+                        <p class="text-center fw-bold mt-2" id="display-petani-hadir">{{ $pond->farmer->name_of_farmer ?? '' }}</p>
                     </div>
+
+                    {{-- TTD INSPEKTUR --}}
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold d-block text-center required">Tanda Tangan Inspektur <span class="text-danger">*</span></label>
+                        <div class="border border-secondary rounded p-2 bg-light text-center" style="height: 200px;">
+                            <canvas id="signature-pad-inspektur" class="w-100 h-100" style="touch-action: none;"></canvas>
+                        </div>
+                        <input type="hidden" name="inspector_signature_path" id="inspector_signature_path">
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted fst-italic">*TTD Inspektur di kotak ini</small>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="clear-signature-inspektur">
+                                <i class="bi bi-eraser me-1"></i> Hapus
+                            </button>
+                        </div>
+                         <p class="text-center fw-bold mt-2">{{ auth()->user()->nama ?? 'Inspektur ATINA' }}</p>
+                    </div>
+
                 </div>
 
                 {{-- TOMBOL SUBMIT --}}
@@ -158,7 +178,7 @@
 </div>
 
 {{-- =================================================================== --}}
-{{-- SCRIPT SECTION --}}
+{{-- SCRIPT SECTION (DIUBAH) --}}
 {{-- =================================================================== --}}
 
 {{-- 1. Load Library Signature Pad --}}
@@ -169,47 +189,63 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // --- A. Inisialisasi Signature Pad ---
-        const canvas = document.getElementById('signature-pad');
-        // Pastikan canvas ada sebelum lanjut
-        if (!canvas) return;
 
-        const signaturePad = new SignaturePad(canvas, {
-            backgroundColor: 'rgba(255, 255, 255, 0)', // Transparan
-            penColor: 'rgb(0, 0, 0)'
+        // --- A. Inisialisasi Signature Pad (Sekarang ada 2) ---
+
+        // Setup TTD Petani
+        const canvasPetani = document.getElementById('signature-pad-petani');
+        const signaturePadPetani = new SignaturePad(canvasPetani, {
+            backgroundColor: 'rgba(255, 255, 255, 0)', penColor: 'rgb(0, 0, 0)'
         });
+        document.getElementById('clear-signature-petani').addEventListener('click', () => signaturePadPetani.clear());
 
-        // Fungsi agar canvas responsif saat layar diputar/di-resize
-        function resizeCanvas() {
-            const ratio =  Math.max(window.devicePixelRatio || 1, 1);
+        // Setup TTD Inspektur
+        const canvasInspektur = document.getElementById('signature-pad-inspektur');
+        const signaturePadInspektur = new SignaturePad(canvasInspektur, {
+            backgroundColor: 'rgba(255, 255, 255, 0)', penColor: 'rgb(0, 0, 0)'
+        });
+        document.getElementById('clear-signature-inspektur').addEventListener('click', () => signaturePadInspektur.clear());
+
+        // Fungsi agar canvas responsif
+        function resizeCanvas(canvas) {
+            if (!canvas) return;
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
             canvas.width = canvas.offsetWidth * ratio;
             canvas.height = canvas.offsetHeight * ratio;
             canvas.getContext("2d").scale(ratio, ratio);
-            // signaturePad.clear(); // Opsional: clear saat resize agar tinta tidak pecah
         }
-        window.addEventListener("resize", resizeCanvas);
-        resizeCanvas(); // Panggil sekali di awal
 
-        // Tombol Hapus TTD
-        document.getElementById('clear-signature').addEventListener('click', function () {
-            signaturePad.clear();
+        window.addEventListener("resize", () => {
+            resizeCanvas(canvasPetani);
+            resizeCanvas(canvasInspektur);
         });
+        resizeCanvas(canvasPetani);
+        resizeCanvas(canvasInspektur);
+
+        // Update nama petani di bawah TTD saat diketik
+        document.getElementById('petani_hadir').addEventListener('keyup', function(e) {
+            document.getElementById('display-petani-hadir').textContent = e.target.value;
+        });
+
 
         // --- B. Logika Submit Offline ---
         const form = document.getElementById('harvest-offline-form');
         const btnSimpan = document.getElementById('btn-simpan-pernyataan');
 
         form.addEventListener('submit', async function(e) {
-            // 1. CEGAT pengiriman form standar ke server
-            e.preventDefault();
+            e.preventDefault(); // 1. CEGAT pengiriman form
 
-            // 2. Validasi wajib: Tanda Tangan harus ada
-            if (signaturePad.isEmpty()) {
+            // 2. Validasi wajib (Sekarang ada 2 TTD)
+            if (signaturePadPetani.isEmpty()) {
                 alert("Mohon lengkapi Tanda Tangan Petani terlebih dahulu.");
                 return false;
             }
+            if (signaturePadInspektur.isEmpty()) {
+                alert("Mohon lengkapi Tanda Tangan Inspektur terlebih dahulu.");
+                return false;
+            }
 
-            // 3. Ubah tampilan tombol agar user tahu proses sedang berjalan
+            // 3. Ubah tampilan tombol
             const originalText = btnSimpan.innerHTML;
             btnSimpan.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
             btnSimpan.disabled = true;
@@ -218,35 +254,29 @@
                 // 4. Kumpulkan semua data dari form
                 const formData = new FormData(form);
                 let offlineData = {};
-                let qAnswers = {}; // Penampung khusus untuk jawaban 'q'
+                let qAnswers = {};
 
-                // --- LOGIKA PENGEPAKAN DATA ---
                 for (let [key, value] of formData.entries()) {
-                    // Cek apakah ini input pertanyaan (misal: q[1], q[2], dst)
                     if (key.startsWith('q[')) {
-                        // Ambil nomor pertanyaannya saja (angka di dalam kurung [])
                         let index = key.match(/\d+/)[0];
                         qAnswers[index] = value;
                     } else {
-                        // Data biasa (nomor_panen, pond_id, dll) masuk langsung
                         offlineData[key] = value;
                     }
                 }
-
-                // Masukkan objek jawaban 'qAnswers' ke dalam offlineData sebagai field 'q'
-                // Ini penting agar sesuai dengan validasi server: 'q' => 'required|array'
                 offlineData.q = qAnswers;
 
-                // 5. Tambahkan data Tanda Tangan (sebagai string Base64)
-                offlineData.farmer_signature_path = signaturePad.toDataURL('image/png');
+                // 5. Tambahkan data Tanda Tangan (Sekarang ada 2)
+                offlineData.farmer_signature_path = signaturePadPetani.toDataURL('image/png');
+                offlineData.inspector_signature_path = signaturePadInspektur.toDataURL('image/png'); // BARU
 
-                // 6. Tambahkan info tambahan untuk pelacakan
+                // 6. Tambahkan info tambahan
                 offlineData.status = 'pending_sync';
 
-                // 7. PANGGIL FUNGSI DARI db_harvest.js UNTUK SIMPAN KE INDEXEDDB
+                // 7. PANGGIL FUNGSI DARI db_harvest.js
                 await saveHarvestOffline(offlineData);
 
-                // 8. Sukses! Beri notifikasi dan redirect.
+                // 8. Sukses!
                 alert("✅ Data BERHASIL DISIMPAN di perangkat ini!\n\nData akan otomatis dikirim ke server saat Anda mendapatkan sinyal internet.");
                 window.location.href = "{{ route('harvest.ponds.index') }}";
 
@@ -254,8 +284,6 @@
                 // 9. Error handling
                 console.error("Gagal menyimpan offline:", error);
                 alert("❌ GAGAL menyimpan data. Memori perangkat mungkin penuh. Silakan coba lagi.");
-
-                // Kembalikan tombol ke kondisi semula
                 btnSimpan.innerHTML = originalText;
                 btnSimpan.disabled = false;
             }

@@ -96,6 +96,37 @@ class InspectionApprovalController extends Controller
         try {
             $pond = Pond::with('farmer')->findOrFail($inspection->pond_id);
 
+            $pondDataToUpdate = [];
+
+            // Definisikan pemetaan: [Nama_di_Form] => [Nama_Kolom_DB_Pond]
+            $pondFieldMap = [
+                'status_awal'   => 'registered_by_initials',
+                'total_luas'    => 'total_area',
+                'luas_efektif'  => 'effective_area',
+
+                // --- (Opsional) Kamu bisa tambahkan field lain dari Bagian 3 (Data Lahan) jika perlu ---
+                // 'jumlah_petakan'  => 'number_of_plots',
+                // 'status_lahan'    => 'legality_of_farm',
+                // 'legalitas_lahan' => 'land_legality',
+                // 'jenis_ijin'      => 'permit_type',
+                // 'pelanggaran'     => 'violation', // Pastikan nama kolom DB-nya benar
+                // 'sewa_dari'       => 'lease_start_date', // Pastikan nama kolom DB-nya benar
+                // 'sewa_sampai'     => 'lease_end_date', // Pastikan nama kolom DB-nya benar
+            ];
+
+            foreach ($pondFieldMap as $formField => $dbField) {
+                // Periksa apakah data ada di form hasil inspeksi
+                // DAN nilainya berbeda dari data asli di database
+                if (isset($formData[$formField]) && $pond->{$dbField} !== $formData[$formField]) {
+                    $pondDataToUpdate[$dbField] = $formData[$formField];
+                }
+            }
+
+            // Jika ada data yang perlu di-update, lakukan update ke model Pond
+            if (!empty($pondDataToUpdate)) {
+                $pond->update($pondDataToUpdate);
+            }
+            
             // BAGIAN 1: UPDATE DATA MASTER (POND & FARMER)
             if ($pond->farmer) {
                 $farmerDataToUpdate = [];

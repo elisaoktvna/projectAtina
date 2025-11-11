@@ -36,6 +36,7 @@ class Pond extends Model
         'farm_status',
         'legality_of_farm',
         'path_pdf',
+        'path_pdf_kesepakatan',
         'registration_date',
         'registered_by_initials',
         'activity_start_hour',

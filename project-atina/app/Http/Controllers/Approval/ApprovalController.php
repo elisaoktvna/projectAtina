@@ -96,6 +96,7 @@ class ApprovalController extends Controller
                     // 'code' => 'required|string|unique:ponds,code',
                     'farm_status' => 'nullable|string|in:active,inactive,other',
                     'registered_by_initials' => 'nullable|string|max:10',
+                    'ttd_approver' => 'nullable|string',
                 ]);
 
                 // 2. Update status pendaftaran
@@ -103,6 +104,7 @@ class ApprovalController extends Controller
                     'status' => 'approved',
                     'approved_by' => Auth::id(),
                     'approved_at' => now(),
+                    'ttd_approver' => $validatedApproval['ttd_approver'] ?? null, // Simpan TTD
                 ]);
 
                 // 3. Ambil data lengkap dari kolom JSON
@@ -255,6 +257,8 @@ class ApprovalController extends Controller
 
         if ($pond) {
            try {
+             $registration->refresh();
+
              $registration->load('inspector');
              $draftData = $registration->draft_data;
                 // 8. Siapkan semua data yang dibutuhkan untuk PDF
@@ -280,8 +284,71 @@ class ApprovalController extends Controller
                 $pond->update(['path_pdf' => $publicUrl]);
 
            } catch (\Exception $e) {
-              return redirect()->route('approval.index')->with('success', 'Pendaftaran berhasil disetujui, TETAPI gagal membuat file PDF: ' . $e->getMessage());
+              return redirect()->route('approval.index')->with('success', 'Pendaftaran berhasil disetujui, TETAPI gagal membuat file PDF: 1-9' . $e->getMessage());
            }
+
+           try {
+
+                // ===================================================
+                // ===== ⬇️ [PERBAIKAN TTD] ⬇️ =====
+                // ===================================================
+                // Fungsi kecil untuk konversi path /storage/file.png ke Base64
+                $convertPathToBase64 = function ($path) {
+                    if (empty($path) || !Str::startsWith($path, '/storage/')) {
+                        return null; // Bukan path atau kosong
+                    }
+                    // Ubah '/storage/signatures/file.png' -> 'signatures/file.png'
+                    $storagePath = Str::remove('/storage/', $path);
+
+                    if (!Storage::disk('public')->exists($storagePath)) {
+                        Log::warning('File TTD tidak ditemukan di: ' . $storagePath);
+                        return null; // File tidak ada
+                    }
+
+                    try {
+                        $fileContents = Storage::disk('public')->get($storagePath);
+                        $mimeType = Storage::disk('public')->mimeType($storagePath); // cth: 'image/png'
+                        return 'data:' . $mimeType . ';base64,' . base64_encode($fileContents);
+                    } catch (\Exception $e) {
+                        Log::error('Gagal konversi TTD ke Base64: ' . $e->getMessage());
+                        return null;
+                    }
+                };
+
+                // Ambil data TTD yang berupa path
+                $ttd_petambak_path = $draftData['ttd_petambak'] ?? null;
+                $ttd_istri_path = $draftData['ttd_istri'] ?? null;
+                $ttd_penjaga_path = $draftData['ttd_penjaga'] ?? null;
+
+                // Timpa data di $draftData dengan versi Base64
+                $draftData['ttd_petambak'] = $convertPathToBase64($ttd_petambak_path);
+                $draftData['ttd_istri'] = $convertPathToBase64($ttd_istri_path);
+                $draftData['ttd_penjaga'] = $convertPathToBase64($ttd_penjaga_path);
+
+                // ===================================================
+                // ===== ⬆️ [AKHIR PERBAIKAN TTD] ⬆️ =====
+                // ===================================================
+
+                $agreementPdfData = [
+                    'formData'     => $draftData, // $draftData SEKARANG berisi TTD Base64
+                    'registration' => $registration,
+                    'pond'         => $pond,
+                    'farmer'       => $farmer
+                ];
+
+                $pdfAgreement = PDF::loadView('inspektur.registration.kesepakatan-budidaya.pdf-kesepakatan.index', $agreementPdfData)
+                                    ->setPaper('a4', 'landscape'); // Setting landscape kamu sudah benar
+
+                $agreementFileName = 'kesepakatan-budidaya-' . $registration->reg . '.pdf';
+                $agreementPath = 'agreements/' . $agreementFileName;
+                Storage::disk('public')->put($agreementPath, $pdfAgreement->output());
+                $agreementUrl = Storage::url($agreementPath);
+                $pond->update(['path_pdf_kesepakatan' => $agreementUrl]);
+
+            } catch (\Exception $e) {
+                Log::error('Gagal membuat PDF Kesepakatan: ' . $e->getMessage());
+                return redirect()->route('approval.index')->with('success', 'Pendaftaran disetujui, PDF 1-9 dibuat, TETAPI gagal PDF Kesepakatan: ' . $e->getMessage());
+            }
         }
 
 
