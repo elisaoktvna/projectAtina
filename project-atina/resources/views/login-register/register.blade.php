@@ -71,7 +71,9 @@
                     </div>
 
                    <div class="col-12">
-                      <label for="yourEmail" class="form-label">Email</label>
+                      <label for="yourEmail" class="form-label">
+                        
+                      </label>
                       <div class="input-group has-validation">
                         <span class="input-group-text" id="inputGroupPrepend">@</span>
                         <input type="text" name="email" class="form-control" id="yourEmail" required>

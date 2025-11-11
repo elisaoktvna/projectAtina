@@ -29,7 +29,7 @@ class DashboardController extends Controller
                         'total_petani' => $regency->subdistricts->flatMap->villages->flatMap->ponds->pluck('petani_id')->unique()->count(),
                         'total_tambak' => $regency->subdistricts->flatMap->villages->flatMap->ponds->count(),
                         'total_area' => $regency->subdistricts->flatMap->villages->flatMap->ponds->sum('total_area'),
-                    ];
+                    ]; 
                 });
 
             return view('Inspektur.dashboard', compact(

@@ -26,18 +26,49 @@
             <i class="bi bi-database"></i> Data Kecamatan
         </div>
         <div class="card-body">
+            <form action="{{ route('kecamatan.index') }}" method="GET" class="row align-items-center mb-3 g-3">
 
-             <!-- Input Pencarian -->
-            <div class="row mb-3">
-                <div class="col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text">
-                        <i class="fas fa-search"></i>
-                    </span>
-                    <input type="text" id="searchKecamatan" class="form-control" placeholder="Ketik nama kecamatan">
-                </div>
-            </div>
-            </div>
+                    {{-- Kolom Pencarian --}}
+                    <div class="col-md-6 col-lg-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                            <input type="text" id="searchTable" name="subdistrict_name"
+                                value="{{ request('subdistrict_name') }}"
+                                class="form-control" placeholder="Cari berdasarkan nama kecamatan...">
+
+                            <button type="submit" class="btn btn-primary">Cari</button>
+
+                            {{-- Tombol Reset muncul hanya saat sedang melakukan pencarian --}}
+                            @if(request('subdistrict_name'))
+                                <a href="{{ route('kecamatan.index') }}" class="btn btn-secondary">Reset</a>
+                            @endif
+                        </div>
+                    </div>
+
+                    {{-- Dropdown Jumlah Data --}}
+                    <div class="col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                            <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                @foreach ([10, 25, 50, 100] as $size)
+                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                        {{ $size }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <label class="input-group-text bg-light">Data</label>
+                        </div>
+                    </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        <small class="text-muted">
+                            Menampilkan <strong>{{ $subdistricts->firstItem() }}</strong> - <strong>{{ $subdistricts->lastItem() }}</strong>
+                            dari <strong>{{ $subdistricts->total() }}</strong> data
+                        </small>
+                    </div>
+            </form>
+        </div>
 
             {{-- Tabel --}}
             <div class="table-responsive">
@@ -51,7 +82,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                            @forelse ($data as $index => $kec)
+                            @forelse ($subdistricts as $index => $kec)
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
 
@@ -99,17 +130,15 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <!-- Script Live Search -->
 <script>
-    document.getElementById("searchKecamatan").addEventListener("keyup", function() {
-        let input = this.value.toLowerCase();
-        let rows = document.querySelectorAll("#tabelKecamatan tbody tr");
+    const input = document.getElementById("searchTable"); // id input kamu di form
+    const rows = document.querySelectorAll("table tbody tr");
 
-        rows.forEach(function(row) {
-            let nama = row.querySelector(".nama-kecamatan")?.textContent.toLowerCase();
-            if (nama.includes(input)) {
-                row.style.display = "";
-            } else {
-                row.style.display = "none";
-            }
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const nama = row.cells[2]?.textContent.toLowerCase(); // kolom nama kecamatan
+            row.style.display = nama.includes(value) ? "" : "none";
         });
     });
 </script>
