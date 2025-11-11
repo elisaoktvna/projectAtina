@@ -28,7 +28,15 @@
         width: 100%;
         margin-bottom: 8px;
     }
-    .header-table td { border: 1px solid black; }
+    .bordered {
+            margin-top: -30px;
+            margin-bottom: 10px;
+        }
+        .bordered th,
+    .bordered td {
+        border: 1px solid #000;
+        padding: 4px;
+    }
     .signature { height: 100px; width: 100%; border: 1px solid #000; text-align: center; }
     table, tr, td { page-break-inside: avoid; }
 
@@ -59,19 +67,20 @@
 
     <!-- Header -->
     <div class="page-sheet">
-    <table class="header-table">
-        <tr>
-            <td style="width:18%; text-align:center; vertical-align:middle;">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width:70px; height:auto;">
-            </td>
-            <td style="width:82%; text-align:center; vertical-align:middle;">
-                <div class="title">
-                    KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER TRADE INDONESIA <br>
-                    WILAYAH SIDOARJO
-                </div>
-            </td>
-        </tr>
-    </table>
+<div>
+        <table class="bordered">
+            <tr>
+                <td style="width: 20%; text-align: center; vertical-align: middle; margin-top: 10px;">
+                    <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+                </td>
+                <td style="width: 80%; text-align: center; vertical-align: middle;">
+                    <div style="font-size: 16px; font-weight: bold;">KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER
+                        TRADE INDONESIA<br>
+                        WILAYAH SIDOARJO</div>
+                </td>
+            </tr>
+        </table>
+        </div>
 
     <!-- Table Tahap 7 -->
     <table>

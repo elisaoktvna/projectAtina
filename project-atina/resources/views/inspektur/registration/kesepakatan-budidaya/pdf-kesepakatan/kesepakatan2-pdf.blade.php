@@ -55,7 +55,7 @@
             line-height: 1.3;
         }
 
-         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; }
+         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; margin-bottom: -30px; }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
     .page-sheet {

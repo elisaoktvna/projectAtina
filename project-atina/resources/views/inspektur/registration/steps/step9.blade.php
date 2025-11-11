@@ -139,6 +139,8 @@
                             formtarget="_blank"
                             class="btn btn-info btn-sm">
                             Preview PDF
+                        {{-- <button type="button" class="btn btn-success me-2" id="btnPreview">
+                            <i class="bi bi-printer"></i> Cetak / Preview PDF --}}
                         </button>
                         <button type="button" class="btn btn-primary" id="btnNextToStep10"><i
                                 class="bi bi-check-circle-fill"></i> Lanjut ke Persetujuan</button>
