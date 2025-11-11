@@ -7,10 +7,20 @@ use Illuminate\Http\Request;
 
 class RegencyController extends Controller
 {
-    public function index()
+
+    public function index(Request $request)
     {
-        $regencies = Regency::all();
-        return view('Inspektur.regencies.index', compact('regencies'));
+        $query = Regency::query();
+
+        if ($request->filled('regency_name')) {
+            $query->where('regency_name', 'like', '%' . $request->regency_name . '%');
+        }
+
+        $perPage = $request->input('per_page', 10);
+        $regencies = $query->orderBy('regency_name', 'asc')->paginate($perPage);
+        $regencies->appends($request->all());
+
+        return view('inspektur.regencies.index', compact('regencies'));
     }
 
     public function create()
@@ -32,7 +42,7 @@ class RegencyController extends Controller
     public function edit($id)
     {
         $regency = Regency::findOrFail($id);
-        return view('Inspektur.regencies.edit', compact('regency'));
+        return view('inspektur.regencies.edit', compact('regency'));
     }
 
     public function update(Request $request, $id)
