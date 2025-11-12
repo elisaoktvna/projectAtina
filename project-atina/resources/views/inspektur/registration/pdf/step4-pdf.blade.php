@@ -151,12 +151,14 @@
                 </div>
                 <div style="text-align: center;">{{ $registration->inspector->nama ?? '-' }}</div>
             </td>
+
             <td style="width: 33.3%;">
                 Tanggal :
                 {{ !empty($draftData['tanggal_step4']) ? \Carbon\Carbon::parse($draftData['tanggal_step4'])->format('d F Y') : '-' }}<br><br>
                 Jam kunjungan : {{ $draftData['jam_mulai_step4'] ?? '-' }}&nbsp;s/d
                 &nbsp;{{ $draftData['jam_selesai_step4'] ?? '-' }}
             </td>
+
             <td style="width: 33.3%;">
                 Nama & tanda tangan pendega yang hadir:
                 <div style="text-align: center; margin-top: 10px; height: 70px;">
@@ -172,83 +174,88 @@
 
     {{-- 2. OPERASIONAL --}}
     <p style="font-weight: bold; margin-top:10px; margin-bottom: 5px;">2. Operasional</p>
-    <table class="step4-table" style="width: 100%; border-collapse: collapse; font-size: 13px;">
-        {{-- 🔹 Baris 1: Identitas Tambak --}}
-        <tr>
-            <td>Nama tambak: {{ $pond->name_of_farm ?? '-' }}</td>
-            <td>Kecamatan: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
-            <td>Desa: {{ $pond->village ?? '-' }}</td>
+    <table style="width: 100%; border-collapse: collapse; border: 1px solid #000; font-size: 13px; line-height: 1.4;">
+        <tr style="border-bottom: 1px solid #000;">
+            <td
+                style="padding: 8px 10px; width: 25%; border: none; border-left: 1px solid #000; vertical-align: middle;">
+                <div style="display: flex; align-items: center;">
+                    <strong style="width: 110px;">Nama tambak:</strong>
+                    <span style="flex: 1;">{{ $pond->name_of_farm ?? '-' }}</span>
+                </div>
+            </td>
+
+            <td style="padding: 8px 10px; width: 40%; border: none; vertical-align: middle;">
+                <div style="display: flex; align-items: center;">
+                    <strong style="width: 90px;">Kecamatan:</strong>
+                    <span style="flex: 1;">{{ $draftData['nama_kecamatan'] ?? '-' }}</span>
+                </div>
+            </td>
+
+            <td
+                style="padding: 8px 10px; width: 35%; border: none; border-right: 1px solid #000; vertical-align: middle;">
+                <div style="display: flex; align-items: center;">
+                    <strong style="width: 60px;">Desa:</strong>
+                    <span style="flex: 1;">{{ $pond->village->village_name ?? '-' }}</span>
+                </div>
+            </td>
         </tr>
 
-        {{-- 🔹 Baris 2: Data Pendega / Kwintalan --}}
         <tr>
-            <td colspan="3" style="font-family: 'Times New Roman', Times, serif;">
+            <td colspan="3" style="border: 1px solid #000; padding: 6px 8px; text-align: left;">
                 Nama, sejak kapan, dan kemampuan baca tulis dari:<br>
 
-                {{-- Pendega --}}
-                @if(!empty($draftData['nama_pendega']))
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; width: 100%;">
-                        <!-- Kiri: Nama -->
-                        <div style="flex: 1; text-align: left;">
-                            <span style="font-family: DejaVu Sans;">&#9745;</span>
-                            Pendega: {{ $draftData['nama_pendega'] ?? '-' }}
-                        </div>
+                @php
+                   $isPendegaChecked = isset($draftData['status_pekerja_step4']) && $draftData['status_pekerja_step4'] == 'pendega';
+                   $isKwintalanChecked = isset($draftData['status_pekerja_step4']) && $draftData['status_pekerja_step4'] == 'kwintalan';
+                @endphp
 
-                        <!-- Tengah: Sejak -->
-                        <div style="flex: 1; text-align: center;">
-                            Sejak {{ $draftData['sejak_pendega'] ?? '-' }}
-                        </div>
-
-                        <!-- Kanan: Bisa / Tidak -->
-                        <div style="flex: 1; text-align: right;">
-                            <span style="margin-right: 10px;">
-                                <span style="font-family: DejaVu Sans;">
-                                    {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
-                                </span> Bisa
-                            </span>
-                            <span>
-                                <span style="font-family: DejaVu Sans;">
-                                    {!! (isset($draftData['kemampuan_pendega']) && $draftData['kemampuan_pendega'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
-                                </span> Tidak
-                            </span>
-                        </div>
+                {{-- ✅ pendega --}}
+                @if($isPendegaChecked)
+                    <div style="margin-top: 6px;">
+                        <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
+                        Pendega:{{ $draftData['nama_pendega'] ?? '-' }}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        sejak:
+                        {{ $draftData['sejak_pendega'] ?? '-' }}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <span>
+                            <span style="font-family: DejaVu Sans; font-size: 14px;">
+                                {!! ($draftData['kemampuan_pendega'] ?? '') == 'bisa' ? '&#9745;' : '&#9744;' !!}
+                            </span> Bisa
+                        </span>
+                        &nbsp;
+                        <span>
+                            <span style="font-family: DejaVu Sans; font-size: 14px;">
+                                {!! ($draftData['kemampuan_pendega'] ?? '') == 'tidak' ? '&#9745;' : '&#9744;' !!}
+                            </span> Tidak
+                        </span>
                     </div>
                 @endif
 
-                {{-- Kwintalan --}}
-                @if(!empty($draftData['nama_kwintalan']))
-                    <div
-                        style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px; width: 100%;">
-                        <!-- Kiri: Nama -->
-                        <div style="flex: 1; text-align: left;">
-                            <span style="font-family: DejaVu Sans;">&#9745;</span>
-                            Kwintalan: {{ $draftData['nama_kwintalan'] ?? '-' }}
-                        </div>
-
-                        <!-- Tengah: Sejak -->
-                        <div style="flex: 1; text-align: center;">
-                            Sejak {{ $draftData['sejak_kwintalan'] ?? '-' }}
-                        </div>
-
-                        <!-- Kanan: Bisa / Tidak -->
-                        <div style="flex: 1; text-align: right;">
-                            <span style="margin-right: 10px;">
-                                <span style="font-family: DejaVu Sans;">
-                                    {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'bisa') ? '&#9745;' : '&#9744;' !!}
-                                </span> Bisa
-                            </span>
-                            <span>
-                                <span style="font-family: DejaVu Sans;">
-                                    {!! (isset($draftData['kemampuan_kwintalan']) && $draftData['kemampuan_kwintalan'] == 'tidak') ? '&#9745;' : '&#9744;' !!}
-                                </span> Tidak
-                            </span>
-                        </div>
+                {{-- ✅ kwintalan --}}
+                @if($isKwintalanChecked)
+                    <div style="margin-top: 6px;">
+                        <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
+                        kwintalan: {{ $draftData['nama_kwintalan'] ?? '-' }}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        sejak:
+                        {{ $draftData['sejak_kwintalan'] ?? '-' }}
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <span>
+                            <span style="font-family: DejaVu Sans; font-size: 14px;">
+                                {!! ($draftData['kemampuan_kwintalan'] ?? '') == 'bisa' ? '&#9745;' : '&#9744;' !!}
+                            </span> Bisa
+                        </span>
+                        &nbsp;
+                        <span>
+                            <span style="font-family: DejaVu Sans; font-size: 14px;">
+                                {!! ($draftData['kemampuan_kwintalan'] ?? '') == 'tidak' ? '&#9745;' : '&#9744;' !!}
+                            </span> Tidak
+                        </span>
                     </div>
                 @endif
             </td>
         </tr>
-
 
         {{-- 🔹 Baris 3: Bagi Hasil --}}
         <tr>
@@ -258,19 +265,20 @@
                 <div style="margin: 4px 0;">
                     <span style="margin-right: 40px;">dari:&nbsp;&nbsp;&nbsp;&nbsp;
                         <span style="font-family: DejaVu Sans;">
-                            {!! (!empty($draftData['jenis_pendapatan']) && trim(strtolower($draftData['jenis_pendapatan'])) === 'bersih') ? '&#9745;' : '&#9744;' !!}
+                            {{-- PERBAIKAN: Menggunakan $draftData['pendapatan'] --}}
+                            {!! (isset($draftData['pendapatan']) && trim(strtolower($draftData['pendapatan'])) === 'bersih') ? '&#9745;' : '&#9744;' !!}
                         </span>
                         <span style="margin-left: 5px;">Pendapatan bersih</span>
                     </span>
 
                     <span>
                         <span style="font-family: DejaVu Sans;">
-                            {!! (!empty($draftData['jenis_pendapatan']) && trim(strtolower($draftData['jenis_pendapatan'])) === 'kotor') ? '&#9745;' : '&#9744;' !!}
+                            {{-- PERBAIKAN: Menggunakan $draftData['pendapatan'] --}}
+                            {!! (isset($draftData['pendapatan']) && trim(strtolower($draftData['pendapatan'])) === 'kotor') ? '&#9745;' : '&#9744;' !!}
                         </span>
                         <span style="margin-left: 5px;">Pendapatan kotor</span>
                     </span>
                 </div>
-
                 <table
                     style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-top: 5px; font-size: 13px;">
                     <tr style="background-color: #f2f2f2; text-align: center;">
@@ -320,8 +328,6 @@
                         </tr>
                     @endif
                 </table>
-
-
             </td>
         </tr>
 
@@ -330,25 +336,26 @@
             <td style="width: 50%; vertical-align: top; font-family: 'Times New Roman', Times, serif;">
                 <b>Data lahan:</b><br>
 
-                {{-- ✅ Total Luas --}}
+                {{-- ✅ Total Luas: Centang jika nilai 'luas' ada --}}
                 <span style="font-family: DejaVu Sans;">
-                    {!! (!empty($draftData['centang_luas']) && $draftData['centang_luas'] == 'ya') ? '&#9745;' : '&#9744;' !!}
+                    {!! !empty($draftData['luas']) ? '&#9745;' : '&#9744;' !!}
                 </span>
                 <span style="margin-left: 5px;">
                     Total Luas: {{ $draftData['luas'] ?? '-' }} ha
                 </span><br>
 
-                {{-- ✅ Luas Efektif --}}
+                {{-- ✅ Luas Efektif: Centang jika nilai 'luas_efektif_ha' ada --}}
                 <span style="font-family: DejaVu Sans;">
-                    {!! (!empty($draftData['centang_luas_efektif']) && $draftData['centang_luas_efektif'] == 'ya') ? '&#9745;' : '&#9744;' !!}
+                    {!! !empty($draftData['luas_efektif_ha']) ? '&#9745;' : '&#9744;' !!}
                 </span>
                 <span style="margin-left: 5px;">
                     Luas Efektif: {{ $draftData['luas_efektif_ha'] ?? '-' }} ha
                 </span><br>
 
-                {{-- ✅ Jumlah Kedokan / Jalon / Gutekan --}}
+                {{-- ✅ Jumlah Kedokan / Jalon / Gutekan: Centang jika salah satu (kita pakai 'jumlah_kedokan') ada --}}
                 <span style="font-family: DejaVu Sans;">
-                    {!! (!empty($draftData['centang_kedokan']) && $draftData['centang_kedokan'] == 'ya') ? '&#9745;' : '&#9744;' !!}
+                    {{-- Kita cek jika minimal jumlah_kedokan atau jumlah_jalon terisi --}}
+                    {!! (!empty($draftData['jumlah_kedokan']) || !empty($draftData['jumlah_jalon']) || !empty($draftData['jumlah_gutekan'])) ? '&#9745;' : '&#9744;' !!}
                 </span>
                 <span style="margin-left: 5px;">
                     Jumlah Kedokan: {{ $draftData['jumlah_kedokan'] ?? '-' }} |
@@ -356,49 +363,53 @@
                     Gutekan: {{ $draftData['jumlah_gutekan'] ?? '-' }}
                 </span><br>
 
-                {{-- ✅ Lain-lain --}}
+                {{-- ✅ Lain-lain: Centang jika nilai 'lahan_lain_lain' ada --}}
                 <span style="font-family: DejaVu Sans;">
-                    {!! (!empty($draftData['centang_lahan_lain']) && $draftData['centang_lahan_lain'] == 'ya') ? '&#9745;' : '&#9744;' !!}
+                    {!! !empty($draftData['lahan_lain_lain']) ? '&#9745;' : '&#9744;' !!}
                 </span>
                 <span style="margin-left: 5px;">
                     Lain-lain (apa dan berapa): {{ $draftData['lahan_lain_lain'] ?? '-' }}
                 </span>
             </td>
 
-
             <td colspan="2" style="vertical-align: top; font-family: 'Times New Roman', Times, serif;">
                 <b>Sistem budidaya:</b><br>
 
-                {{-- Sekali tebar --}}
+                {{-- Logika ditampilkan HANYA jika salah satu opsi dipilih --}}
                 @if(isset($draftData['sistem_budidaya']))
-                    {{-- Pilihan: Sekali tebar sekali panen --}}
+
+                    {{-- Pilihan 1: Sekali tebar sekali panen --}}
                     @if($draftData['sistem_budidaya'] === 'sekali')
                         <div style="margin-top: 3px;">
                             <span style="font-family: DejaVu Sans;">&#9745;</span>
                             <span style="margin-left: 5px;">Sekali tebar sekali panen</span>
-                        </div>
-                    @else
-                        <div style="margin-top: 3px;">
-                            <span style="font-family: DejaVu Sans;">&#9744;</span>
-                            <span style="margin-left: 5px;">Sekali tebar sekali panen</span>
-                        </div>
-                    @endif
 
-                    {{-- Pilihan: Lain-lain --}}
-                    @if($draftData['sistem_budidaya'] === 'lain')
-                        <div style="margin-top: 3px;">
-                            <span style="font-family: DejaVu Sans;">&#9745;</span>
-                            <span style="margin-left: 5px;">Lain-lain</span>
-                            @if(!empty($draftData['sistem_budidaya_lain_ket']))
-                                <small style="margin-left: 22px;"><i>"{{ $draftData['sistem_budidaya_lain_ket'] }}"</i></small>
+                            {{-- Tampilkan Keterangan jika terisi --}}
+                            @if(!empty($draftData['sistem_budidaya_sekali_ket']))
+                                <br><br>
+                                    <b>Keterangan:</b><br> 
+                                    {{ $draftData['sistem_budidaya_sekali_ket'] }}
                             @endif
                         </div>
-                    @else
+
+                    {{-- Pilihan 2: Lain-lain --}}
+                    @elseif($draftData['sistem_budidaya'] === 'lain')
                         <div style="margin-top: 3px;">
-                            <span style="font-family: DejaVu Sans;">&#9744;</span>
-                            <span style="margin-left: 5px;">Lain-lain</span>
+                            <span style="font-family: DejaVu Sans;">&#9745;</span>
+                            <span style="margin-left: 5px;">Lain-lain, jelaskan (pakai no. Kedokan)</span>
+                            {{-- Tampilkan Keterangan Lain-lain (Wajib diisi jika ini dipilih) --}}
+                            @if(!empty($draftData['sistem_budidaya_lain_ket'])) <br><br>
+                                <b>Keterangan:</b><br>
+                                 {{ $draftData['sistem_budidaya_lain_ket'] }}</b>
+                            @else
+                                <br>
+                                    <b>Penjelasan:</b> [Keterangan Kosong]
+                            @endif
                         </div>
                     @endif
+                @else
+                    {{-- Jika tidak ada pilihan sama sekali (untuk fallback) --}}
+                    <div style="margin-top: 3px;">[Sistem Budidaya belum dipilih]</div>
                 @endif
             </td>
         </tr>
@@ -415,7 +426,7 @@
                         <span style="margin-left: 5px;">Disimpan sementara di box (bagaimana dan berapa lama)</span><br>
                         <span><br>
                             @if(!empty($draftData['penanganan_disimpan_sementara_ket']))
-                                <b>Keterangan</b><br>
+                                <b>Keterangan:</b><br>
                                 {{ $draftData['penanganan_disimpan_sementara_ket'] }}
                             @endif
                     </div>
@@ -437,7 +448,6 @@
                 @endif
             </td>
 
-
             <td colspan="2" style="vertical-align: top; font-family: 'Times New Roman', Times, serif;">
                 <b>Paska Panen:</b><br>
                 {{ !empty($draftData['cara_panen']) ? implode(', ', array_map('ucfirst', $draftData['cara_panen'])) : '-' }}
@@ -447,7 +457,6 @@
             </td>
         </tr>
     </table>
-
 
     <div class="footer">
         <table class="step4-table" width="100%">

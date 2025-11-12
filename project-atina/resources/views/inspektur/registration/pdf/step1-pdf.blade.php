@@ -1,6 +1,5 @@
 {{-- desain --}}
 <style>
-    /* CSS LENGKAP UNTUK STEP 1 SESUAI CONTOH ANDA */
     @page {
         margin: 15mm;
         size: A4;
@@ -29,8 +28,9 @@
         border: none !important;
     }
 
+    /* ✅ Hanya satu versi, hindari halaman kosong ganda */
     .page-break {
-        page-break-after: always;
+        page-break-before: always;
     }
 
     .center {
@@ -55,10 +55,6 @@
         bottom: -10mm;
         left: 0;
         right: 0;
-    }
-
-    .page-break {
-        page-break-before: always;
     }
 </style>
 
@@ -112,13 +108,13 @@
                     </tr>
                     <tr>
                         <td style="border: none;">Kabupaten</td>
-                        <td style="border: none;">: {{ $pond->regency ?? '-' }}</td>
+                        <td style="border: none;">: {{ $pond->regency->regency_name ?? '-' }}</td>
                         <td style="border: none;">Kecamatan</td>
                         <td style="border: none;">: {{ $draftData['nama_kecamatan'] ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td style="border: none;">Desa</td>
-                        <td colspan="3" style="border: none;">: {{ $pond->village ?? '-' }}</td>
+                        <td colspan="3" style="border: none;">: {{ $pond->village->village_name ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td style="border: none;">Status Kepemilikan</td>
@@ -299,52 +295,40 @@
         </table>
     </div>
 
-    {{-- ✅ Bagian Lampiran (Tampilkan hanya jika ada gambar valid) --}}
+    {{-- ✅ Setelah semua tabel utama --}}
     @php
-        $attachments = [];
-        if (!empty($draftData['form_attachments'])) {
-            foreach ($draftData['form_attachments'] as $att) {
-                if (!empty($att['base64'])) {
-                    $attachments[] = $att;
-                }
+    $attachments = [];
+    if (!empty($draftData['form_attachments'])) {
+        foreach ($draftData['form_attachments'] as $att) {
+            if (!empty($att['base64'])) {
+                $attachments[] = $att;
             }
         }
+    }
     @endphp
 
     @if(count($attachments) > 0)
-        <div class="page-break"></div>
-        <h3 style="text-align: center; margin-bottom: 20px;">Lampiran</h3>
+        <h3 style="text-align: center; margin-top: 25px; margin-bottom: 15px;">Lampiran</h3>
 
-        @php
-            $maxHeightPerPage = 270;
-            $currentHeight = 0;
+        @php 
+            // Bagi attachments menjadi kelompok (maksimal 4 foto per halaman)
+            $chunks = array_chunk($attachments, 4);
+            $totalChunks = count($chunks);
         @endphp
 
-        <div style="page-break-inside: avoid;">
-            @foreach($attachments as $index => $attachment)
-                @php
-                    $estimatedImageHeight = 90;
-                    $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran'));
-                @endphp
-
-                @if($currentHeight + $estimatedImageHeight > $maxHeightPerPage)
+        @foreach($chunks as $chunkIndex => $chunk)
+            {{-- Jika bukan halaman terakhir, tambahkan page break --}}
+            <div style="text-align: center; {{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
+                @foreach($chunk as $attachment)
+                    @php 
+                        $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
+                    @endphp
+                    <div style="margin-bottom: 25px; page-break-inside: avoid;">
+                        <p style="font-size: 14px; margin-bottom: 6px;"><b>{{ $title }}</b></p>
+                        <img src="{{ $attachment['base64'] }}" 
+                            style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
                     </div>
-                    <div class="page-break"></div>
-                    <h3 style="text-align: center; margin-bottom: 20px;">Lampiran (lanjutan)</h3>
-                    <div style="page-break-inside: avoid;">
-                        @php $currentHeight = 0; @endphp
-                @endif
-
-                <div style="text-align: center; margin-bottom: 10px; page-break-inside: avoid;">
-                    <p style="font-size: 14px; margin-bottom: 5px;"><b>{{ $title }}</b></p>
-                    <img src="{{ $attachment['base64'] }}"
-                        style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
-                </div>
-
-                @php $currentHeight += $estimatedImageHeight; @endphp
-            @endforeach
-        </div>
+                @endforeach
+            </div>
+        @endforeach
     @endif
-
-
-</div>
