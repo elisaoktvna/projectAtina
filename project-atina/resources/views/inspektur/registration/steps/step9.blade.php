@@ -7,7 +7,7 @@
 
            <form id="form-step9" method="POST" novalidate>
             @csrf
-             
+
 
                 {{-- Bagian Atas: Info Umum --}}
                 <div class="row g-3 mb-4">
@@ -141,9 +141,6 @@
     </div>
 
     {{-- ### SCRIPT SECTION ### --}}
-
-
-
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/idb.js') }}"></script>
@@ -569,7 +566,7 @@
                 const uploadBase64 = uploadHiddenInput.value;
                 formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
                 const query = new URLSearchParams(formData).toString();
-                window.open(`{{ route('registration.step9.preview') }}?${query}`, '_blank');
+                window.open(`{{ route('registration.previewPdf') }}?${query}`, '_blank');
             });
         });
     </script>

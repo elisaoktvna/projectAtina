@@ -9,9 +9,10 @@ use Illuminate\Http\Request;
 
 class VillagesController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $villages = Village::with('subdistrict')->get();
+        $perPage = $request->get('per_page', 10);
+        $villages = Village::with('subdistrict')->paginate($perPage);
         return view('Inspektur.villages.index', compact('villages'));
     }
 

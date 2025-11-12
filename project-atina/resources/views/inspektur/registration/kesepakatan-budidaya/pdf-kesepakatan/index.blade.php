@@ -10,7 +10,7 @@
     --}}
     <style>
         .page-sheet:last-child {
-            page-break-after: always;
+            page-break-after: avoid;
         }
     </style>
 </head>

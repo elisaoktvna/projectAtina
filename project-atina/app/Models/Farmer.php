@@ -10,9 +10,9 @@ class Farmer extends Model
     use HasFactory;
     protected $fillable = [
         'farmer_code',
-        'name_of_farmer',
-        'name_of_caretaker',
-        'assistant_of_farmer',
+        'name_of_farmer', //pengelola
+        'name_of_caretaker',  //pendega
+        'assistant_of_farmer', //anemer
         'telephone_number',
         'farm_location',
         'status',

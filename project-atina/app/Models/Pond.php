@@ -36,6 +36,7 @@ class Pond extends Model
         'farm_status',
         'legality_of_farm',
         'path_pdf',
+        'path_pdf_kesepakatan',
         'registration_date',
         'registered_by_initials',
         'activity_start_hour',
@@ -156,5 +157,17 @@ class Pond extends Model
     public function inspections()
     {
         return $this->hasMany(Inspection::class, 'pond_id');
+    }
+
+     public function latestInspection()
+    {
+        return $this->hasOne(Inspection::class, 'pond_id')->latestOfMany();
+    }
+
+    public function latestFinishedHarvest()
+    {
+        return $this->hasOne(HarvestMonitor::class, 'pond_id')
+                    ->where('status', 'harvested')
+                    ->latestOfMany('harvest_date');
     }
 }

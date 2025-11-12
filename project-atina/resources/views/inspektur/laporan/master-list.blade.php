@@ -1,7 +1,6 @@
 @extends('layout.inspektur.app')
 
 @section('content')
-
     <div class="container-fluid">
         {{-- Header --}}
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -17,47 +16,67 @@
                 <i class="bi bi-database"></i> Master List
             </div>
             <div class="card-body">
-                {{-- Search & Pagination Info --}}
-                <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row align-items-center mb-3 g-3">
 
-                    {{-- Kolom Pencarian --}}
-                    <div class="col-md-6 col-lg-5">
-                        <div class="input-group">
-                            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                            <input type="text" id="searchTable" name="code"
-                                value="{{ request('code') }}"
-                                class="form-control" placeholder="Cari berdasarkan Code...">
-                            <button type="submit" class="btn btn-primary">Cari</button>
-                            @if(request('code'))
-                                <a href="{{ route('laporan.masterlist.index') }}" class="btn btn-secondary">Reset</a>
-                            @endif
+                <!-- MODIFIKASI: Wrapper baru untuk menampung form dan tombol ekspor -->
+                <div class="row align-items-start mb-3 g-3">
+
+                    {{-- Kolom Form (Search & Per Page) --}}
+                    <div class="col-md-7 col-lg-8">
+                        <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row g-3">
+                            {{-- Kolom Pencarian --}}
+                            <!-- MODIFIKASI: Ukuran kolom diubah agar pas di dalam wrapper baru -->
+                            <div class="col-lg-7">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="searchTable" name="code" value="{{ request('code') }}"
+                                        class="form-control" placeholder="Cari berdasarkan Code...">
+                                    <button type="submit" class="btn btn-primary">Cari</button>
+                                    @if (request('code'))
+                                        <a href="{{ route('laporan.masterlist.index') }}"
+                                            class="btn btn-secondary">Reset</a>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Dropdown Jumlah Data --}}
+                            <!-- MODIFIKASI: Ukuran kolom diubah agar pas di dalam wrapper baru -->
+                            <div class="col-lg-5">
+                                <div class="input-group">
+                                    <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                                    <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                        @foreach ([10, 25, 50, 100] as $size)
+                                            <option value="{{ $size }}"
+                                                {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                                {{ $size }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label class="input-group-text bg-light">Data</label>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- BARU: Kolom untuk Tombol Ekspor -->
+                    <div class="col-md-5 col-lg-4 d-flex justify-content-md-end">
+                        <div class="btn-group">
+                            <a href="{{ route('laporan.exportExcel', request()->query()) }}" class="btn btn-success">
+                                <i class="bi bi-file-earmark-excel"></i> Export Excel
+                            </a>
+                            {{-- <a href="{{ route('laporan.exportPdf', request()->query()) }}" class="btn btn-danger">
+                                <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                            </a> --}}
                         </div>
                     </div>
+                </div>
 
-                    {{-- Dropdown Jumlah Data --}}
-                    <div class="col-md-3 col-lg-3">
-                        <div class="input-group">
-                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
-                            <select name="per_page" class="form-select" onchange="this.form.submit()">
-                                @foreach ([10, 25, 50, 100] as $size)
-                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
-                                        {{ $size }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <label class="input-group-text bg-light">Data</label>
-                        </div>
-                    </div>
-
-                    {{-- Info Pagination --}}
-                    <div class="col-md-3 col-lg-4 text-md-end text-center">
-                        <small class="text-muted">
-                            Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
-                            dari <strong>{{ $ponds->total() }}</strong> data
-                        </small>
-                    </div>
-                </form>
-
+                <!-- MODIFIKASI: Info Pagination dipindahkan ke barisnya sendiri agar rapi -->
+                <div class="text-md-end text-center mb-3">
+                    <small class="text-muted">
+                        Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
+                        dari <strong>{{ $ponds->total() }}</strong> data
+                    </small>
+                </div>
 
 
                 {{-- Table --}}
@@ -66,6 +85,7 @@
                         style="font-size: 12px;">
                         <thead class="text-center align-middle"
                             style="position: sticky; top:0; z-index:5; background:#f8f9fa; font-size:11px;">
+                            {{-- ... (Isi <thead> Anda tetap sama) ... --}}
                             <tr>
                                 <th rowspan="2">No</th>
                                 <th rowspan="2">Reg</th>
@@ -148,7 +168,7 @@
                                     <td class="text-center">{{ $ponds->firstItem() + $loop->index }}</td>
                                     <td>{{ $pond->registration->reg ?? '-' }}</td>
                                     <td>{{ $pond->code }}</td>
-                                    <td>{{ $pond->regency }}</td>
+                                    <td>{{ $pond->regency?->regency_name ?? '-' }}</td>
                                     <td>{{ $pond->name_of_farm }}</td>
                                     <td>{{ $pond->farmer->name_of_farmer ?? '-' }}</td>
                                     <td>{{ $pond->farmer->assistant_of_farmer ?? '-' }}</td>
@@ -168,7 +188,7 @@
                                     <td>{{ $pond->inspector->nama ?? '-' }}</td>
                                     <td>{{ $pond->legality_of_farm ?? '-' }}</td>
                                     <td class="text-center">-</td>
-                                    <td class="text-center">-</td>
+                                    <td>{{ $pond->registration->approved_at?->format('d-m-Y') ?? '-' }}</td>
                                     <td class="text-center">
                                         @if ($pond->farm_status == 'active')
                                             <span class="badge bg-success">Active</span>
@@ -181,18 +201,18 @@
                                     <td>{{ $pond->registration->approved_at?->format('d-m-Y') ?? '-' }}</td>
                                     <td>
                                         @php
-                                            // Buat array berisi bagian-bagian lokasi
+                                            // [REVISI] Ambil nama dari relasi, bukan properti lama
                                             $locationParts = [
-                                                $pond->village,
-                                                $pond->subdistrict?->subdistrict_name, // Gunakan null-safe operator
-                                                $pond->regency,
+                                                $pond->village?->village_name,
+                                                $pond->subdistrict?->subdistrict_name,
+                                                $pond->regency?->regency_name,
                                             ];
 
                                             // Hapus bagian yang kosong atau null
                                             $locationParts = array_filter($locationParts);
 
-                                            // Gabungkan dengan koma dan spasi
-                                            echo implode(', ', $locationParts);
+                                            // Gabungkan dengan koma, atau tampilkan '-' jika kosong
+                                            echo !empty($locationParts) ? implode(', ', $locationParts) : '-';
                                         @endphp
                                     </td>
 
@@ -225,7 +245,8 @@
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->date ?? '-' }}</td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->species ?? '-' }}</td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->type_of_stock ?? '-' }}</td>
-                                    <td class="text-center">{{ $pond->latestOtherSpeciesSeedSpread->total_release ?? '-' }}
+                                    <td class="text-center">
+                                        {{ $pond->latestOtherSpeciesSeedSpread->total_release ?? '-' }}
                                     </td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->name_of_supplier ?? '-' }}</td>
                                     <td class="text-center"><a href="#"
@@ -276,6 +297,10 @@
 
     <script>
         // Simple table search
+        // CATATAN: Script search ini hanya mencari di halaman yang tampil (client-side).
+        // Search 'code' Anda sudah ditangani oleh form (server-side), jadi
+        // Anda mungkin tidak memerlukan script ini, atau Anda ingin mengubahnya
+        // agar tidak konflik dengan 'name="code"'.
         document.getElementById("searchTable").addEventListener("keyup", function() {
             let input = this.value.toLowerCase();
             let rows = document.querySelectorAll("#tabelData tbody tr");

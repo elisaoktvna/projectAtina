@@ -1,4 +1,5 @@
 <style>
+    /* Style asli kamu, tidak diubah */
     body {
         font-family: "Times New Roman", Times, serif;
         font-size: 11px;
@@ -14,7 +15,7 @@
         font-size: 12px;
     }
     ul {
-        list-style-type: "∎ ";
+        list-style-type: "∎ "; /* dompdf mungkin tidak bisa render ini, 'disc' lebih aman */
         margin: 3px 0;
         padding-left: 15px;
     }
@@ -28,52 +29,62 @@
         width: 100%;
         margin-bottom: 8px;
     }
-    .header-table td { border: 1px solid black; }
-    .signature { height: 100px; width: 100%; border: 1px solid #000; text-align: center; }
-    table, tr, td { page-break-inside: avoid; }
+    .bordered {
+        margin-top: -30px;
+        margin-bottom: 10px;
+    }
+    .bordered th, .bordered td {
+        border: 1px solid #000;
+        padding: 4px;
+    }
 
-    /* BUG 2 DIPERBAIKI:
-      'position: fixed' DIHAPUS agar footer tidak menumpuk.
-    */
+    /* Ukuran box TTD dari kode kamu sebelumnya */
+    .signature-img {
+        width: 100%;
+        height: 90px;
+        object-fit: contain;
+    }
+    .signature-box-empty {
+        height: 90px;
+        color: #999;
+        font-style: italic;
+        text-align: center;
+        padding-top: 30px;
+        background-color: #f9f9f9;
+    }
+
+    table, tr, td, tbody { page-break-inside: avoid; }
+
+    /* [PERBAIKAN CSS 1] 'position: fixed' DIHAPUS agar footer tidak menumpuk */
     .footer-bottom {
-        position: fixed;
-        bottom: 10mm;
-        left: 0;
-        right: 0;
         width: 100%;
         margin-top: 15px; /* Memberi jarak dari konten di atasnya */
     }
     .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
 
-    /* BUG 3 DIPERBAIKI:
-      'always' diubah menjadi 'avoid' karena ini halaman terakhir.
-    */
+    /* [PERBAIKAN CSS 2] 'always' diubah menjadi 'avoid' */
     .page-sheet {
-        page-break-after: always;
-    }
-    .page-sheet:last-child {
         page-break-after: avoid;
     }
 </style>
 
-    <!-- Header -->
-    <div class="page-sheet">
-    <table class="header-table">
-        <tr>
-            <td style="width:18%; text-align:center; vertical-align:middle;">
-                <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width:70px; height:auto;">
-            </td>
-            <td style="width:82%; text-align:center; vertical-align:middle;">
-                <div class="title">
-                    KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER TRADE INDONESIA <br>
-                    WILAYAH SIDOARJO
-                </div>
-            </td>
-        </tr>
-    </table>
+<div class="page-sheet">
+    <div>
+        <table class="bordered">
+            <tr>
+                <td style="width: 20%; text-align: center; vertical-align: middle; margin-top: 10px;">
+                    <img src="{{ public_path('asset/img/logo-atina.png') }}" style="width: 80px; height: auto;">
+                </td>
+                <td style="width: 80%; text-align: center; vertical-align: middle;">
+                    <div style="font-size: 16px; font-weight: bold;">KESEPAKATAN STANDAR BUDIDAYA UDANG WINDU PT. ALTER
+                        TRADE INDONESIA<br>
+                        WILAYAH SIDOARJO</div>
+                </td>
+            </tr>
+        </table>
+    </div>
 
-    <!-- Table Tahap 7 -->
     <table>
         <thead>
             <tr class="center bold" style="background:#f2f2f2;">
@@ -87,7 +98,7 @@
         <tbody>
             {{-- Sub Tahap 6.5 --}}
             <tr>
-                <td class="center">6.5</td>
+                <td class="center bold">6.5</td>
                 <td class="bold">Training</td>
                 <td style="font-size: 12px">
                     Setiap pekerja mendapatkan training baik dari pemberi kerja atau pihak lain. Jenis training:
@@ -106,10 +117,9 @@
                     </ul>
                 </td>
             </tr>
-
             {{-- Sub Tahap 7 --}}
             <tr>
-                <td class="center">7</td>
+                <td class="center bold">7</td>
                 <td class="bold">Dokumen Kegiatan Budidaya</td>
                 <td>
                     Dokumentasi kegiatan budidaya tersimpan dan menunjukkan tanggung jawab sosial bagi masyarakat.
@@ -134,123 +144,130 @@
     <p style="margin-top:10px;">
         Demikian surat kesepakatan standar budidaya udang windu Ecoshrimp ini sudah dipahami, apabila terdapat pelanggaran dalam kesepakatan ini yang tidak diketahui oleh PT. ATINA petambak dengan sukarela menyampaikan dan menerima ketentuan dalam standar ini dan setiap tambak akan diinspeksi minimal 1 kali dalam setahun.
     </p>
-<table style="width: 100%; border: 1px solid black; border-collapse: collapse; font-size: 14px; margin-bottom: 10px;">
-    <tbody>
-        <tr style="height: 40px;">
-            {{-- Kolom 1 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Nama tambak:
-                {{-- HAPUS style="float: right;" --}}
-                {{-- Tambahkan &nbsp; (spasi) biar rapi --}}
-                <strong>&nbsp;{{ $data['nama_tambak'] ?? '' }}</strong>
-            </td>
 
-            {{-- Kolom 2 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Kode tambak:
-                <strong>&nbsp;{{ $data['kode_tambak'] ?? '' }}</strong>
-            </td>
+    {{-- ========================================================= --}}
+    {{-- ===== [PERBAIKAN] Tabel Detail Tambak (Variabel Diperbaiki) ===== --}}
+    {{-- ========================================================= --}}
+    <table style="width: 100%; border: 1px solid black; border-collapse: collapse; font-size: 11px; margin-bottom: 10px;">
+        <tbody>
+            <tr style="height: 35px;">
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Nama tambak:
+                    <strong>&nbsp;{{ $formData['nama_tambak'] ?? '...' }}</strong>
+                </td>
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Kode tambak:
+                    {{-- $pond didapat dari controller --}}
+                    <strong>&nbsp;{{ $pond->code ?? '...' }}</strong>
+                </td>
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Asisten petani:
+                    {{-- Kunci JSON dari Step 2 --}}
+                    <strong>&nbsp;{{ $formData['nama_anemer'] ?? '...' }}</strong>
+                </td>
+            </tr>
+            <tr style="height: 35px;">
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Pemilik / Pengelola:
+                     {{-- Kunci JSON dari Step 2 --}}
+                    <strong>&nbsp;{{ $formData['nama_petani'] ?? '...' }}</strong>
+                </td>
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Desa:
+                     {{-- Kunci JSON dari Step 1 --}}
+                    <strong>&nbsp;{{ $formData['desa'] ?? '...' }}</strong>
+                </td>
+                <td style="border: 1px solid black; padding: 5px; width: 33.3%;">
+                    Penjaga tambak:
+                     {{-- Kunci JSON dari Step 2 --}}
+                    <strong>&nbsp;{{ $formData['nama_pendega'] ?? '...' }}</strong>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    {{-- ========================================================= --}}
+    {{-- ================== AKHIR TABEL DETAIL =================== --}}
+    {{-- ========================================================= --}}
 
-            {{-- Kolom 3 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Asisten petani:
-                <strong>&nbsp;{{ $data['asisten_petani'] ?? '' }}</strong>
-            </td>
-        </tr>
 
-        <tr style="height: 40px;">
-            {{-- Kolom 1 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Pemilik / Pengelola:
-                <strong>&nbsp;{{ $data['nama_pemilik'] ?? '' }}</strong>
-            </td>
-
-            {{-- Kolom 2 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Desa:
-                <strong>&nbsp;{{ $data['desa'] ?? '' }}</strong>
-            </td>
-
-            {{-- Kolom 3 (33.3%) --}}
-            <td style="border: 1px solid black; padding: 6px; width: 33.3%;">
-                Penjaga tambak:
-                <strong>&nbsp;{{ $data['penjaga_tambak_detail'] ?? '' }}</strong>
-            </td>
-        </tr>
-    </tbody>
-</table>
-
-   <table>
+    {{-- ========================================================= --}}
+    {{-- ===== [PERBAIKAN] Tabel Tanda Tangan (Variabel Diperbaiki) ===== --}}
+    {{-- ========================================================= --}}
+    <table>
         <thead>
             <tr>
-                <th>PETAMBAK / PENGELOLA</th>
-                <th>ISTRI / KELUARGA PEREMPUAN<br><small><em>(Coret apabila tidak ada)</em></small></th>
-                <th>PENJAGA TAMBAK</th>
-                <th>PT. ALTER TRADE INDONESIA</th>
+                <th style="width: 25%;">PETAMBAK / PENGELOLA</th>
+                <th style="width: 25%;">ISTRI / KELUARGA PEREMPUAN<br><small><em>(Coret apabila tidak ada)</em></small></th>
+                <th style="width: 25%;">PENJAGA TAMBAK</th>
+                <th style="width: 25%;">PT. ALTER TRADE INDONESIA</th>
             </tr>
         </thead>
         <tbody>
-    {{-- Baris tanda tangan --}}
-    <tr class="ttd">
-        {{-- Petambak --}}
-        {{-- Saya tambahkan style="width: 25%; vertical-align: top;" --}}
-        <td style="width: 25%; vertical-align: top;">
-            @if(!empty($data['ttd_petambak']))
-                {{-- Saya tambahkan style di <img> agar ukurannya pas di dalam sel --}}
-                <img src="{{ $data['ttd_petambak'] }}" alt="TTD Petambak" style="width: 100%; max-height: 100px;">
-            @else
-                <span style="color:#999;">(Belum ada tanda tangan)</span>
-            @endif
-        </td>
+            {{-- Baris tanda tangan (Gambar) --}}
+            <tr style="height: 100px;">
+                <td style="width: 25%; vertical-align: top; padding: 5px;">
+                    @if (!empty($formData['ttd_petambak']))
+                        <img src="{{ $formData['ttd_petambak'] }}" alt="TTD Petambak" class="signature-img">
+                    @else
+                        <div class="signature-box-empty">(Belum ada tanda tangan)</div>
+                    @endif
+                </td>
+                <td style="width: 25%; vertical-align: top; padding: 5px;">
+                    @if (!empty($formData['ttd_istri']))
+                        <img src="{{ $formData['ttd_istri'] }}" alt="TTD Istri" class="signature-img">
+                    @else
+                        <div class="signature-box-empty">(Belum ada tanda tangan)</div>
+                    @endif
+                </td>
+                <td style="width: 25%; vertical-align: top; padding: 5px;">
+                    @if (!empty($formData['ttd_penjaga']))
+                        <img src="{{ $formData['ttd_penjaga'] }}" alt="TTD Penjaga" class="signature-img">
+                    @else
+                        <div class="signature-box-empty">(Belum ada tanda tangan)</div>
+                    @endif
+                </td>
+                <td style="width: 25%; vertical-align: top; padding: 5px;">
+                    {{-- Mengambil TTD dari $registration yang baru disimpan --}}
+                    @if (!empty($registration->ttd_approver))
+                        <img src="{{ $registration->ttd_approver }}" alt="TTD PT ATINA" class="signature-img">
+                    @else
+                        <div class="signature-box-empty" style="background: #e9f5ff; color: #0056b3;">
+                            (Diapprove secara digital)
+                        </div>
+                    @endif
+                </td>
+            </tr>
 
-        {{-- Istri --}}
-        <td style="width: 25%; vertical-align: top;">
-            @if(!empty($data['ttd_istri']))
-                <img src="{{ $data['ttd_istri'] }}" alt="TTD Istri" style="width: 100%; max-height: 100px;">
-            @else
-                <span style="color:#999;">(Belum ada tanda tangan)</span>
-            @endif
-        </td>
+            {{-- Baris Nama --}}
+            <tr style="height: 35px; vertical-align: bottom;">
+                <td style="width: 25%; padding: 5px;">Nama: <strong>{{ $formData['nama_petambak'] ?? '...' }}</strong></td>
+                <td style="width: 25%; padding: 5px;">Nama: <strong>{{ $formData['nama_istri'] ?? '...' }}</strong></td>
+                <td style="width: 25%; padding: 5px;">Nama: <strong>{{ $formData['nama_penjaga'] ?? '...' }}</strong></td>
+                <td style="width: 25%; padding: 5px;">Nama:
+                    {{-- Mengambil nama dari relasi approver --}}
+                    <strong>{{ $registration->approver->nama ?? 'Approver ATINA' }}</strong>
+                </td>
+            </tr>
 
-        {{-- Penjaga --}}
-        <td style="width: 25%; vertical-align: top;">
-            @if(!empty($data['ttd_penjaga']))
-                <img src="{{ $data['ttd_penjaga'] }}" alt="TTD Penjaga" style="width: 100%; max-height: 100px;">
-            @else
-                <span style="color:#999;">(Belum ada tanda tangan)</span>
-            @endif
-        </td>
-
-        {{-- PT ATI --}}
-        <td style="width: 25%; vertical-align: top;">
-            @if(!empty($data['ttd_pt']))
-                <img src="{{ $data['ttd_pt'] }}" alt="TTD PT ATI" style="width: 100%; max-height: 100px;">
-            @else
-                <span style="color:#999;">(Belum ada tanda tangan)</span>
-            @endif
-        </td>
-    </tr>
-
-    {{-- Baris Nama --}}
-    <tr>
-        {{-- Saya tambahkan style="width: 25%;" di semua sel nama --}}
-        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_petambak'] ?? '' }}</td>
-        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_istri'] ?? '' }}</td>
-        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_penjaga'] ?? '' }}</td>
-        <td class="nama" style="width: 25%;">Nama: {{ $data['nama_pt'] ?? 'Harry Yuli Susanto' }}</td>
-    </tr>
-
-    {{-- Baris Tanggal --}}
-    <tr>
-        {{-- Saya tambahkan style="width: 25%;" di semua sel tanggal --}}
-        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_petambak'] ?? '' }}</td>
-        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_istri'] ?? '' }}</td>
-        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_penjaga'] ?? '' }}</td>
-        <td class="tanggal" style="width: 25%;">Tanggal: {{ $data['tgl_pt'] ?? '' }}</td>
-    </tr>
-</tbody>
+            {{-- Baris Tanggal --}}
+            <tr style="height: 35px; vertical-align: bottom;">
+                <td style="width: 25%; padding: 5px;">Tanggal:
+                    {{-- Menambahkan format tanggal --}}
+                    <strong>{{ $formData['tgl_petambak'] ? \Carbon\Carbon::parse($formData['tgl_petambak'])->isoFormat('D MMM YYYY') : '...' }}</strong>
+                </td>
+                <td style="width: 25%; padding: 5px;">Tanggal:
+                    <strong>{{ $formData['tgl_istri'] ? \Carbon\Carbon::parse($formData['tgl_istri'])->isoFormat('D MMM YYYY') : '...' }}</strong>
+                </td>
+                <td style="width: 25%; padding: 5px;">Tanggal:
+                    <strong>{{ $formData['tgl_penjaga'] ? \Carbon\Carbon::parse($formData['tgl_penjaga'])->isoFormat('D MMM YYYY') : '...' }}</strong>
+                </td>
+                <td style="width: 25%; padding: 5px;">Tanggal:
+                    {{-- Mengambil tanggal approval --}}
+                    <strong>{{ $registration->approved_at ? $registration->approved_at->isoFormat('D MMM YYYY') : '...' }}</strong>
+                </td>
+            </tr>
+        </tbody>
     </table>
-
 
     <p style="margin-top:10px; font-size:11px;">
         <i>
@@ -261,15 +278,14 @@
         </i>
     </p>
 
-        {{-- footer --}}
-        <div class="footer-bottom">
+    {{-- footer (CSS sudah diperbaiki di atas) --}}
+    <div class="footer-bottom">
         <table>
             <tr>
                 <td style="width: 33.3%;">Dokumen No:INS.1KK.01.03</td>
                 <td style="text-align: center; width: 33.3%;">02 Januari 2023</td>
-                <td style="text-align: right" style="width: 33.3%;">Halaman 7 dari 7</td>
+                <td style="text-align: right; width: 33.3%;">Halaman 7 dari 7</td>
             </tr>
         </table>
     </div>
-    </div>
-
+</div>
