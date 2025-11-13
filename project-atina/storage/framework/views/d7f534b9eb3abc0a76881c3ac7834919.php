@@ -67,7 +67,7 @@
                                 <tr>
                                     <th>Tanggal</th>
                                     <th>Spesies</th>
-                                    <th>Jumlah Tebar (ekor)</th>
+                                    <th>Jumlah Tebar (R)</th>
                                     <th>Kedokan No.</th>
                                     <th>Beli Dari</th>
                                     <th>Keterangan</th>
@@ -456,7 +456,7 @@
             });
         });
 
-      
+
     </script>
 <?php $__env->stopSection(); ?>
 

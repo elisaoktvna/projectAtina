@@ -5,7 +5,7 @@
 
            <form id="form-step9" method="POST" novalidate>
             <?php echo csrf_field(); ?>
-             
+
 
                 
                 <div class="row g-3 mb-4">
@@ -139,9 +139,6 @@
     </div>
 
     
-
-
-
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="<?php echo e(asset('js/idb.js')); ?>"></script>
@@ -559,16 +556,7 @@
                         'error');
                 }
             });
-
-            document.getElementById("btnPreview").addEventListener("click", () => {
-                const form = document.querySelector("form");
-                const formData = new FormData(form);
-                const canvasBase64 = canvasHiddenInput.value;
-                const uploadBase64 = uploadHiddenInput.value;
-                formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
-                const query = new URLSearchParams(formData).toString();
-                window.open(`<?php echo e(route('registration.step9.preview')); ?>?${query}`, '_blank');
-            });
+            
         });
     </script>
 <?php $__env->stopSection(); ?>

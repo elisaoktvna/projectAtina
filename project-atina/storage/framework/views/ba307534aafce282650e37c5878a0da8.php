@@ -27,7 +27,7 @@
     <div class="col-md-3 mb-3">
         <div class="card shadow-sm border-0" style="background:#ff9800; color:white;">
             <div class="card-body">
-                <h4><?php echo e(number_format($totalLuas ?? 0)); ?> </h4>
+                <h4><?php echo e(number_format($totalKecamatan ?? 0)); ?> </h4>
                 <p class="mb-0">Total Kecamatan Terdaftar</p>
             </div>
         </div>
@@ -35,7 +35,7 @@
     <div class="col-md-3 mb-3">
         <div class="card shadow-sm border-0" style="background:#e91e63; color:white;">
             <div class="card-body">
-                <h4><?php echo e($totalProduksi ?? 0); ?></h4>
+                <h4><?php echo e($totalDesa ?? 0); ?></h4>
                 <p class="mb-0">Total Desa Terdaftar</p>
             </div>
         </div>
@@ -107,5 +107,85 @@
 </script>
 
 <?php $__env->stopSection(); ?>
+
+
+
+<?php $__env->startPush('scripts'); ?>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (navigator.onLine) {
+            console.log('ONLINE (dari Dashboard): Memulai pre-load semua halaman offline...');
+            preloadAllOfflinePages();
+        }
+    });
+
+    /**
+     * Fungsi untuk "memanaskan" cache (pre-loading).
+     */
+    function preloadAllOfflinePages() {
+
+        // 1. URL AMAN (Tidak butuh parameter)
+        const safeUrls = [
+            '<?php echo e(route("registration.step1.create")); ?>',
+            '<?php echo e(route("inspeksi.step1.create")); ?>',
+            '<?php echo e(route("inspeksi.index")); ?>',
+            '<?php echo e(route("harvest.ponds.index")); ?>',
+            '<?php echo e(route("registration.start")); ?>',
+            '<?php echo e(route("inspeksi.index")); ?>', // Dari error "no-response" sebelumnya
+
+            // --- 👇 INI PERBAIKAN UNTUK ERROR "idb is not defined" 👇 ---
+            '<?php echo e(route("registration.index")); ?>', // Memperbaiki error redirect
+            '/js/idb.js',
+            '/js/db_harvest.js',
+            '/js/sync_harvest.js',
+            '/js/idb-inspeksi.js'
+            // --- --------------------------------------------------- ---
+        ];
+
+        // 2. URL Registrasi (Butuh ?reg=PRELOAD)
+        const registrationUrls = [
+            '<?php echo e(route("registration.step2.create")); ?>',
+            '<?php echo e(route("registration.step3.create")); ?>',
+            '<?php echo e(route("registration.step4.create")); ?>',
+            '<?php echo e(route("registration.step5.create")); ?>',
+            '<?php echo e(route("registration.step6.create")); ?>',
+            '<?php echo e(route("registration.step7.create")); ?>',
+            '<?php echo e(route("registration.step8.create")); ?>',
+            '<?php echo e(route("registration.step9.create")); ?>',
+            '<?php echo e(route("registration.step10.create")); ?>',
+        ];
+
+        // 3. URL Inspeksi (Butuh param dummy)
+        const inspeksiUrls = [
+             '<?php echo e(route("inspeksi.step2.create")); ?>',
+             '<?php echo e(route("inspeksi.step3.create")); ?>'
+        ];
+
+        // --- Eksekusi Fetch (Tidak ada perubahan di sini) ---
+        const fetchOptions = { headers: { 'Accept': 'text/html' } };
+        const fetchOptionsJS = { }; // Opsi default untuk JS
+
+        // Eksekusi Fetch 1 (Aman)
+        safeUrls.forEach(url => {
+            // Kita bedakan opsinya jika itu file JS
+            const options = url.endsWith('.js') ? fetchOptionsJS : fetchOptions;
+            fetch(url, options)
+                .catch(err => console.warn(`[Preload Safe] Gagal memuat ${url}`, err));
+        });
+
+        // Eksekusi Fetch 2 (Registrasi)
+        registrationUrls.forEach(url => {
+            fetch(url + '?reg=PRELOAD', fetchOptions)
+                .catch(err => console.warn(`[Preload Reg] Gagal memuat ${url}`, err));
+        });
+
+        // Eksekusi Fetch 3 (Inspeksi)
+        inspeksiUrls.forEach(url => {
+            fetch(url + '?draft_id=PRELOAD', fetchOptions)
+                .catch(err => console.warn(`[Preload Inspeksi] Gagal memuat ${url}`, err));
+        });
+    }
+</script>
+<?php $__env->stopPush(); ?>
 
 <?php echo $__env->make('layout.inspektur.app', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\project\projectAtina\project-atina\resources\views/Inspektur/dashboard.blade.php ENDPATH**/ ?>

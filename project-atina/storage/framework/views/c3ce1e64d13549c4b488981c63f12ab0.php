@@ -105,7 +105,6 @@
         } else {
             btnDeleteAll.show(); // Tampilkan tombol Hapus Semua jika ada draft
             allDrafts.forEach(draft => {
-                // === PERBAIKAN: Tambahkan kembali logika untuk teks progres ===
                 let continueUrl = `<?php echo e(route('inspeksi.step1.create')); ?>?draft_id=${draft.id}`;
                 let progressText = "Tersimpan di: <strong>Step 1</strong>";
 
@@ -116,15 +115,13 @@
                     continueUrl = `<?php echo e(route('inspeksi.step2.create')); ?>?draft_id=${draft.id}`;
                     progressText = "Tersimpan di: <strong>Step 2</strong>";
                 }
-                // === AKHIR PERBAIKAN ===
 
+                // Variabel 'isComplete' dan 'statusBadge' masih dipertahankan untuk info visual
                 const isComplete = draft.step1_completed && draft.step2_completed;
                 const statusBadge = isComplete ? `<span class="badge bg-success">Siap Dikirim</span>` : `<span class="badge bg-warning text-dark">Belum Selesai</span>`;
-                const submitButtonHtml = isComplete ?
-                    `<button class="btn btn-success btn-sm btn-submit-draft" data-draft-id="${draft.id}" title="Kirim Laporan"><i class="bi bi-cloud-arrow-up"></i> Kirim</button>` :
-                    `<button class="btn btn-secondary btn-sm" disabled title="Selesaikan semua langkah terlebih dahulu"><i class="bi bi-cloud-arrow-up"></i> Kirim</button>`;
 
-                // === PERBAIKAN: Masukkan kembali 'progressText' ke dalam HTML card ===
+                // [DIHAPUS] Logika const submitButtonHtml telah dihapus dari sini
+
                 const draftCard = `
                     <div class="draft-card" id="draft-card-${draft.id}">
                         <div class="d-flex justify-content-between align-items-start mb-2">
@@ -139,8 +136,7 @@
                             <div class="d-flex gap-2">
                                 <button class="btn btn-outline-danger btn-sm btn-delete-draft" data-draft-id="${draft.id}" title="Hapus Draft Ini"><i class="bi bi-trash"></i></button>
                                 <a href="${continueUrl}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square"></i> Lanjutkan</a>
-                                ${submitButtonHtml}
-                            </div>
+                                </div>
                         </div>
                     </div>`;
                 container.append(draftCard);
@@ -148,13 +144,13 @@
         }
 
         // ========================================================
-        //  EVENT LISTENERS UNTUK AKSI HAPUS & KIRIM
+        //  EVENT LISTENERS UNTUK AKSI HAPUS
         // ========================================================
 
-        // Hapus satu draft
+        // [PERBAIKAN HAPUS SATU DRAFT]
         container.on('click', '.btn-delete-draft', async function() {
             const button = $(this);
-            const draftIdToDelete = button.data('draft-id');
+            const draftIdToDelete = button.attr('data-draft-id');
             const draftCard = $(`#draft-card-${draftIdToDelete}`);
 
             const result = await Swal.fire({
@@ -169,19 +165,33 @@
             });
 
             if (result.isConfirmed) {
-                await idbInspeksi.deleteData(storeName, draftIdToDelete);
-                draftCard.fadeOut(300, function() {
-                    $(this).remove();
-                    if (container.children().length === 0) {
-                        noDraftMessage.show();
-                        btnDeleteAll.hide();
-                    }
-                });
-                Swal.fire('Terhapus!', 'Draft telah dihapus.', 'success');
+                try {
+                    // Langkah 1: Hapus dari database
+                    await idbInspeksi.deleteData(storeName, draftIdToDelete);
+
+                    // Langkah 2: HANYA jika database berhasil, hapus UI dan beri notif sukses
+                    draftCard.fadeOut(300, function() {
+                        $(this).remove();
+                        if (container.children().length === 0) {
+                            noDraftMessage.show();
+                            btnDeleteAll.hide();
+                        }
+                    });
+                    Swal.fire('Terhapus!', 'Draft telah dihapus.', 'success');
+
+                } catch (error) {
+                    // Langkah 3: Jika database gagal, tampilkan error dan JANGAN HAPUS KARTU
+                    console.error("Gagal menghapus draf dari IDB:", error);
+                    Swal.fire(
+                        'Gagal!',
+                        'Terjadi kesalahan saat menghapus draf dari database lokal.',
+                        'error'
+                    );
+                }
             }
         });
 
-        // Hapus semua draft
+        // [PERBAIKAN HAPUS SEMUA DRAFT]
         btnDeleteAll.on('click', async function() {
             const result = await Swal.fire({
                 title: 'Hapus SEMUA Draft?',
@@ -195,94 +205,32 @@
             });
 
             if (result.isConfirmed) {
-                await idbInspeksi.clearStore(storeName);
-                container.fadeOut(300, function() {
-                    $(this).empty().show();
-                    noDraftMessage.show();
-                    btnDeleteAll.hide();
-                });
-                Swal.fire('Berhasil!', 'Semua draft telah dihapus.', 'success');
-            }
-        });
-
-            // Kirim draft (dengan auto-resolve id_pond dan pengiriman JSON)
-        container.on('click', '.btn-submit-draft', async function() {
-            const button = $(this);
-            const draftIdToSubmit = button.data('draft-id');
-
-            if (!navigator.onLine) {
-                Swal.fire('Offline', 'Anda masih offline. Harap terhubung ke internet untuk mengirim laporan.', 'warning');
-                return;
-            }
-
-            button.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Mengirim...');
-
-            let draftData = await idbInspeksi.restoreData(storeName, draftIdToSubmit) || {};
-
-            // Jika id_pond kosong, coba resolve otomatis dari identifier
-            if (!draftData.id_pond) {
-                if (draftData.identifier) {
-                    try {
-                        const lookup = await $.ajax({
-                            url: `<?php echo e(route('inspeksi.getPondDetails')); ?>`,
-                            type: 'GET',
-                            data: { identifier: draftData.identifier }
-                        });
-                        if (lookup && lookup.success && lookup.data && lookup.data.id) {
-                            draftData.id_pond = lookup.data.id;
-                            // update draf di IDB agar konsisten ke depannya
-                            await idbInspeksi.updateData(storeName, draftIdToSubmit, { id_pond: draftData.id_pond });
-                            console.debug('Auto-filled id_pond for draft', draftIdToSubmit, draftData.id_pond);
-                        } else {
-                            console.warn('Lookup gagal mengembalikan pond id untuk identifier', draftData.identifier);
-                        }
-                    } catch (e) {
-                        console.warn('Error saat lookup pond details:', e);
-                    }
-                } else {
-                    console.warn('Draft tidak memiliki identifier untuk melakukan lookup id_pond:', draftIdToSubmit);
-                }
-            }
-
-            // Debug payload
-            console.debug('Draft payload to send for', draftIdToSubmit, draftData);
-
-            try {
-                // helper fallback
-                const sendAsForm = async (url, dataObj) => {
-                    return $.ajax({ url, type: 'POST', data: dataObj, headers: { 'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>' } });
-                };
-
-                // Kirim sebagai JSON agar nested keys tidak ter-serialize salah
-                await $.ajax({
-                    url: `<?php echo e(route('inspeksi.store')); ?>`,
-                    type: 'POST',
-                    contentType: 'application/json; charset=utf-8',
-                    data: JSON.stringify(draftData),
-                    headers: { 'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>' }
-                });
-
-                // Jika sukses
-                await idbInspeksi.deleteData(storeName, draftIdToSubmit);
-                Swal.fire('Berhasil!', 'Laporan berhasil dikirim dan dihapus dari draft.', 'success')
-                    .then(() => location.reload());
-            } catch (err) {
-                console.error('Gagal mengirim draft (JSON):', err);
-                // coba fallback form-encoded
                 try {
-                    console.debug('Mencoba fallback form-encoded untuk draft', draftIdToSubmit);
-                    await sendAsForm(`<?php echo e(route('inspeksi.store')); ?>`, draftData);
-                    await idbInspeksi.deleteData(storeName, draftIdToSubmit);
-                    Swal.fire('Berhasil!', 'Laporan berhasil dikirim (fallback) dan dihapus dari draft.', 'success').then(() => location.reload());
-                } catch (fbErr) {
-                    console.error('Fallback gagal:', fbErr);
-                    let msg = 'Terjadi kesalahan saat menghubungi server.';
-                    if (fbErr && fbErr.responseJSON && fbErr.responseJSON.message) msg = fbErr.responseJSON.message;
-                    Swal.fire('Gagal!', msg, 'error');
-                    button.prop('disabled', false).html('<i class="bi bi-cloud-arrow-up"></i> Kirim');
+                    // Langkah 1: Hapus dari database
+                    await idbInspeksi.clearStore(storeName);
+
+                    // Langkah 2: HANYA jika database berhasil, bersihkan UI dan beri notif sukses
+                    container.fadeOut(300, function() {
+                        $(this).empty().show();
+                        noDraftMessage.show();
+                        btnDeleteAll.hide();
+                    });
+                    Swal.fire('Berhasil!', 'Semua draft telah dihapus.', 'success');
+
+                } catch (error) {
+                    // Langkah 3: Jika database gagal, tampilkan error
+                    console.error("Gagal membersihkan store IDB:", error);
+                    Swal.fire(
+                        'Gagal!',
+                        'Terjadi kesalahan saat menghapus semua draf.',
+                        'error'
+                    );
                 }
             }
         });
+
+        // [DIHAPUS] Seluruh event listener 'container.on('click', '.btn-submit-draft', ...)' telah dihapus.
+
     });
 </script>
 <?php $__env->stopPush(); ?>

@@ -52,7 +52,8 @@
                                                 <td><strong>Lokasi</strong></td>
                                                 <td>: Desa {{ $registration->draft_data['desa'] ?? 'N/A' }}, Kec.
                                                     {{ $registration->draft_data['nama_kecamatan'] ?? 'N/A' }},
-                                                    {{ $registration->draft_data['kabupaten'] ?? 'N/A' }}</td>
+                                                    {{ $registration->draft_data['kabupaten'] ?? 'N/A' }}
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Sejarah Lahan</strong></td>
@@ -286,8 +287,10 @@
                     {{-- end --}}
 
                     {{-- ======================= ITEM UNTUK STEP 3: RIWAYAT TAMBAK ======================= --}}
-                    {{-- ======================= ITEM UNTUK STEP 3: RIWAYAT TAMBAK & SUMBER BENUR ======================= --}}
-                    {{-- ======================= ITEM UNTUK STEP 3: RIWAYAT TAMBAK & OPERASIONAL ======================= --}}
+                    {{-- ======================= ITEM UNTUK STEP 3: RIWAYAT TAMBAK & SUMBER BENUR =======================
+                    --}}
+                    {{-- ======================= ITEM UNTUK STEP 3: RIWAYAT TAMBAK & OPERASIONAL =======================
+                    --}}
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingThree">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -306,8 +309,8 @@
                                         <strong>Inspektur:</strong>
                                         <p class="mb-1">{{ $registration->inspector->nama ?? 'N/A' }}</p>
                                         @if (!empty($registration->draft_data['ttd_inspektur']))
-                                            <img src="{{ $registration->draft_data['ttd_inspektur'] }}"
-                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Inspektur">
+                                            <img src="{{ $registration->draft_data['ttd_inspektur'] }}" class="img-thumbnail"
+                                                style="max-height: 120px;" alt="TTD Inspektur">
                                         @endif
                                     </div>
                                     <div class="col-md-4">
@@ -316,7 +319,8 @@
                                             {{ !empty($registration->draft_data['tanggal']) ? \Carbon\Carbon::parse($registration->draft_data['tanggal'])->format('d F Y') : 'N/A' }}
                                         </p>
                                         <p>Jam {{ $registration->draft_data['jam_mulai'] ?? '' }} s/d
-                                            {{ $registration->draft_data['jam_selesai'] ?? '' }}</p>
+                                            {{ $registration->draft_data['jam_selesai'] ?? '' }}
+                                        </p>
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pengelola:</strong>
@@ -330,7 +334,7 @@
                                 </div>
 
                                 {{-- Bagian 2: Operasional --}}
-                                <h4>2. Operasional</h4> 
+                                <h4>2. Operasional</h4>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-sm table-borderless">
@@ -491,8 +495,7 @@
                                         <p class="mb-1">{{ $registration->inspector->nama ?? 'N/A' }}</p>
                                         @if (!empty($registration->draft_data['ttd_inspektur_step4']))
                                             <img src="{{ $registration->draft_data['ttd_inspektur_step4'] }}"
-                                                class="img-thumbnail" style="max-height: 120px;"
-                                                alt="TTD Inspektur Step 4">
+                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Inspektur Step 4">
                                         @endif
                                     </div>
                                     <div class="col-md-4">
@@ -501,7 +504,8 @@
                                             {{ !empty($registration->draft_data['tanggal_step4']) ? \Carbon\Carbon::parse($registration->draft_data['tanggal_step4'])->format('d F Y') : 'N/A' }}
                                         </p>
                                         <p>Jam {{ $registration->draft_data['jam_mulai_step4'] ?? '' }} s/d
-                                            {{ $registration->draft_data['jam_selesai_step4'] ?? '' }}</p>
+                                            {{ $registration->draft_data['jam_selesai_step4'] ?? '' }}
+                                        </p>
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pendega:</strong>
@@ -509,8 +513,7 @@
                                         </p>
                                         @if (!empty($registration->draft_data['ttd_pendega_step4']))
                                             <img src="{{ $registration->draft_data['ttd_pendega_step4'] }}"
-                                                class="img-thumbnail" style="max-height: 120px;"
-                                                alt="TTD Pendega Step 4">
+                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Pendega Step 4">
                                         @endif
                                     </div>
                                 </div>
@@ -574,7 +577,8 @@
                                                 <td><strong>Jumlah Kedokan</strong></td>
                                                 <td>: {{ $registration->draft_data['jumlah_kedokan'] ?? 'N/A' }} kedokan,
                                                     {{ $registration->draft_data['jumlah_jalon'] ?? 'N/A' }} jalon,
-                                                    {{ $registration->draft_data['jumlah_gutekan'] ?? 'N/A' }} gutekan</td>
+                                                    {{ $registration->draft_data['jumlah_gutekan'] ?? 'N/A' }} gutekan
+                                                </td>
                                             </tr>
                                             @if (!empty($registration->draft_data['lahan_lain_lain']))
                                                 <tr>
@@ -633,7 +637,8 @@
 
                                 <hr>
                                 <h5 class="mt-3">Skema Bagi Hasil (dari
-                                    {{ ucfirst($registration->draft_data['pendapatan'] ?? '?') }})</h5>
+                                    {{ ucfirst($registration->draft_data['pendapatan'] ?? '?') }})
+                                </h5>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -678,7 +683,8 @@
                     </div>
                     {{-- end --}}
                     {{-- ======================= ITEM UNTUK STEP 5: DATA TEKNIS BUDIDAYA ======================= --}}
-                    {{-- ======================= ITEM UNTUK STEP 5: DATA TEKNIS BUDIDAYA (FIXED) ======================= --}}
+                    {{-- ======================= ITEM UNTUK STEP 5: DATA TEKNIS BUDIDAYA (FIXED) =======================
+                    --}}
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingFive">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -867,7 +873,8 @@
                     </div>
                     {{-- end --}}
                     {{-- ======================= ITEM UNTUK STEP 6: DATA PANEN DAN PASCA PANEN ======================= --}}
-                    {{-- ======================= ITEM UNTUK STEP 6: DATA PANEN DAN PASCA PANEN (FIXED) ======================= --}}
+                    {{-- ======================= ITEM UNTUK STEP 6: DATA PANEN DAN PASCA PANEN (FIXED)
+                    ======================= --}}
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingSix">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -1083,7 +1090,8 @@
 
                     {{-- end --}}
 
-                    {{-- ======================= ITEM UNTUK STEP 7: PENCATATAN, LINGKUNGAN & KEBERSIHAN ======================= --}}
+                    {{-- ======================= ITEM UNTUK STEP 7: PENCATATAN, LINGKUNGAN & KEBERSIHAN
+                    ======================= --}}
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingSeven">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -1249,7 +1257,8 @@
                     </div>
 
                     {{-- end --}}
-                    {{-- ======================= ITEM UNTUK STEP 8: GAMBAR TAMBAK & MEMO LAPORAN ======================= --}}
+                    {{-- ======================= ITEM UNTUK STEP 8: GAMBAR TAMBAK & MEMO LAPORAN =======================
+                    --}}
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingEight">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -1390,8 +1399,7 @@
 
             <div class="card-footer text-end bg-light">
                 {{-- 3. TOMBOL AKSI UTAMA --}}
-                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal"
-                    data-bs-target="#rejectModal">
+                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#rejectModal">
                     <i class="bi bi-x-circle me-2"></i> Tolak Pendaftaran
                 </button>
                 <a href="{{ route('approval.showApproveForm', $registration->id) }}" class="btn btn-success btn-lg">

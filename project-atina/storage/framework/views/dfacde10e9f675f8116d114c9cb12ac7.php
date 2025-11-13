@@ -16,7 +16,8 @@
                             <th>No</th>
                             <th>Kode Tambak</th>
                             <th>Nama Tambak</th>
-                            <th>Aksi</th>
+                            <th>PDF Pendaftaran</th>
+                            <th>PDF Kesepakatan budidaya</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -28,6 +29,12 @@
                                 <td class="text-center">
                                     
                                     <a href="<?php echo e(route('ponds.view-pdf', $pond->code)); ?>" class="btn btn-info btn-sm" target="_blank">
+                                        <i class="bi bi-file-earmark-pdf"></i> Lihat PDF
+                                    </a>
+                                </td>
+                                <td class="text-center">
+                                    
+                                    <a href="<?php echo e(route('ponds.view-pdf-budidaya', $pond->code)); ?>" class="btn btn-info btn-sm" target="_blank">
                                         <i class="bi bi-file-earmark-pdf"></i> Lihat PDF
                                     </a>
                                 </td>

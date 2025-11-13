@@ -52,7 +52,9 @@
                                                 <td><strong>Lokasi</strong></td>
                                                 <td>: Desa <?php echo e($registration->draft_data['desa'] ?? 'N/A'); ?>, Kec.
                                                     <?php echo e($registration->draft_data['nama_kecamatan'] ?? 'N/A'); ?>,
-                                                    <?php echo e($registration->draft_data['kabupaten'] ?? 'N/A'); ?></td>
+                                                    <?php echo e($registration->draft_data['kabupaten'] ?? 'N/A'); ?>
+
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td><strong>Sejarah Lahan</strong></td>
@@ -310,8 +312,8 @@
                                         <strong>Inspektur:</strong>
                                         <p class="mb-1"><?php echo e($registration->inspector->nama ?? 'N/A'); ?></p>
                                         <?php if(!empty($registration->draft_data['ttd_inspektur'])): ?>
-                                            <img src="<?php echo e($registration->draft_data['ttd_inspektur']); ?>"
-                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Inspektur">
+                                            <img src="<?php echo e($registration->draft_data['ttd_inspektur']); ?>" class="img-thumbnail"
+                                                style="max-height: 120px;" alt="TTD Inspektur">
                                         <?php endif; ?>
                                     </div>
                                     <div class="col-md-4">
@@ -321,7 +323,9 @@
 
                                         </p>
                                         <p>Jam <?php echo e($registration->draft_data['jam_mulai'] ?? ''); ?> s/d
-                                            <?php echo e($registration->draft_data['jam_selesai'] ?? ''); ?></p>
+                                            <?php echo e($registration->draft_data['jam_selesai'] ?? ''); ?>
+
+                                        </p>
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pengelola:</strong>
@@ -336,7 +340,7 @@
                                 </div>
 
                                 
-                                <h4>2. Operasional</h4> 
+                                <h4>2. Operasional</h4>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-sm table-borderless">
@@ -505,8 +509,7 @@
                                         <p class="mb-1"><?php echo e($registration->inspector->nama ?? 'N/A'); ?></p>
                                         <?php if(!empty($registration->draft_data['ttd_inspektur_step4'])): ?>
                                             <img src="<?php echo e($registration->draft_data['ttd_inspektur_step4']); ?>"
-                                                class="img-thumbnail" style="max-height: 120px;"
-                                                alt="TTD Inspektur Step 4">
+                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Inspektur Step 4">
                                         <?php endif; ?>
                                     </div>
                                     <div class="col-md-4">
@@ -516,7 +519,9 @@
 
                                         </p>
                                         <p>Jam <?php echo e($registration->draft_data['jam_mulai_step4'] ?? ''); ?> s/d
-                                            <?php echo e($registration->draft_data['jam_selesai_step4'] ?? ''); ?></p>
+                                            <?php echo e($registration->draft_data['jam_selesai_step4'] ?? ''); ?>
+
+                                        </p>
                                     </div>
                                     <div class="col-md-4">
                                         <strong>Dihadiri Oleh Pendega:</strong>
@@ -525,8 +530,7 @@
                                         </p>
                                         <?php if(!empty($registration->draft_data['ttd_pendega_step4'])): ?>
                                             <img src="<?php echo e($registration->draft_data['ttd_pendega_step4']); ?>"
-                                                class="img-thumbnail" style="max-height: 120px;"
-                                                alt="TTD Pendega Step 4">
+                                                class="img-thumbnail" style="max-height: 120px;" alt="TTD Pendega Step 4">
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -593,7 +597,8 @@
                                                 <td><strong>Jumlah Kedokan</strong></td>
                                                 <td>: <?php echo e($registration->draft_data['jumlah_kedokan'] ?? 'N/A'); ?> kedokan,
                                                     <?php echo e($registration->draft_data['jumlah_jalon'] ?? 'N/A'); ?> jalon,
-                                                    <?php echo e($registration->draft_data['jumlah_gutekan'] ?? 'N/A'); ?> gutekan</td>
+                                                    <?php echo e($registration->draft_data['jumlah_gutekan'] ?? 'N/A'); ?> gutekan
+                                                </td>
                                             </tr>
                                             <?php if(!empty($registration->draft_data['lahan_lain_lain'])): ?>
                                                 <tr>
@@ -656,7 +661,8 @@
 
                                 <hr>
                                 <h5 class="mt-3">Skema Bagi Hasil (dari
-                                    <?php echo e(ucfirst($registration->draft_data['pendapatan'] ?? '?')); ?>)</h5>
+                                    <?php echo e(ucfirst($registration->draft_data['pendapatan'] ?? '?')); ?>)
+                                </h5>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -1435,8 +1441,7 @@
 
             <div class="card-footer text-end bg-light">
                 
-                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal"
-                    data-bs-target="#rejectModal">
+                <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#rejectModal">
                     <i class="bi bi-x-circle me-2"></i> Tolak Pendaftaran
                 </button>
                 <a href="<?php echo e(route('approval.showApproveForm', $registration->id)); ?>" class="btn btn-success btn-lg">
