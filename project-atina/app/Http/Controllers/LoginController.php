@@ -20,16 +20,28 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->only('username', 'password');
+        // --- PERBAIKAN 1 ---
+        // Validasi request untuk email, bukan username.
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
 
-        if (Auth::attempt($credentials)) {
+        // --- PERBAIKAN 2 ---
+        // Ambil 'email' dari request, bukan 'username'.
+        $credentials = $request->only('email', 'password');
+
+        // Tambahkan $request->boolean('remember') untuk fungsionalitas "Remember me"
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
             return $this->redirectBasedOnRole(Auth::user());
         }
 
+        // --- PERBAIKAN 3 ---
+        // Kembalikan error ke field 'email', bukan 'username'.
         return back()->withErrors([
-            'username' => 'Username atau password salah.',
-        ]);
+            'email' => 'Email atau password salah.',
+        ])->withInput($request->only('email', 'remember')); // Kembalikan input email & remember
     }
 
     protected function redirectBasedOnRole($user)

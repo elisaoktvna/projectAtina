@@ -84,7 +84,6 @@
                             <th>Kecamatan</th>
                             <th>Desa</th>
                             <th>Total Area</th>
-                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -102,7 +101,7 @@
                                 <td>{{ $pond->subdistrict->subdistrict_name ?? '-' }}</td>
                                 <td>{{ $pond->village?->village_name ?? '-' }}</td>
                                 <td>{{ $pond->total_area }}</td>
-                                <td class="text-center">
+                                {{-- <td class="text-center">
                                     <a href="#" class="btn btn-sm btn-primary me-1">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
@@ -113,7 +112,7 @@
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
-                                </td>
+                                </td> --}}
                             </tr>
                         @empty
                             <tr>
