@@ -185,6 +185,9 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
         // Route untuk MEMPROSES penolakan
         Route::post('/{registration}/reject', [ApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [ApprovalController::class, 'search'])->name('search');
+
     });
 
 });
@@ -320,6 +323,8 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
         // Route untuk memproses penolakan
         // URL: /inspeksi-approval/123/reject
         Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [InspectionApprovalController::class, 'search'])->name('search');
     });
 });
 

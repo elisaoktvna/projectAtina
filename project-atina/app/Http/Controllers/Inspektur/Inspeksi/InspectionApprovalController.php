@@ -30,7 +30,7 @@ class InspectionApprovalController extends Controller
                                         ])
                                         ->latest()
                                         ->select('id', 'kode_inspeksi', 'pond_id', 'created_at')
-                                        ->get();
+                                        ->paginate(10); // ganti dari get() ke paginate()
 
         return view('inspektur.inspeksi.approval-inspeksi.index', ['inspections' => $pendingInspections]);
     }
@@ -126,7 +126,7 @@ class InspectionApprovalController extends Controller
             if (!empty($pondDataToUpdate)) {
                 $pond->update($pondDataToUpdate);
             }
-            
+
             // BAGIAN 1: UPDATE DATA MASTER (POND & FARMER)
             if ($pond->farmer) {
                 $farmerDataToUpdate = [];
@@ -319,4 +319,24 @@ class InspectionApprovalController extends Controller
 
         return array_merge($flatData, $nestedData);
     }
+
+    public function search(Request $request)
+    {
+        $keyword = $request->input('q', '');
+
+        $inspections = \App\Models\Inspection::with([
+            'inspector',
+            'pond:id,name_of_farm,farmer_id',
+            'pond.farmer:id,name_of_farmer'
+        ])
+        ->when($keyword !== '', function ($query) use ($keyword) {
+            $query->where('kode_inspeksi', 'like', "%{$keyword}%");
+        })
+        ->latest()
+        ->take(50)
+        ->get();
+
+        return response()->json($inspections);
+    }
+
 }
