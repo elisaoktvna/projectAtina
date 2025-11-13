@@ -58,7 +58,6 @@
 
     <h5>2. Operasional</h5>
     <table style="font-size:11px;">
-        {{-- Ini adalah layout baru dari file-mu, tapi dengan key dari controller --}}
         <tr>
             <td colspan="2" style="width:50%;">
                 Nama Tambak : {{ $form['name_of_farm'] ?? '-' }} <br>
@@ -137,13 +136,11 @@
             </tr>
         </thead>
         <tbody>
-            {{-- Ini menggunakan key yang benar: 'windu_data' --}}
             @php $winduData = array_filter($form['windu_data'] ?? [], 'array_filter'); @endphp
             @forelse($winduData as $row)
             <tr>
                 <td class="text-center">{{ $row['tanggal'] ?? '-' }}</td>
                 <td class="small-text">
-                    {{-- Ini menggunakan key yang benar: 'tipe_benur' dan 'umur_benur' --}}
                     <div>
                         [{{ $check($row['tipe_benur'] ?? null) }}] Benur (PL): {{ $row['umur_benur'] ?? '-' }}
                     </div>
@@ -155,7 +152,6 @@
                 <td class="text-center">{{ $row['kedokan'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['beli_dari'] ?? '-' }}</td>
                 <td class="small-text">
-                    {{-- Ini menggunakan key yang benar: 'keterangan' (array) --}}
                     @php $keterangan = $row['keterangan'] ?? []; @endphp
                     [{{ in_array('sudah', $keterangan) ? '✔' : ' ' }}] Sudah
                     [{{ in_array('rencana', $keterangan) ? '✔' : ' ' }}] Rencana <br>
@@ -186,7 +182,6 @@
             </tr>
         </thead>
         <tbody>
-            {{-- Ini menggunakan key yang benar: 'bandeng_data' --}}
             @php $bandengData = array_filter($form['bandeng_data'] ?? [], 'array_filter'); @endphp
             @forelse($bandengData as $row)
             <tr>
@@ -201,7 +196,6 @@
             <tr><td colspan="6" class="text-center">Tidak ada data tebar benih bandeng.</td></tr>
             @endforelse
 
-            {{-- Ini menggunakan key yang benar: 'lainnya_data' --}}
             @php $lainnyaData = array_filter($form['lainnya_data'] ?? [], 'array_filter'); @endphp
             @forelse($lainnyaData as $row)
             <tr>

@@ -38,13 +38,13 @@
     @endphp
 
     <div class="stepper" id="stepper" data-draft-id="{{ $draftId }}" data-active-index="{{ $activeIndex }}">
-        @foreach($steps as $i => $step)
-            @php
-                // Logika kelas dipindahkan sepenuhnya ke JavaScript untuk akurasi
-                $classes = ($i === $activeIndex) ? 'active' : '';
-            @endphp
 
-            <a href="#" data-route="{{ route($step['route']) }}" class="step {{ $classes }}">
+        {{-- ====================================================== --}}
+        {{-- KODE HTML YANG DIPERBAIKI (variabel $classes dihapus) --}}
+        {{-- ====================================================== --}}
+        @foreach($steps as $i => $step)
+            {{-- Logika kelas dipindahkan sepenuhnya ke JavaScript --}}
+            <a href="#" data-route="{{ route($step['route']) }}" class="step">
                 <div class="circle">{{ $i + 1 }}</div>
                 <p>{{ $step['label'] }}</p>
             </a>
@@ -72,6 +72,10 @@
              * Memperbarui UI stepper berdasarkan data draft yang tersimpan
              * @param {object|null} draftData - Objek draft dari IndexedDB
              */
+
+            // ======================================================
+            // KODE JAVASCRIPT YANG DIPERBAIKI (logika .active ditambah)
+            // ======================================================
             function updateStepperUI(draftData) {
                 if (!draftId) {
                     stepLinks.forEach((link, index) => {
@@ -86,15 +90,18 @@
                 const highestCompletedStepIndex = (draftData?.step2_completed ? 1 : (draftData?.step1_completed ? 0 : -1));
 
                 stepLinks.forEach((link, index) => {
-                    link.classList.remove('completed', 'disabled');
+                    // 1. Bersihkan SEMUA kelas status (termasuk 'active')
+                    link.classList.remove('completed', 'disabled', 'active');
                     const baseRoute = link.dataset.route;
 
-                    // Set status 'completed' untuk step sebelum yang aktif
+                    // 2. Tentukan status 'completed' ATAU 'active'
                     if (index < activeIndex) {
                         link.classList.add('completed');
+                    } else if (index === activeIndex) {
+                        link.classList.add('active'); // <-- INI PERBAIKANNYA
                     }
 
-                    // Tentukan apakah link bisa diklik: hanya jika indexnya <= step selesai + 1
+                    // 3. Tentukan apakah link bisa diklik: hanya jika indexnya <= step selesai + 1
                     if (index <= highestCompletedStepIndex + 1) {
                         link.href = `${baseRoute}?draft_id=${draftId}`;
                     } else {
@@ -125,5 +132,3 @@
         });
     </script>
 @endpush
-
-

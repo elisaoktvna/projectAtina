@@ -131,28 +131,36 @@ class InspectionApprovalController extends Controller
                  return redirect()->back()->with('error', 'Supervisor harus menandatangani terlebih dahulu sebelum Manager.');
             }
 
-            DB::beginTransaction();
+           DB::beginTransaction();
             try {
-                // 1. Simpan TTD Manager
-                $inspection->manager_id = $userId;
-                $inspection->manager_approved_at = now();
-                $inspection->ttd_manager = $signatureData;
-
-                // 2. Ambil data form
+                // 1. Ambil data form (perlu untuk finalizeInspectionData)
                 $flatFormData = $inspection->full_form_data;
                 $formData = $this->parseFlatFormData($flatFormData);
 
-                // 3. Jalankan logika penyimpanan data master (Update Farmer, Pond, dll)
+                // 2. Jalankan logika penyimpanan data master (Update Farmer, Pond, dll)
                 $this->finalizeInspectionData($inspection, $formData);
 
-                // 4. Jalankan logika generate PDF
+                // 3. Simpan TTD Manager & Ubah Status
+                $inspection->manager_id = $userId;
+                $inspection->manager_approved_at = now();
+                $inspection->ttd_manager = $signatureData;
+                $inspection->status = 'approved';
+
+                // 4. SIMPAN PERTAMA (SANGAT PENTING!)
+                // Ini menyimpan TTD Manager ke database SEBELUM PDF dibuat.
+                $inspection->save();
+
+                // 5. Generate PDF
+                // Sekarang, $inspection->refresh() di dalam generateFinalPdf()
+                // akan bisa mengambil TTD Manager yang baru saja disimpan.
                 $pdfPath = $this->generateFinalPdf($inspection, $formData);
 
-                // 5. Finalisasi status inspeksi
-                $inspection->status = 'approved';
+                // 6. SIMPAN KEDUA
+                // Simpan path PDF yang baru digenerate ke inspeksi.
                 $inspection->path_pdf = $pdfPath;
-                $inspection->save(); // Simpan semua perubahan (TTD & Status)
+                $inspection->save();
 
+                // 7. Selesai
                 DB::commit();
                 return redirect()->route('inspeksi.approval.index')->with('success', 'Laporan disetujui! Data master diperbarui dan PDF telah digenerate.');
 
