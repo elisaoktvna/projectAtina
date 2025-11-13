@@ -19,10 +19,17 @@ class PondController extends Controller
         // Query data dengan relasi
         $query = Pond::with(['farmer', 'regency', 'subdistrict', 'village', 'inspector', 'registration']);
 
-        // Jika ada pencarian berdasarkan code
-        if (!empty($search)) {
-            $query->where('code', 'like', '%' . $search . '%');
-        }
+            if (!empty($search)) {
+        $query->where(function ($q) use ($search) {
+            $q->where('code', 'like', "%{$search}%")
+              ->orWhere('name_of_farm', 'like', "%{$search}%")
+              ->orWhereHas('farmer', function ($farmerQuery) use ($search) {
+                  $farmerQuery->where('name_of_farmer', 'like', "%{$search}%")
+                              ->orWhere('assistant_of_farmer', 'like', "%{$search}%")
+                              ->orWhere('name_of_caretaker', 'like', "%{$search}%");
+              });
+        });
+    }
 
         // Pagination
         $ponds = $query->latest('created_at')->paginate($perPage);

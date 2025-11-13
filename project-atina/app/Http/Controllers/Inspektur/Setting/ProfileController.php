@@ -19,7 +19,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Memproses update profil (nama, username, foto).
+     * Memproses update profil (nama, username, email, foto).
      */
     public function updateProfile(Request $request)
     {
@@ -30,6 +30,8 @@ class ProfileController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             // Validasi username: harus unik, TAPI abaikan jika itu username dia sendiri
             'username' => ['required', 'string', 'max:255', Rule::unique('users')->ignore($user->id)],
+            // PERBAIKAN: Menambahkan validasi Email
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             // Validasi foto: opsional, harus gambar, maks 2MB
             'profile_picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ]);
@@ -37,6 +39,7 @@ class ProfileController extends Controller
         $dataToUpdate = [
             'nama' => $request->nama,
             'username' => $request->username,
+            'email' => $request->email, // <-- PERBAIKAN: Menambahkan email ke data update
         ];
 
         // 2. Cek jika ada file foto baru di-upload
@@ -48,7 +51,6 @@ class ProfileController extends Controller
             }
 
             // 4. Simpan foto baru dan dapatkan path-nya
-            // Ini akan menyimpan di: 'storage/app/public/profile-pictures'
             $path = $request->file('profile_picture')->store('profile-pictures', 'public');
             $dataToUpdate['profile_picture'] = $path;
         }
@@ -83,9 +85,7 @@ class ProfileController extends Controller
             'password' => Hash::make($request->password)
         ]);
 
-        // 2. Logout dari perangkat lain (OPSI 1)
-        // Ini akan menjaga sesi login saat ini tetap aktif, tapi mematikan sesi di tempat lain.
-        // Pastikan middleware \Illuminate\Session\Middleware\AuthenticateSession aktif di Kernel.php
+        // 2. Logout dari perangkat lain
         Auth::logoutOtherDevices($request->password);
 
         // 3. Kembalikan ke halaman profil dengan pesan sukses

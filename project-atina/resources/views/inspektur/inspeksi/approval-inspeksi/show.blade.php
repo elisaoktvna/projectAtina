@@ -7,23 +7,36 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h3 class="mb-0">Detail Persetujuan: {{ $inspection->kode_inspeksi }}</h3>
-            <p class="text-muted">Bandingkan data master dengan data hasil inspeksi. Perubahan ditandai dengan latar kuning.</p>
+            <p class="text-muted">Bandingkan data master dengan data hasil inspeksi. Perubahan ditandai kuning.</p>
         </div>
         <a href="{{ route('inspeksi.approval.index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar
         </a>
     </div>
 
-    {{-- NOTIFIKASI ERROR JIKA ADA --}}
+    {{-- NOTIFIKASI --}}
+    @if (session('success'))
+        <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+    @endif
     @if (session('error'))
+        <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+    @endif
+     @if ($errors->any())
         <div class="alert alert-danger" role="alert">
-            {{ session('error') }}
+            <h5 class="alert-heading">Validasi Gagal!</h5>
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
     <hr>
 
-    {{-- KARTU PERBANDINGAN DATA UTAMA --}}
+    {{-- ====================================================== --}}
+    {{-- KARTU PERBANDINGAN DATA UTAMA (DENGAN TAMBAHAN KOLOM) --}}
+    {{-- ====================================================== --}}
     <div class="card mb-4">
         <div class="card-header">
             <h5><i class="fas fa-exchange-alt me-2"></i>Perbandingan Data Utama</h5>
@@ -42,6 +55,14 @@
                         <dd class="col-sm-7">{{ $originalPond->farmer->assistant_of_farmer ?? 'N/A' }}</dd>
                         <dt class="col-sm-5">Nama Tambak</dt>
                         <dd class="col-sm-7">{{ $originalPond->name_of_farm ?? 'N/A' }}</dd>
+
+                        {{-- (BARU) Kolom Tambahan --}}
+                        <dt class="col-sm-5">Status Awal</dt>
+                        <dd class="col-sm-7">{{ $originalPond->registered_by_initials ?? 'N/A' }}</dd>
+                        <dt class="col-sm-5">Total Area (Ha)</dt>
+                        <dd class="col-sm-7">{{ $originalPond->total_area ?? 'N/A' }}</dd>
+                        <dt class="col-sm-5">Effective Area (Ha)</dt>
+                        <dd class="col-sm-7">{{ $originalPond->effective_area ?? 'N/A' }}</dd>
                     </dl>
                 </div>
 
@@ -65,22 +86,34 @@
                         <dd class="col-sm-7 {{ compareAndHighlight($originalPond->name_of_farm, $form['name_of_farm'] ?? null) }}">
                             {{ $form['name_of_farm'] ?? 'Tidak diisi' }}
                         </dd>
+
+                        {{-- (BARU) Kolom Tambahan --}}
+                        <dt class="col-sm-5">Status Awal</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->registered_by_initials, $form['status_awal'] ?? null) }}">
+                            {{ $form['status_awal'] ?? 'Tidak diisi' }}
+                        </dd>
+                        <dt class="col-sm-5">Total Area (Ha)</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->total_area, $form['total_luas'] ?? null) }}">
+                            {{ $form['total_luas'] ?? 'Tidak diisi' }}
+                        </dd>
+                        <dt class="col-sm-5">Effective Area (Ha)</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->effective_area, $form['luas_efektif'] ?? null) }}">
+                            {{ $form['luas_efektif'] ?? 'Tidak diisi' }}
+                        </dd>
                     </dl>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- KARTU DATA TEBAR BENIH, PANEN, & BAHAN PENUNJANG BARU --}}
+    {{-- ====================================================== --}}
+    {{-- KARTU DATA TEBAR, PANEN, DLL (TETAP SAMA) --}}
+    {{-- ====================================================== --}}
     <div class="card mb-4">
         <div class="card-header">
             <h5><i class="fas fa-plus-circle me-2"></i>Data Baru yang Akan Ditambahkan (dari Step 1 & 2)</h5>
         </div>
         <div class="card-body">
-
-            {{-- =================================== --}}
-            {{-- SEKSI TEBAR BENIH (STEP 1)         --}}
-            {{-- =================================== --}}
 
             {{-- Bagian Udang Windu --}}
             @if($winduExists)
@@ -109,13 +142,8 @@
                                             @if(!empty($data['tipe_benur']) && !empty($data['umur_benur'])) Benur ({{ $data['umur_benur'] }}) @endif
                                             @if(!empty($data['tipe_gl']) && !empty($data['umur_gl'])) Gelondongan ({{ $data['umur_gl'] }}) @endif
                                         </td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (BARIS 121) --}}
-                                        {{-- ================================================ --}}
                                         @php $keterangan = $data['keterangan'] ?? null; @endphp
                                         <td>{{ is_array($keterangan) ? implode(', ', array_filter(\Illuminate\Support\Arr::flatten($keterangan))) : ($keterangan ?? '-') }}</td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -126,10 +154,10 @@
 
             {{-- Bagian Bandeng --}}
             @if($bandengExists)
-                 <h6 class="mt-3"><strong>2. Tebar Benih - Bandeng (Step 1)</strong></h6>
-                 <div class="table-responsive">
+                <h6 class="mt-3"><strong>2. Tebar Benih - Bandeng (Step 1)</strong></h6>
+                <div class="table-responsive">
                     <table class="table table-sm table-bordered mb-3">
-                        <thead class="table-light">
+                         <thead class="table-light">
                             <tr>
                                 <th>Tanggal</th>
                                 <th>Tipe</th>
@@ -148,13 +176,8 @@
                                         <td>{{ number_format((float)($data['jumlah_tebar'] ?? 0)) }}</td>
                                         <td>{{ $data['kedokan'] ?? '-' }}</td>
                                         <td>{{ $data['beli_dari'] ?? '-' }}</td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (TABEL BANDENG) --}}
-                                        {{-- ================================================ --}}
                                         @php $keterangan = $data['keterangan'] ?? null; @endphp
                                         <td>{{ is_array($keterangan) ? implode(', ', array_filter(\Illuminate\Support\Arr::flatten($keterangan))) : ($keterangan ?? '-') }}</td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -163,10 +186,10 @@
                 </div>
             @endif
 
-             {{-- Bagian Spesies Lain --}}
+            {{-- Bagian Spesies Lain --}}
             @if($lainnyaExists)
-                 <h6 class="mt-3"><strong>3. Tebar Benih - Spesies Lain (Step 1)</strong></h6>
-                 <div class="table-responsive">
+                <h6 class="mt-3"><strong>3. Tebar Benih - Spesies Lain (Step 1)</strong></h6>
+                <div class="table-responsive">
                     <table class="table table-sm table-bordered mb-3">
                         <thead class="table-light">
                             <tr>
@@ -187,13 +210,8 @@
                                         <td>{{ number_format((float)($data['jumlah_tebar'] ?? 0)) }}</td>
                                         <td>{{ $data['kedokan'] ?? '-' }}</td>
                                         <td>{{ $data['beli_dari'] ?? '-' }}</td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (TABEL LAINNYA) --}}
-                                        {{-- ================================================ --}}
                                         @php $keterangan = $data['keterangan'] ?? null; @endphp
                                         <td>{{ is_array($keterangan) ? implode(', ', array_filter(\Illuminate\Support\Arr::flatten($keterangan))) : ($keterangan ?? '-') }}</td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -201,10 +219,6 @@
                     </table>
                 </div>
             @endif
-
-            {{-- =================================== --}}
-            {{-- SEKSI PANEN & BAHAN (STEP 2)       --}}
-            {{-- =================================== --}}
 
             {{-- Bagian Panen Windu --}}
             @if($panenWinduExists)
@@ -230,10 +244,6 @@
                                         <td>{{ $data['total_panen'] ?? '0' }} kg</td>
                                         <td>{{ $data['petak'] ?? '-' }}</td>
                                         <td>{{ $data['pembeli'] ?? '-' }}</td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (TABEL PANEN WINDU) --}}
-                                        {{-- ================================================ --}}
                                         <td>
                                             @php
                                                 $keterangan = $data['keterangan'] ?? null;
@@ -244,7 +254,6 @@
                                             {{ $keterangan ?? '' }}
                                             <small class="d-block">{{ $data['keterangan_text'] ?? '' }}</small>
                                         </td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -277,13 +286,8 @@
                                         <td>{{ $data['spesies'] ?? '-' }}</td>
                                         <td>{{ $data['petak_panen'] ?? '-' }}</td>
                                         <td>{{ $data['pembeli'] ?? '-' }}</td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (TABEL PANEN LAINNYA) --}}
-                                        {{-- ================================================ --}}
                                         @php $keterangan = $data['keterangan'] ?? null; @endphp
                                         <td>{{ is_array($keterangan) ? implode(', ', array_filter(\Illuminate\Support\Arr::flatten($keterangan))) : ($keterangan ?? '-') }}</td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -318,13 +322,8 @@
                                         <td>{{ $data['petak_pengguna'] ?? '-' }}</td>
                                         <td>{{ $data['kuantitas'] ?? '0' }} kg</td>
                                         <td>{{ $data['asal_beli'] ?? '-' }}</td>
-
-                                        {{-- ================================================ --}}
-                                        {{-- PERBAIKAN FINAL (TABEL BAHAN PENUNJANG) --}}
-                                        {{-- ================================================ --}}
                                         @php $keterangan = $data['keterangan'] ?? null; @endphp
                                         <td>{{ is_array($keterangan) ? implode(', ', array_filter(\Illuminate\Support\Arr::flatten($keterangan))) : ($keterangan ?? '-') }}</td>
-
                                     </tr>
                                 @endif
                             @endforeach
@@ -332,7 +331,6 @@
                     </table>
                 </div>
             @endif
-
 
             {{-- Pesan jika tidak ada data baru sama sekali --}}
             @if(!$winduExists && !$bandengExists && !$lainnyaExists && !$panenWinduExists && !$panenLainnyaExists && !$bahanPenunjangExists)
@@ -343,91 +341,207 @@
 
     <hr>
 
-    {{-- KARTU AKSI --}}
+    {{-- ====================================================== --}}
+    {{-- KARTU AKSI (SESUAI LOGIKA JABATAN) --}}
+    {{-- ====================================================== --}}
     <div class="card">
         <div class="card-header">
             <h5><i class="fas fa-check-circle me-2"></i>Tindakan Persetujuan</h5>
         </div>
-        <div class="card-body text-center">
-            <p>Setelah meninjau perbandingan data, silakan setujui atau tolak laporan ini.</p>
-            <div class="d-flex justify-content-center gap-2">
+        <div class="card-body">
 
-                {{-- Form Setujui --}}
-                <form id="form-approve" action="{{ route('inspeksi.approval.approve', $inspection->id) }}" method="POST">
-                    @csrf
-                    <button type="submit" class="btn btn-success btn-lg">
-                        <i class="fas fa-check me-2"></i> Setujui & Perbarui Data
-                    </button>
-                </form>
-
-                {{-- Form Tolak --}}
-                <form id="form-reject" action="{{ route('inspeksi.approval.reject', $inspection->id) }}" method="POST">
-                    @csrf
-                    <button type"submit" class="btn btn-danger btn-lg">
-                        <i class="fas fa-times me-2"></i> Tolak Laporan
-                    </button>
-                </form>
+            {{-- TAMPILKAN TTD YANG SUDAH ADA --}}
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <h6>Tanda Tangan Supervisor:</h6>
+                    @if($inspection->ttd_supervisor)
+                        <div class="border p-2 text-center">
+                            <img src="{{ $inspection->ttd_supervisor }}" alt="TTD Supervisor" style="max-height: 100px; width: auto;">
+                            <p class="mb-0 mt-2">
+                                {{-- Gunakan relasi untuk ambil nama --}}
+                                <strong>{{ $inspection->supervisor->nama ?? 'Supervisor' }}</strong><br>
+                                <small>{{ $inspection->supervisor_approved_at->format('d M Y H:i') }}</small>
+                            </p>
+                        </div>
+                    @else
+                        <div class="border p-2 text-center text-muted" style="min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                            <span>(Belum ada TTD Supervisor)</span>
+                        </div>
+                    @endif
+                </div>
+                <div class="col-md-6">
+                    <h6>Tanda Tangan Manager:</h6>
+                    @if($inspection->ttd_manager)
+                        <div class="border p-2 text-center">
+                            <img src="{{ $inspection->ttd_manager }}" alt="TTD Manager" style="max-height: 100px; width: auto;">
+                            <p class="mb-0 mt-2">
+                                <strong>{{ $inspection->manager->nama ?? 'Manager' }}</strong><br>
+                                <small>{{ $inspection->manager_approved_at->format('d M Y H:i') }}</small>
+                            </p>
+                        </div>
+                    @else
+                        <div class="border p-2 text-center text-muted" style="min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                            <span>(Belum ada TTD Manager)</span>
+                        </div>
+                    @endif
+                </div>
             </div>
+
+            <hr>
+
+            {{-- FORM AKSI PERSETUJUAN --}}
+            {{-- Hanya tampilkan form jika Manager (final approver) belum TTD --}}
+            @if(empty($inspection->ttd_manager))
+                <form id="form-approve" action="{{ route('inspeksi.approval.process', $inspection->id) }}" method="POST">
+                    @csrf
+                    <div class="row">
+                        {{-- Kolom TTD (Dropdown Peran Dihapus) --}}
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label"><b>Bubuhkan Tanda Tangan Anda:</b> <span class="text-danger">*</span></label>
+                                <div class="w-100 border" style="height: 200px; background: #fff;">
+                                    <canvas id="signature-pad-approval" class="signature-canvas"></canvas>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-warning mt-2" id="clear-signature">Hapus TTD</button>
+                                <input type="hidden" name="ttd_approval_data" id="ttd_approval_data">
+                            </div>
+                        </div>
+
+                        {{-- Kolom Tombol Aksi --}}
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check me-2"></i> Simpan Persetujuan
+                                </button>
+                            </div>
+                            <div class="alert alert-info mt-3">
+                                <small>
+                                    {{-- Teks info diubah untuk mencerminkan logika 'jabatan' --}}
+                                    Sistem akan mencatat tanda tangan Anda berdasarkan jabatan Anda
+                                    (<b>{{ auth()->user()->jabatan ?? 'N/A' }}</b>).
+                                    <ul>
+                                        <li>Jika Anda <b>Supervisor</b>, TTD akan disimpan.</li>
+                                        <li>Jika Anda <b>Manager</b>, laporan akan difinalisasi & PDF digenerate.</li>
+                                    </ul>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                {{-- Form Tolak (terpisah) --}}
+                <div class="text-center">
+                    <p class="mb-2">Atau, jika laporan ini perlu direvisi:</p>
+                    <form id="form-reject" action="{{ route('inspeksi.approval.reject', $inspection->id) }}" method="POST" class="d-inline-block">
+                        @csrf
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-times me-2"></i> Tolak Laporan
+                        </button>
+                    </form>
+                </div>
+
+            @else
+                <div class="alert alert-success text-center">
+                    <h5 class="alert-heading">Laporan Telah Disetujui</h5>
+                    <p class="mb-0">Laporan ini telah disetujui sepenuhnya oleh Supervisor dan Manager.</p>
+                </div>
+            @endif
         </div>
     </div>
 </div>
 @endsection
 
-{{-- Script untuk jQuery dan SweetAlert --}}
 @push('scripts')
-{{-- 1. Load jQuery (Wajib ada sebelum SweetAlert jika menggunakan $(document).ready) --}}
+{{-- Load Library --}}
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-{{-- 2. Load SweetAlert --}}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+<style>
+    .signature-canvas {
+        width: 100%;
+        height: 198px; /* Sedikit lebih kecil dari container */
+    }
+</style>
+
 <script>
     $(document).ready(function() {
-        // Intercept form persetujuan
-        $('#form-approve').on('submit', function(e) {
-            e.preventDefault(); // Hentikan pengiriman form
-            const form = this;
 
+        // ===================================
+        // INISIALISASI SIGNATURE PAD
+        // ===================================
+        const canvas = document.getElementById('signature-pad-approval');
+        let signaturePad = null;
+
+        if (canvas) {
+            // Logika untuk Hi-DPI screen
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            canvas.getContext("2d").scale(ratio, ratio);
+            signaturePad = new SignaturePad(canvas);
+        }
+
+        $('#clear-signature').on('click', function() {
+            if (signaturePad) {
+                signaturePad.clear();
+            }
+        });
+
+        // ===================================
+        // INTERCEPT FORM APPROVAL (LOGIKA JABATAN)
+        // ===================================
+        $('#form-approve').on('submit', function(e) {
+            e.preventDefault();
+            const form = this;
+            const ttdInput = $('#ttd_approval_data');
+
+            // Validasi: TTD tidak boleh kosong
+            if (signaturePad && signaturePad.isEmpty()) {
+                Swal.fire('Error', 'Tanda tangan tidak boleh kosong.', 'error');
+                return;
+            }
+            // Simpan data TTD Base64 ke hidden input
+            if (signaturePad) {
+                ttdInput.val(signaturePad.toDataURL("image/png"));
+            }
+
+            // Pesan konfirmasi yang lebih umum
             Swal.fire({
-                title: 'Setujui Laporan Ini?',
-                text: "Data master akan diperbarui dan data baru akan ditambahkan. Tindakan ini tidak dapat dibatalkan.",
+                title: 'Simpan Persetujuan?',
+                text: "Tanda tangan Anda akan direkam berdasarkan jabatan Anda. Lanjutkan?",
                 icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#28a745',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, Setujui!',
+                showCancelButton: true, confirmButtonColor: '#28a745',
+                cancelButtonColor: '#6c757d', confirmButtonText: 'Ya, Lanjutkan!',
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    // Tampilkan loading
                     Swal.fire({
-                        title: 'Memproses...',
-                        text: 'Harap tunggu, data sedang disimpan.',
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading()
-                        }
+                        title: 'Memproses...', text: 'Harap tunggu...',
+                        allowOutsideClick: false, didOpen: () => { Swal.showLoading() }
                     });
                     form.submit(); // Lanjutkan pengiriman form
                 }
             });
         });
 
-        // Intercept form penolakan
+        // ===================================
+        // INTERCEPT FORM REJECT (TETAP SAMA)
+        // ===================================
         $('#form-reject').on('submit', function(e) {
-            e.preventDefault(); // Hentikan pengiriman form
+            e.preventDefault();
             const form = this;
-
             Swal.fire({
                 title: 'TOLAK Laporan Ini?',
                 text: "Laporan akan ditandai sebagai 'rejected' dan tidak akan diproses.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, Tolak!',
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d', confirmButtonText: 'Ya, Tolak!',
                 cancelButtonText: 'Batal'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    form.submit(); // Lanjutkan pengiriman form
+                    form.submit();
                 }
             });
         });

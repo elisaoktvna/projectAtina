@@ -28,6 +28,7 @@ use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
+use App\Http\Controllers\Inspektur\Pengguna\PasswordResetController;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
 use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
@@ -64,6 +65,20 @@ Route::middleware(['guest'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/inspektur', [DashboardController::class, 'index'])->name('dashboard.inspektur');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::controller(PasswordResetController::class)->group(function () {
+
+    Route::get('forgot-password', 'showLinkRequestForm')->name('password.request');
+
+
+    Route::post('forgot-password', 'sendResetLinkEmail')->name('password.email');
+
+
+    Route::get('reset-password/{token}', 'showResetForm')->name('password.reset');
+
+    
+    Route::post('reset-password', 'resetPassword')->name('password.update');
 });
 
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
@@ -185,6 +200,9 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
         // Route untuk MEMPROSES penolakan
         Route::post('/{registration}/reject', [ApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [ApprovalController::class, 'search'])->name('search');
+
     });
 
 });
@@ -315,11 +333,13 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
         // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
         // URL: /inspeksi-approval/123/approve
-        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+        Route::post('/{inspection}/process', [InspectionApprovalController::class, 'processApproval'])->name('process');
 
         // Route untuk memproses penolakan
         // URL: /inspeksi-approval/123/reject
         Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [InspectionApprovalController::class, 'search'])->name('search');
     });
 });
 

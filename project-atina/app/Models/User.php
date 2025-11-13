@@ -20,7 +20,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'id_role', 'nama', 'username', 'password', 'profile_picture',
+        'id_role', 'nama', 'username', 'email','password', 'jabatan', 'profile_picture',
     ];
 
     /**

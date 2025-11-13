@@ -132,7 +132,7 @@
             '{{ route("inspeksi.index") }}',
             '{{ route("harvest.ponds.index") }}',
             '{{ route("registration.start") }}',
-            '{{ route("inspeksi.index") }}', // Dari error "no-response" sebelumnya
+             // Dari error "no-response" sebelumnya
 
             // --- 👇 INI PERBAIKAN UNTUK ERROR "idb is not defined" 👇 ---
             '{{ route("registration.index") }}', // Memperbaiki error redirect

@@ -1,4 +1,3 @@
-{{-- resources/views/auth/login.blade.php --}}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,11 +10,9 @@
   <link href="{{ asset('asset/img/atina.png') }}" rel="icon">
   <link href="{{ asset('asset/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
-  <!-- Google Fonts -->
   <link href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
 
-  <!-- Vendor CSS Files -->
   <link href="{{ asset('asset/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
   <link href="{{ asset('asset/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
   <link href="{{ asset('asset/vendor/boxicons/css/boxicons.min.css') }}" rel="stylesheet">
@@ -24,7 +21,6 @@
   <link href="{{ asset('asset/vendor/remixicon/remixicon.css') }}" rel="stylesheet">
   <link href="{{ asset('asset/vendor/simple-datatables/style.css') }}" rel="stylesheet">
 
-  <!-- Template Main CSS File -->
   <link href="{{ asset('asset/css/style.css') }}" rel="stylesheet">
 
   <style>
@@ -54,19 +50,17 @@
                 <a href="/" class="logo d-flex align-items-center w-auto">
                   <img src="{{ asset('asset/img/logoAtina.png') }}" alt="">
                 </a>
-              </div><!-- End Logo -->
-
-              <div class="card mb-3">
+              </div><div class="card mb-3">
                 <div class="card-body">
                   <div class="pt-4 pb-2">
                     <h5 class="card-title text-center pb-0 fs-4">Silahkan Login</h5>
-                    <p class="text-center small">Masukkan username & password untuk login</p>
+                    <p class="text-center small">Masukkan email & password untuk login</p>
                   </div>
 
-                  {{-- Error Message --}}
-                  @if($errors->any())
-                    <div class="alert alert-danger">
-                      {{ $errors->first() }}
+                  {{-- (BARU) Menampilkan pesan sukses setelah reset password --}}
+                  @if (session('status'))
+                    <div class="alert alert-success" role="alert">
+                        {{ session('status') }}
                     </div>
                   @endif
 
@@ -74,25 +68,37 @@
                     @csrf
 
                     <div class="col-12">
-                      <label for="yourUsername" class="form-label">Username</label>
+                      <label for="yourEmail" class="form-label">Email</label>
                       <div class="input-group has-validation">
-                        <input type="text" name="username" class="form-control" id="yourUsername" required value="{{ old('username') }}">
-                        <div class="invalid-feedback">Masukkan username.</div>
+                        <input type="email" name="email" class="form-control @error('email') is-invalid @enderror" id="yourEmail" required value="{{ old('email') }}">
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @else
+                            <div class="invalid-feedback">Masukkan email Anda.</div>
+                        @enderror
                       </div>
                     </div>
 
                     <div class="col-12">
-                      <label for="yourPassword" class="form-label">Password</label>
+                        {{-- (BARU) Menambahkan link Lupa Password di atas label --}}
+                        <div class="d-flex justify-content-between">
+                            <label for="yourPassword" class="form-label">Password</label>
+                            <a href="{{ route('password.request') }}" class="small">Lupa Password?</a>
+                        </div>
                       <div class="password-toggle">
-                        <input type="password" name="password" class="form-control" id="yourPassword" required>
+                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" id="yourPassword" required>
                         <i class="bi bi-eye toggle-eye" id="togglePassword"></i>
                       </div>
-                      <div class="invalid-feedback">Masukkan password!</div>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @else
+                            <div class="invalid-feedback">Masukkan password!</div>
+                        @enderror
                     </div>
 
                     <div class="col-12">
                       <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="remember" id="rememberMe">
+                        <input class="form-check-input" type="checkbox" name="remember" id="rememberMe" {{ old('remember') ? 'checked' : '' }}>
                         <label class="form-check-label" for="rememberMe">Remember me</label>
                       </div>
                     </div>
@@ -101,9 +107,7 @@
                       <button class="btn btn-primary w-100" type="submit">Login</button>
                     </div>
 
-                    <div class="col-12">
-                      <p class="small mb-0">Tidak punya akun? <a href="/register">Daftar Sekarang</a></p>
-                    </div>
+                    {{-- (Link register sudah dihapus sesuai permintaan Anda) --}}
                   </form>
                 </div>
               </div>
@@ -119,7 +123,6 @@
     <i class="bi bi-arrow-up-short"></i>
   </a>
 
-  <!-- Vendor JS Files -->
   <script src="{{ asset('asset/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ asset('asset/vendor/apexcharts/apexcharts.min.js') }}"></script>
   <script src="{{ asset('asset/vendor/chart.js/chart.umd.js') }}"></script>
@@ -135,12 +138,14 @@
     const togglePassword = document.getElementById('togglePassword');
     const passwordInput = document.getElementById('yourPassword');
 
-    togglePassword.addEventListener('click', function () {
-      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-      passwordInput.setAttribute('type', type);
-      this.classList.toggle('bi-eye');
-      this.classList.toggle('bi-eye-slash');
-    });
+    if(togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', function () {
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+          this.classList.toggle('bi-eye');
+          this.classList.toggle('bi-eye-slash');
+        });
+    }
   </script>
 </body>
 </html>

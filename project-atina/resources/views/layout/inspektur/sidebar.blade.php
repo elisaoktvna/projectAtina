@@ -44,11 +44,11 @@
                             <i class="bi bi-circle"></i><span>Pengguna</span>
                         </a>
                     </li>
-                    <li>
+                    {{-- <li>
                         <a href="/jabatan" class="nav-link {{ Request::is('jabatan') ? 'active' : '' }}">
                             <i class="bi bi-circle"></i><span>Jabatan</span>
                         </a>
-                    </li>
+                    </li> --}}
                     {{-- <li>
                         <a href="/setting_formulir" class="nav-link {{ Request::is('setting_formulir') ? 'active' : '' }}">
                             <i class="bi bi-circle"></i><span>Setting Formulir</span>

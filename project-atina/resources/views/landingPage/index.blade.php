@@ -60,6 +60,7 @@
   background-color: #083b4f;
 }
 
+
 </style>
 
 
@@ -87,6 +88,7 @@
         </form>
       </ul>
       </nav>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
     </div>
   </header>
 
