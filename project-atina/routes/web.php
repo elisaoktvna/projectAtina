@@ -329,10 +329,13 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 });
 
 // kesepakatan Standar2
+Route::get('/registration/step9/preview', [RegistrationController::class, 'previewStep9'])
+    ->name('registration.step9.preview');
+
 
 //route baru
-Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'preview'])
-    ->name('registration.previewPdf');
+// Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'preview'])
+//     ->name('registration.previewPdf');
 
 // monitoring panen
 Route::get('/monitoringpanen', [MonitoringPanenController::class, 'index'])->name('monitoringpanen.index');

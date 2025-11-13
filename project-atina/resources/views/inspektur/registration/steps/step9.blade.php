@@ -132,16 +132,6 @@
                         Kembali ke Step 8</button>
                     <div>
                         <button type="button" class="btn btn-danger me-2" id="btnReset">Reset</button>
-
-                        <button type="submit"
-                            formaction="{{ route('registration.previewPdf') }}"
-                            formmethod="POST"
-                            formtarget="_blank"
-                            class="btn btn-info btn-sm">
-                            Preview PDF
-                        {{-- <button type="button" class="btn btn-success me-2" id="btnPreview">
-                            <i class="bi bi-printer"></i> Cetak / Preview PDF --}}
-                        </button>
                         <button type="button" class="btn btn-primary" id="btnNextToStep10"><i
                                 class="bi bi-check-circle-fill"></i> Lanjut ke Persetujuan</button>
                     </div>
@@ -151,9 +141,6 @@
     </div>
 
     {{-- ### SCRIPT SECTION ### --}}
-
-
-
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/idb.js') }}"></script>
@@ -556,7 +543,7 @@
                         'warning');
                 }
 
-                // 3. INI BAGIAN BARUNYA: Pindah ke Step 10
+                // 10. INI BAGIAN BARUNYA: Pindah ke Step 10
                 try {
                     // Simpan data step 9 saat ini (sebagai 'completed')
                     await idb.saveDraft(currentReg, 'step9_completed', true, storeName);
