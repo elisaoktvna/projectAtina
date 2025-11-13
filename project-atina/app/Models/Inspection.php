@@ -25,6 +25,9 @@ class Inspection extends Model
         'supervisor_approved_at',
         'manager_id',
         'manager_approved_at',
+
+        'ttd_supervisor',
+        'ttd_manager',
     ];
 
     /**

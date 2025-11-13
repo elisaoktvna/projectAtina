@@ -13,6 +13,7 @@ use App\Http\Controllers\Approval\ApprovalController;
 use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
+use App\Http\Controllers\Inspektur\Setting\ProfileController;
 use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Inspektur\Registration\Step9Controller;
 use App\Http\Controllers\Inspektur\Inspeksi\InspectionController;
 use App\Http\Controllers\Inspektur\Laporan\SubdistrictController;
 use App\Http\Controllers\Inspektur\Registration\Step10Controller;
+use App\Http\Controllers\Inspektur\Pengguna\PasswordResetController;
 use App\Http\Controllers\Inspektur\Laporan\SupportingInputController;
 use App\Http\Controllers\Inspektur\kesepakatan\Kesepakatan1Controller;
 use App\Http\Controllers\Inspektur\Laporan\ShrimpSeedSpreadController;
@@ -63,6 +65,20 @@ Route::middleware(['guest'])->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/inspektur', [DashboardController::class, 'index'])->name('dashboard.inspektur');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+Route::controller(PasswordResetController::class)->group(function () {
+
+    Route::get('forgot-password', 'showLinkRequestForm')->name('password.request');
+
+
+    Route::post('forgot-password', 'sendResetLinkEmail')->name('password.email');
+
+
+    Route::get('reset-password/{token}', 'showResetForm')->name('password.reset');
+
+    
+    Route::post('reset-password', 'resetPassword')->name('password.update');
 });
 
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(function () {
@@ -184,6 +200,9 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
         // Route untuk MEMPROSES penolakan
         Route::post('/{registration}/reject', [ApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [ApprovalController::class, 'search'])->name('search');
+
     });
 
 });
@@ -213,6 +232,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
 
         // route export
         Route::get('/export/excel', [MasterListController::class, 'exportExcel'])->name('exportExcel');
+        Route::get('/pond/export-excel', [PondController::class, 'exportExcel'])->name('pond.exportExcel');
         Route::get('/export/pdf', [MasterListController::class, 'exportPdf'])->name('exportPdf');
     });
 });
@@ -223,6 +243,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
     Route::get('/lembar-kerja', [PercobaanController::class, 'index'])->name('ponds.index');
     // RUTE BARU: Untuk melihat PDF berdasarkan kode tambak
     Route::get('/ponds/{code}/pdf', [PercobaanController::class, 'viewPdf'])->name('ponds.view-pdf');
+    Route::get('/ponds/{code}/pdfbudidaya', [PercobaanController::class, 'viewPdfBudidaya'])->name('ponds.view-pdf-budidaya');
 
     Route::get('/lembar-kerja-inspeksi', [LembarKerjaInspeksiController::class, 'index'])->name('lembar-kerja.inspeksi.index');
     Route::get('/lembar-kerja-inspeksi/{pond}', [LembarKerjaInspeksiController::class, 'show'])->name('lembar-kerja.inspeksi.show');
@@ -312,19 +333,24 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved'])->group(fu
 
         // Route untuk memproses persetujuan (saat tombol 'Approve' diklik)
         // URL: /inspeksi-approval/123/approve
-        Route::post('/{inspection}/approve', [InspectionApprovalController::class, 'approve'])->name('approve');
+        Route::post('/{inspection}/process', [InspectionApprovalController::class, 'processApproval'])->name('process');
 
         // Route untuk memproses penolakan
         // URL: /inspeksi-approval/123/reject
         Route::post('/{inspection}/reject', [InspectionApprovalController::class, 'reject'])->name('reject');
+
+        Route::get('/search', [InspectionApprovalController::class, 'search'])->name('search');
     });
 });
 
 // kesepakatan Standar2
+Route::get('/registration/step9/preview', [RegistrationController::class, 'previewStep9'])
+    ->name('registration.step9.preview');
+
 
 //route baru
-Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'preview'])
-    ->name('registration.previewPdf');
+// Route::post('/registration/preview-pdf', [RegistrationPdfController::class, 'preview'])
+//     ->name('registration.previewPdf');
 
 // monitoring panen
 Route::get('/monitoringpanen', [MonitoringPanenController::class, 'index'])->name('monitoringpanen.index');
@@ -355,6 +381,19 @@ Route::prefix('harvest')->name('harvest.')->middleware(['auth'])->group(function
     Route::get('/master-data', [HarvestMonitorController::class, 'indexMaster'])->name('master.index');
 
     Route::get('/{harvest}/export-pdf', [HarvestMonitorController::class, 'exportPdf'])->name('export_pdf');
+});
+
+Route::middleware(['auth'])->group(function () {
+    // ...
+
+    // Rute untuk menampilkan halaman profil
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+
+    // Rute untuk memproses ganti password
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+    // Mungkin Anda juga butuh rute untuk update data profil (nama, foto)
+   Route::post('/profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
 });
 
 

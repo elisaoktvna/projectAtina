@@ -22,7 +22,6 @@ class FarmerController extends Controller
 
         // Ambil data dengan pagination
         $farmers = $query->latest('created_at')->paginate($perPage);
-        $farmers->appends($request->all());
 
         return view('inspektur.laporan.petani', compact('farmers'));
     }

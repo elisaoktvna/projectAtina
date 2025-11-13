@@ -1,6 +1,8 @@
 <style>
-    /* 🎨 CSS KHUSUS UNTUK STEP 9 (Versi Perbaikan Tanpa Garis Atas Footer) */
-    @page { margin: 15mm; }
+    /* 🎨 CSS KHUSUS UNTUK STEP 9 (Versi Fix Garis Atas Footer Tampil) */
+    @page {
+        margin: 15mm;
+    }
 
     body {
         font-family: "Times New Roman", serif;
@@ -14,18 +16,22 @@
         border-collapse: collapse;
         border: 1px solid #000;
     }
+
     .header-table td {
         border: 1px solid #000;
         padding: 6px;
     }
+
     .header-logo {
         width: 20%;
         text-align: center;
     }
+
     .header-logo img {
         width: 80px;
         height: auto;
     }
+
     .header-title {
         text-align: center;
         font-size: 19px;
@@ -38,6 +44,7 @@
         border-collapse: collapse;
         font-size: 13px;
     }
+
     .info-table td {
         padding: 3px 5px;
     }
@@ -61,6 +68,7 @@
         font-size: 13px;
         width: 65%;
     }
+
     .luas-table td {
         border: 1px solid #000;
         padding: 5px;
@@ -71,6 +79,7 @@
         top: 10px;
         right: 10px;
     }
+
     .compass img {
         width: 70px;
         height: auto;
@@ -82,39 +91,43 @@
         margin-top: 15px;
         font-size: 13px;
     }
+
     .footer-icons table {
         width: 100%;
         border-collapse: collapse;
     }
+
     .footer-icons td {
         padding: 2px 6px;
     }
 
+    /* ✅ FIX: Footer kembali bergaris penuh di bawah halaman */
     .footer-bottom {
         position: fixed;
-        bottom: -10mm;
+        bottom: 0;
+        /* dinaikkan agar tidak keluar margin cetak */
         left: 0;
         right: 0;
     }
+
     .footer-bottom table {
         width: 100%;
         border-collapse: collapse;
         font-size: 12px;
-        border-left: 1px solid #000;
-        border-right: 1px solid #000;
-        border-bottom: 1px solid #000;
-        border-top: none; /* ❌ hilangkan garis atas */
+        border: 1px solid #000;
+        /* tampilkan semua sisi */
     }
+
     .footer-bottom td {
-        border-left: 1px solid #000;
-        border-right: 1px solid #000;
-        border-top: none; /* ❌ hilangkan garis atas antar sel */
-        border-bottom: 1px solid #000;
+        border: 1px solid #000;
         padding: 4px;
     }
 
-    .text-right { text-align: right; }
+    .text-right {
+        text-align: right;
+    }
 </style>
+
 
 {{-- 🧾 KONTEN STEP 9 --}}
 <div>
@@ -142,7 +155,9 @@
         </tr>
         <tr>
             <td>Update</td>
-            <td>: {{ !empty($draftData['update_date']) ? \Carbon\Carbon::parse($draftData['update_date'])->format('d F Y') : '-' }}</td>
+            <td>:
+                {{ !empty($draftData['update_date']) ? \Carbon\Carbon::parse($draftData['update_date'])->format('d F Y') : '-' }}
+            </td>
             <td>Luas Efektif</td>
             <td>: {{ $draftData['luas_efektif'] ?? '-' }} m²</td>
         </tr>
@@ -150,13 +165,15 @@
 
     <div><b>Gambar Tambak:</b></div>
     <small>
-        Sertakan posisi gubuk, pintu air utama & sekunder, nomor dan fungsi petakan; nama lahan tetangga, nama pengelola dan statusnya, lingkungan sekitar (sungai/anak sungai) beserta jarak sepadan (meter).
+        Sertakan posisi gubuk, pintu air utama & sekunder, nomor dan fungsi petakan; nama lahan tetangga, nama pengelola
+        dan statusnya, lingkungan sekitar (sungai/anak sungai) beserta jarak sepadan (meter).
     </small>
 
     <div class="main-box">
         <table class="luas-table">
             <tr>
-                <td colspan="2" style="font-weight:bold; background-color: #f2f2f2; text-align:center;">Luas per Petak</td>
+                <td colspan="2" style="font-weight:bold; background-color: #f2f2f2; text-align:center;">Luas per Petak
+                </td>
             </tr>
             <tr>
                 <td>Petak 1 : ± {{ $draftData['luas_petak_1'] ?? 0 }} m²</td>

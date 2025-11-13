@@ -27,11 +27,11 @@
                     <div class="col-md-6 col-lg-5">
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                            <input type="text" id="searchTable" name="code"
-                                value="{{ request('code') }}"
-                                class="form-control" placeholder="Cari berdasarkan Code...">
+                            <input type="text" id="searchTable" name="search"
+                                value="{{ request('search') }}"
+                                class="form-control" placeholder="Cari berdasarkan nama petani...">
                             <button type="submit" class="btn btn-primary">Cari</button>
-                            @if(request('code'))
+                            @if(request('search'))
                                 <a href="{{ route('laporan.farmer.index') }}" class="btn btn-secondary">Reset</a>
                             @endif
                         </div>
@@ -75,7 +75,7 @@
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="dataBody">
                         @forelse($farmers as $index => $farmer)
                             <tr>
                                 <td class="text-center">{{ $farmers->firstItem() + $index }}</td>
@@ -84,18 +84,15 @@
                                 <td>{{ $farmer->name_of_caretaker }}</td>
                                 <td>{{ $farmer->telephone_number }}</td>
                                 <td>{{ $farmer->farm_location }}</td>
-                                <td>
-                                    <span class="badge bg-success">Aktif</span>
-                                </td>
+                                <td><span class="badge bg-success">Aktif</span></td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-3">
-                                    Tidak ada data petani
-                                </td>
+                                <td colspan="7" class="text-center text-muted py-3">Tidak ada data petani</td>
                             </tr>
                         @endforelse
                     </tbody>
+
                 </table>
             </div>
 
@@ -107,4 +104,17 @@
         </div>
     </div>
 </div>
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("table tbody tr");
+
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const nama = row.cells[1]?.textContent.toLowerCase(); // ubah dari 2 ke 1
+            row.style.display = nama.includes(value) ? "" : "none";
+        });
+    });
+</script>
 @endsection

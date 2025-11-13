@@ -63,9 +63,9 @@
                             <a href="{{ route('laporan.exportExcel', request()->query()) }}" class="btn btn-success">
                                 <i class="bi bi-file-earmark-excel"></i> Export Excel
                             </a>
-                            <a href="{{ route('laporan.exportPdf', request()->query()) }}" class="btn btn-danger">
+                            {{-- <a href="{{ route('laporan.exportPdf', request()->query()) }}" class="btn btn-danger">
                                 <i class="bi bi-file-earmark-pdf"></i> Export PDF
-                            </a>
+                            </a> --}}
                         </div>
                     </div>
                 </div>

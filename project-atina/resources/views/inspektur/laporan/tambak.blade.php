@@ -22,25 +22,26 @@
             <i class="bi bi-database"></i> Daftar Data Tambak
         </div>
         <div class="card-body">
-                <form action="{{ route('laporan.pond.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+                <form action="{{ route('laporan.pond.index') }}" method="GET" class="row g-2 align-items-center mb-3">
                     {{-- Kolom Pencarian --}}
-                    <div class="col-md-6 col-lg-5">
-                        <div class="input-group">
+                    <div class="col-md-5 col-lg-4">
+                        <div class="input-group input-group-sm">
                             <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                            <input type="text" id="searchTable" name="code"
+                            <input type="text" id="searchTambak" name="code"
                                 value="{{ request('code') }}"
-                                class="form-control" placeholder="Cari berdasarkan Code...">
-                            <button type="submit" class="btn btn-primary">Cari</button>
+                                class="form-control"
+                                placeholder="Cari berdasarkan nama tambak/petani...">
+                            <button type="submit" class="btn btn-primary btn-sm px-3">Cari</button>
                             @if(request('code'))
-                                <a href="{{ route('laporan.pond.index') }}" class="btn btn-secondary">Reset</a>
+                                <a href="{{ route('laporan.pond.index') }}" class="btn btn-secondary btn-sm px-3">Reset</a>
                             @endif
                         </div>
                     </div>
 
                     {{-- Dropdown Jumlah Data --}}
-                    <div class="col-md-3 col-lg-3">
-                        <div class="input-group">
-                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                    <div class="col-md-2 col-lg-2">
+                        <div class="input-group input-group-sm">
+                            <label class="input-group-text bg-light fw-semibold">Tampil</label>
                             <select name="per_page" class="form-select" onchange="this.form.submit()">
                                 @foreach ([10, 25, 50, 100] as $size)
                                     <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
@@ -48,18 +49,24 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <label class="input-group-text bg-light">Data</label>
                         </div>
                     </div>
 
+                    {{-- Tombol Export --}}
+                    <div class="col-md-2 col-lg-2">
+                        <a href="{{ route('laporan.pond.exportExcel', request()->query()) }}"
+                        class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export
+                        </a>
+                    </div>
+
                     {{-- Info Pagination --}}
-                    <div class="col-md-3 col-lg-4 text-md-end text-center">
-                        <small class="text-muted">
-                            Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
-                            dari <strong>{{ $ponds->total() }}</strong> data
-                        </small>
+                    <div class="col-md-3 col-lg-4 text-end small text-muted">
+                        Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
+                        dari <strong>{{ $ponds->total() }}</strong> data
                     </div>
                 </form>
+
 
             {{-- Tabel --}}
             <div class="table-responsive">
@@ -78,7 +85,6 @@
                             <th>Kecamatan</th>
                             <th>Desa</th>
                             <th>Total Area</th>
-                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -96,7 +102,7 @@
                                 <td>{{ $pond->subdistrict->subdistrict_name ?? '-' }}</td>
                                 <td>{{ $pond->village?->village_name ?? '-' }}</td>
                                 <td>{{ $pond->total_area }}</td>
-                                <td class="text-center">
+                                {{-- <td class="text-center">
                                     <a href="#" class="btn btn-sm btn-primary me-1">
                                         <i class="bi bi-pencil-square"></i>
                                     </a>
@@ -107,7 +113,7 @@
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
-                                </td>
+                                </td> --}}
                             </tr>
                         @empty
                             <tr>

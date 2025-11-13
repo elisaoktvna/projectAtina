@@ -1,24 +1,30 @@
-{{-- Judul --}}
-<div style="text-align: center; font-size: 16px; font-weight: bold;">
-    MASTER LIST ECOSHRIMP MEMBER OF PT. ALTER TRADE INDONESIA
-</div>
-<div style="text-align: center; font-weight: bold; color: #FF0000;">
-    Update: {{ now()->format('F Y') }}
-</div>
-<div>
-    {{-- Spacer --}}
-</div>
+<table style="border-collapse: collapse; font-size: 11px;">
 
-{{--
-  Ini adalah tabel HTML biasa.
-  border="1" akan memberi border di Excel.
-  style="" akan memberi styling di Excel.
---}}
-<table border="1" style="border-collapse: collapse; font-size: 11px;">
+    <thead style="font-weight: bold; vertical-align: middle;">
 
-    {{-- HEADERS (Sama seperti di master-list.blade.php Anda) --}}
-    <thead style="background-color:#f8f9fa; font-weight: bold; text-align: center; vertical-align: middle;">
+        {{-- Baris 1: Judul Utama (Rata Kiri) --}}
         <tr>
+            <td colspan="52" style="font-size: 16px; font-weight: bold;">
+                MASTER LIST ECOSHRIMP MEMBER OF PT. ALTER TRADE INDONESIA
+            </td>
+        </tr>
+
+        {{-- Baris 2: Sub-Judul (Rata Kiri) --}}
+        <tr>
+            <td colspan="52" style="font-weight: bold; color: #FF0000;">
+                Update: {{ now()->format('F Y') }}
+            </td>
+        </tr>
+
+        {{-- Baris 3: Spacer --}}
+        <tr>
+            <td colspan="52" style="height: 15px;">
+                {{-- Spacer --}}
+            </td>
+        </tr>
+
+        {{-- Baris 4 & 5: Header Tabel (PENTING: 'text-align: center' ada di sini) --}}
+        <tr style="background-color:#f8f9fa; text-align: center;">
             <th rowspan="2">No</th>
             <th rowspan="2">Reg</th>
             <th rowspan="2">Code</th>
@@ -46,7 +52,7 @@
             <th colspan="8" style="background-color:#e9f7fb;">Supporting Inputs</th>
             <th colspan="7" style="background-color:#fdeaea;">Audit / Training</th>
         </tr>
-        <tr>
+        <tr style="background-color:#f8f9fa; text-align: center;">
             {{-- Shrimp --}}
             <th>Date</th>
             <th>Pond</th>
@@ -87,7 +93,6 @@
         </tr>
     </thead>
 
-    {{-- BODY (Ini bagian pentingnya) --}}
     <tbody>
         @forelse ($ponds as $index => $pond)
             @php
@@ -109,10 +114,7 @@
                         <td rowspan="{{ $maxRows }}" style="text-align: center;">{{ $loop->iteration }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->registration->reg ?? '-' }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->code }}</td>
-
-                        {{-- Perbaikan Lokasi (Kabupaten) --}}
                         <td rowspan="{{ $maxRows }}">{{ $pond->regency?->regency_name ?? '-' }}</td>
-
                         <td rowspan="{{ $maxRows }}">{{ $pond->name_of_farm }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->farmer->name_of_farmer ?? '-' }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->farmer->assistant_of_farmer ?? '-' }}</td>
@@ -130,15 +132,10 @@
                         <td rowspan="{{ $maxRows }}">{{ $pond->registered_by_initials ?? '-' }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->inspector->nama ?? '-' }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->legality_of_farm ?? '-' }}</td>
-                        <td rowspan="{{ $maxRows }}">-</td> {{-- Total Pond --}}
-
-                        {{-- Perbaikan Date Agreement --}}
+                        <td rowspan="{{ $maxRows }}" style="text-align: center;">-</td> {{-- Total Pond (TETAP ADA) --}}
                         <td rowspan="{{ $maxRows }}">{{ $pond->registration->approved_at?->format('d-m-Y') ?? '-' }}</td>
-
                         <td rowspan="{{ $maxRows }}">{{ $pond->farm_status }}</td>
                         <td rowspan="{{ $maxRows }}">{{ $pond->registration->approved_at?->format('d-m-Y') ?? '-' }}</td>
-
-                        {{-- Perbaikan Farm Location (Lengkap) --}}
                         @php
                            $locationParts = [
                                 $pond->village?->village_name,
@@ -189,24 +186,23 @@
                     <td style="text-align: center;">{{ $input?->number_of_pond ?? '-' }}</td>
                     <td style="text-align: center;">{{ $input?->quantity ?? '-' }}</td>
                     <td>{{ $input?->unit ?? '-' }}</td>
-                    <td>-</td> {{-- Allowed/Forbidden (sesuai kebutuhan) --}}
-                    <td>-</td> {{-- Phase (sesuai kebutuhan) --}}
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
                     <td>{{ $input?->name_of_supplier ?? '-' }}</td>
 
                     {{-- Audit/Training (7 kolom) --}}
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
-                    <td>-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
+                    <td style="text-align: center;">-</td>
                 </tr>
             @endfor
         @empty
             <tr>
-                {{-- Total kolom di header (51) --}}
-                <td colspan="51" style="text-align: center; padding: 20px;">
+                <td colspan="52" style="text-align: center; padding: 20px;">
                     Data Tidak Ditemukan
                 </td>
             </tr>

@@ -80,6 +80,7 @@
                             </div>
                         </td>
                     </tr>
+                    
                     {{-- Baris Bagi Hasil --}}
                     <tr>
                         <td colspan="3">
@@ -146,11 +147,24 @@
                         </td>
                         <td style="width: 50%; vertical-align: top;">
                             <strong>Sistem Budidaya</strong>
-                            <div class="form-check mt-2"><input class="form-check-input" type="radio" name="sistem_budidaya"
-                                    value="sekali"><label class="form-check-label">Sekali tebar sekali panen</label></div>
-                            <div class="form-check"><input class="form-check-input" type="radio" name="sistem_budidaya"
-                                    value="lain"><label class="form-check-label">Lain-lain, jelaskan:</label></div>
-                            <textarea class="form-control mt-1" name="sistem_budidaya_lain_ket" rows="2"></textarea>
+
+                            {{-- Sekali Tebar Sekali Panen --}}
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="radio" name="sistem_budidaya" value="sekali"
+                                    id="budidaya_sekali">
+                                <label class="form-check-label" for="budidaya_sekali">Sekali tebar sekali panen</label>
+                            </div>
+                            <textarea class="form-control mt-1" name="sistem_budidaya_sekali_ket" rows="2"
+                                placeholder="Masukkan keterangan (jika ada)..."></textarea>
+
+                            {{-- Lain-lain --}}
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="radio" name="sistem_budidaya" value="lain"
+                                    id="budidaya_lain">
+                                <label class="form-check-label" for="budidaya_lain">Lain-lain, jelaskan:</label>
+                            </div>
+                            <textarea class="form-control mt-1" name="sistem_budidaya_lain_ket" rows="2"
+                                placeholder="Masukkan penjelasan Lain-lain..."></textarea>
                         </td>
                     </tr>
                     {{-- Baris Pasca Panen --}}

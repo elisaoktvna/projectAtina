@@ -19,7 +19,11 @@
                             <tr>
                                 <th>No</th>
                                 <th>Nama</th>
+                                {{-- PERBAIKAN: Menambahkan kolom Email --}}
+                                <th>Email</th>
                                 <th>Username</th>
+                                {{-- PERBAIKAN: Menambahkan kolom Jabatan --}}
+                                <th>Jabatan</th>
                                 <th>Role</th>
                                 <th class="text-center">Aksi</th>
                             </tr>
@@ -29,9 +33,18 @@
                                 <tr>
                                     <td>{{ $users->firstItem() + $index }}</td>
                                     <td>{{ $user->nama }}</td>
+                                    {{-- PERBAIKAN: Menampilkan data Email --}}
+                                    <td>{{ $user->email }}</td>
                                     <td>{{ $user->username }}</td>
+                                    {{-- PERBAIKAN: Menampilkan data Jabatan --}}
+                                    <td>{{ $user->jabatan ?? '-' }}</td>
                                     <td>
-                                        @switch($user->role->name)
+                                        {{--
+                                            Catatan: Kode Anda menggunakan $user->role->name, ini sudah benar.
+                                            Jika Anda ingin mengganti 'nama' kolom di database,
+                                            Anda juga harus menggantinya di sini.
+                                        --}}
+                                        @switch($user->role->name ?? '')
                                             @case('inspektur_admin')
                                                 Admin
                                             @break
@@ -45,8 +58,7 @@
                                             @break
 
                                             @default
-                                                {{-- Tampilkan nama asli jika tidak ada yang cocok --}}
-                                                {{ $user->role->name }}
+                                                {{ $user->role->name ?? 'N/A' }}
                                         @endswitch
                                     </td>
                                     <td class="text-center">
@@ -62,17 +74,18 @@
                                     </td>
                                 </tr>
                                 @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center">Tidak ada data pengguna.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="mt-3">
-                        {{ $users->links() }}
-                    </div>
+                                <tr>
+                                    {{-- PERBAIKAN: Colspan diubah dari 5 menjadi 7 --}}
+                                    <td colspan="7" class="text-center">Tidak ada data pengguna.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    {{ $users->links() }}
                 </div>
             </div>
         </div>
-    @endsection
+    </div>
+@endsection
