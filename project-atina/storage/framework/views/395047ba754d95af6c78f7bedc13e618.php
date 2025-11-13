@@ -103,7 +103,7 @@
                             <label class="mt-2">Plastik, kaleng dll:</label>
                             <textarea name="sampah_plastik" class="form-control" rows="2" placeholder="Jelaskan cara membuang plastik..." required></textarea>
                             <label class="mt-2">Lain-lain:</label>
-                            <textarea name="sampah_lain" class="form-control" rows="2" placeholder="Jelaskan cara membuang sampah lain..." required></textarea>
+                            <textarea name="sampah_lain" class="form-control" rows="2" placeholder="Jelaskan cara membuang sampah lain..." ></textarea>
                             <b class="d-block mt-3">Ada toilet di tambak?</b>
                             <label><input type="radio" name="toilet" value="ada"> Ada</label>
                             <label class="ms-3"><input type="radio" name="toilet" value="tidak"> Tidak</label>
@@ -147,11 +147,11 @@
                             <label class="ms-2"><input type="radio" name="sempadan" value="kurang"> Kurang</label> <br>
                             <div class="mt-2">
                                 <label>Sempadan curah:</label>
-                                <input type="text" name="sempadan_curah" class="form-control-sm" style="width:100px;"> m &nbsp;
+                                <input type="number" name="sempadan_curah" class="form-control-sm" style="width:100px;"> m &nbsp;
                                 <label>Sempadan sungai:</label>
-                                <input type="text" name="sempadan_sungai" class="form-control-sm" style="width:100px;"> m &nbsp;
+                                <input type="number" name="sempadan_sungai" class="form-control-sm" style="width:100px;"> m &nbsp;
                                 <label>Sempadan pantai:</label>
-                                <input type="text" name="sempadan_pantai" class="form-control-sm" style="width:100px;"> m
+                                <input type="number" name="sempadan_pantai" class="form-control-sm" style="width:100px;"> m
                             </div>
                         </td>
                     </tr>

@@ -10,21 +10,21 @@
   <nav class="header-nav ms-auto">
     <ul class="d-flex align-items-center">
 
-
+      
       <?php if(auth()->guard()->check()): ?>
 
-
-
-
-
+        
+        
+        
+        
         <?php if(in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_approved'])): ?>
             <li class="nav-item dropdown">
 
                 <a class="nav-link nav-icon" href="#" data-bs-toggle="dropdown">
                     <i class="bi bi-bell"></i>
-
+                    
                     <?php if($totalPending > 0): ?>
-
+                        
                         <span class="badge bg-success badge-number"><?php echo e($totalPending); ?></span>
                     <?php endif; ?>
                 </a>
@@ -35,8 +35,8 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
 
-
-
+                    
+                    
                     <li class="notification-item">
                         <a href="<?php echo e(route('approval.index')); ?>" class="d-flex align-items-center">
                             <i class="bi bi-file-earmark-plus text-primary"></i>
@@ -48,7 +48,7 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
 
-
+                    
                     <li class="notification-item">
                          <a href="<?php echo e(route('inspeksi.approval.index')); ?>" class="d-flex align-items-center">
                             <i class="bi bi-clipboard-check text-warning"></i>
@@ -60,7 +60,7 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
 
-
+                    
                     <li class="notification-item">
                         <a href="<?php echo e(route('harvest.approval.index')); ?>" class="d-flex align-items-center">
                             <i class="bi bi-basket text-success"></i>
@@ -74,9 +74,9 @@
                 </ul>
             </li>
         <?php endif; ?>
-
-
-
+        
+        
+        
 
 
         <li class="nav-item dropdown pe-3">
@@ -133,4 +133,4 @@
     </ul>
   </nav>
 </header>
-<?php /**PATH D:\ProjectAtina\project-atina\resources\views/layout/inspektur/navbar.blade.php ENDPATH**/ ?>
+<?php /**PATH D:\github\projectAtina\project-atina\resources\views/layout/inspektur/navbar.blade.php ENDPATH**/ ?>

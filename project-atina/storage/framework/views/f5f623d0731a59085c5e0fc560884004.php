@@ -32,4 +32,4 @@
         </div>
     </body>
 </html>
-<?php /**PATH D:\project\projectAtina\project-atina\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions/views/minimal.blade.php ENDPATH**/ ?>
+<?php /**PATH D:\github\projectAtina\project-atina\vendor\laravel\framework\src\Illuminate\Foundation\Exceptions/views/minimal.blade.php ENDPATH**/ ?>

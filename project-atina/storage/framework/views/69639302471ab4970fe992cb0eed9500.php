@@ -246,7 +246,7 @@
                         <thead class="text-center">
                             <tr>
                                 <th>Jenis</th>
-                                <th>Jumlah (kg)</th>
+                                <th>Jumlah</th>
                                 <th>Bulan/Tahun</th>
                             </tr>
                         </thead>
@@ -254,7 +254,7 @@
                             <?php for($i = 0; $i < 5; $i++): ?>
                                 <tr>
                                     <td><input type="text" class="form-control" name="jenis[]"></td>
-                                    <td><input type="number" step="0.01" class="form-control" name="jumlah[]"></td>
+                                    <td><input type="text" step="0.01" class="form-control" name="jumlah[]"></td>
                                     <td><input type="text" class="form-control" name="bulan_tahun[]"></td>
                                 </tr>
                             <?php endfor; ?>
