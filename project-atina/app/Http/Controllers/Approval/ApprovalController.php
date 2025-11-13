@@ -24,6 +24,7 @@ class ApprovalController extends Controller
     // Manampilkan daftar semua pendaftaran yang butuh approval.
     public function index()
     {
+
         $registrations = Registration::where('status', 'pending_approval')
             ->with('inspector') // Mengambil data inspektur untuk efisiensi
             ->latest() // Mengurutkan dari yang terbaru
@@ -372,5 +373,22 @@ class ApprovalController extends Controller
         ]);
 
         return redirect()->route('approval.index')->with('success', 'Pendaftaran telah ditolak.');
+    }
+
+    public function search(Request $request)
+    {
+        $keyword = $request->input('q', '');
+
+        $registrations = \App\Models\Registration::with('inspector')
+            ->where(function($q) use ($keyword) {
+                if ($keyword !== '') {
+                    $q->where('reg', 'like', "%{$keyword}%");
+                }
+            })
+            ->latest()
+            ->take(50)
+            ->get();
+
+        return response()->json($registrations);
     }
 }

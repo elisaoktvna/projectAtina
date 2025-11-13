@@ -137,7 +137,7 @@
                 {!! cssCheckbox('perkampungan', $draftData['kontaminasi'] ?? []) !!} dari perkampungan &nbsp;
                 {!! cssCheckbox('tambak tetangga', $draftData['kontaminasi'] ?? []) !!} dari tambak tetangga &nbsp;
                 {!! cssCheckbox('lain-lain', $draftData['kontaminasi'] ?? []) !!} lain-lain <br><br>
-                Keterangan: <i>{{ $draftData['potensi_polusi'] ?? '-' }}</i>
+                Keterangan: {{ $draftData['potensi_polusi'] ?? '-' }}
             </td>
         </tr>
 

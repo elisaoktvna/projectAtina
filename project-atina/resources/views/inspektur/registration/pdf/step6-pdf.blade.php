@@ -124,35 +124,48 @@
     <strong><span class="symbol-dot">•</span>Budidaya</strong><br>
     <table class="step6-table">
         <tr>
-            <td rowspan="2" style="width:30%; vertical-align: top; font-family: 'DejaVu Sans';">
-                <strong>Penggunaan air tanah:</strong><br>
+            <td rowspan="2" style="width:30%; vertical-align: top; font-family: 'Times New Roman', Times, serif;">
+                <b>Penggunaan air tanah:</b><br>
 
                 {{-- Air Sumur --}}
-                <span style="display: inline-block; margin-top: 2px;">
-                    {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sumur') ? '&#9745;' : '&#9744;' !!}
+                <div style="margin-top: 2px;">
+                    <span style="font-family: DejaVu Sans;">
+                        {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sumur') ? '&#9745;' : '&#9744;' !!}
+                    </span>
                     <span style="margin-left: 5px;">Air Sumur</span>
-                </span><br>
+                </div>
 
-                {{-- Sub-checkbox: Ada / Tidak Ada --}}
+                {{-- Sub-checkbox: Ada / Tidak Ada (Hanya muncul jika Air Sumur dipilih) --}}
                 @if(isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sumur')
-                            <div style="margin-left: 20px;">
-                                <span>
-                                    {!! (isset($budidaya['air_sumur_ada']) && $budidaya['air_sumur_ada'] == 1) ? '&#9745;' : '&#9744;' !!}
-                                    <span style="margin-left: 5px;">Ada</span>
-                                </span><br>
-                                <span>
-                                    {!! (isset($budidaya['air_sumur_tidak_ada']) && $budidaya['air_sumur_tidak_ada'] == 1 || (isset($budidaya['air_sumur_tidak_ada']) && $budidaya['air_sumur_tidak_ada'] == 0)) ?
-                    ($budidaya['air_sumur_tidak_ada'] == 1 ? '&#9745;' : '&#9744;') : '&#9744;' !!}
-                                    <span style="margin-left: 5px;">Tidak Ada</span>
-                                </span>
-                            </div>
+                    <div style="margin-left: 20px;">
+
+                        {{-- Ada --}}
+                        <span style="display: inline-block;">
+                            <span style="font-family: DejaVu Sans;">
+                                {{-- Cek status 'ada' --}}
+                                {!! (isset($budidaya['air_sumur_status']) && $budidaya['air_sumur_status'] == 'ada') ? '&#9745;' : '&#9744;' !!}
+                            </span>
+                            <span style="margin-left: 5px;">Ada</span>
+                        </span>
+
+                        {{-- Tidak Ada --}}
+                        <span style="display: inline-block; margin-left: 15px;">
+                            <span style="font-family: DejaVu Sans;">
+                                {{-- Cek status 'tidak_ada' --}}
+                                {!! (isset($budidaya['air_sumur_status']) && $budidaya['air_sumur_status'] == 'tidak_ada') ? '&#9745;' : '&#9744;' !!}
+                            </span>
+                            <span style="margin-left: 5px;">Tidak Ada</span>
+                        </span>
+                    </div>
                 @endif
 
                 {{-- Air Sungai --}}
-                <span style="display: inline-block; margin-top: 5px;">
-                    {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sungai') ? '&#9745;' : '&#9744;' !!}
+                <div style="margin-top: 5px;">
+                    <span style="font-family: DejaVu Sans;">
+                        {!! (isset($budidaya['air_tanah']) && $budidaya['air_tanah'] == 'air_sungai') ? '&#9745;' : '&#9744;' !!}
+                    </span>
                     <span style="margin-left: 5px;">Air Sungai</span>
-                </span>
+                </div>
             </td>
 
             <td style="width:35%;">
@@ -238,66 +251,87 @@
     </span>
     <span style="font-size: 13px;">(yang sudah dipanen dan rencana)</span>
 
+    {{-- Filter data panen_windu yang memiliki tanggal sebelum loop --}}
+    @php
+        $filteredPanenWindu = collect($panen['panen_windu'] ?? [])->filter(function ($item) {
+            return !empty($item['tanggal']);
+        })->all();
+    @endphp
+
     <table class="step6-table">
         <thead>
             <tr>
                 <th>Tanggal</th>
                 <th>Umur (Hari)</th>
-                <th>Total (kg)</th>
-                <th>Kedokan</th>
+                <th>Total Panen (kg)</th>
+                <th>Kedokan No.</th>
                 <th>Pembeli</th>
-                <th>Keterangan</th>
+                <th>Keterangan (rencana, kondisi, culik/sisa, dll)</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($panen['panen_windu'] ?? [] as $item)
-                @if(!empty($item['tanggal']))
+            @forelse($filteredPanenWindu as $item)
                     <tr>
-                        <td>{{ $item['tanggal'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['umur'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
-                        <td>{{ $item['pembeli'] ?? '' }}</td>
+                        <td>
+                            {{ !empty($item['tanggal'])
+                ? \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y')
+                : '-' }}
+                        </td>
+                        <td class="text-center">{{ $item['umur'] ?? '-' }}</td>
+                        <td class="text-center">{{ $item['total_panen'] ?? '-' }}</td>
+                        <td class="text-center">{{ $item['kedokan'] ?? '-' }}</td>
+                        <td>{{ $item['pembeli'] ?? '-' }}</td>
                         <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
                     </tr>
-                @endif
             @empty
+                {{-- Tampilkan jika tidak ada data --}}
                 <tr>
                     <td colspan="6" class="text-center">Tidak ada data.</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
+
 
     <span style="margin-left: 10px; font-weight: bold;">
         <span style="font-family:'DejaVu Sans';">➤</span> Bandeng
     </span>
     <span style="font-size: 13px;">(yang sudah dipanen dan rencana)</span>
 
+    {{-- Filter data panen_bandeng yang memiliki tanggal sebelum loop --}}
+    @php
+        $filteredPanenBandeng = collect($panen['panen_bandeng'] ?? [])->filter(function ($item) {
+            return !empty($item['tanggal']);
+        })->all();
+    @endphp
+
     <table class="step6-table">
         <thead>
             <tr>
                 <th>Tanggal</th>
                 <th>Umur (Bulan)</th>
-                <th>Total (kg)</th>
-                <th>Kedokan</th>
+                <th>Total Panen (kg)</th>
+                <th>Kedokan No.</th>
                 <th>Pembeli</th>
-                <th>Keterangan</th>
+                <th>Keterangan (rencana, kondisi, culik/sisa, dll)</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($panen['panen_bandeng'] ?? [] as $item)
-                @if(!empty($item['tanggal']))
+            @forelse($filteredPanenBandeng as $item)
                     <tr>
-                        <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
-                        <td class="text-center">{{ $item['umur'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['kedokan'] ?? '' }}</td>
-                        <td>{{ $item['pembeli'] ?? '' }}</td>
+                        <td>
+                            {{ !empty($item['tanggal'])
+                ? \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y')
+                : '-' }}
+                        </td>
+                        <td class="text-center">{{ $item['umur'] ?? '-' }}</td>
+                        <td class="text-center">{{ $item['total_panen'] ?? '-' }}</td>
+                        <td class="text-center">{{ $item['kedokan'] ?? '-' }}</td>
+                        <td>{{ $item['pembeli'] ?? '-' }}</td>
                         <td>{{ !empty($item['keterangan']) ? implode(', ', $item['keterangan']) : '-' }}</td>
                     </tr>
-                @endif
             @empty
+                {{-- Jika tidak ada data sama sekali --}}
                 <tr>
                     <td colspan="6" class="text-center">Tidak ada data.</td>
                 </tr>
@@ -305,33 +339,41 @@
         </tbody>
     </table>
 
+
     <span style="margin-left: 10px; font-weight: bold;">
         <span style="font-family:'DejaVu Sans';">➤</span> Lain-lain
     </span>
     <span style="font-size: 13px;">(werus, udang putih, resekan, dll)</span>
+
+    {{-- Filter data panen_lain yang memiliki tanggal sebelum loop --}}
+    @php
+        $filteredPanenLain = collect($panen['panen_lain'] ?? [])->filter(function ($item) {
+            return !empty($item['tanggal']);
+        })->all();
+    @endphp
 
     <table class="step6-table">
         <thead>
             <tr>
                 <th>Tanggal</th>
                 <th>Jenis</th>
-                <th>Total (kg)</th>
+                <th>Total Panen (kg)</th>
                 <th>Pembeli</th>
                 <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($panen['panen_lain'] ?? [] as $item)
-                @if(!empty($item['tanggal']))
-                    <tr>
-                        <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
-                        <td>{{ $item['jenis'] ?? '' }}</td>
-                        <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
-                        <td>{{ $item['pembeli'] ?? '' }}</td>
-                        <td class="text-center">{{ ucfirst($item['keterangan'] ?? '-') }}</td>
-                    </tr>
-                @endif
+            @forelse($filteredPanenLain as $item)
+                {{-- Karena sudah difilter di atas, kita tidak perlu IF di sini --}}
+                <tr>
+                    <td>{{ \Carbon\Carbon::parse($item['tanggal'])->format('d-m-Y') }}</td>
+                    <td>{{ $item['jenis'] ?? '' }}</td>
+                    <td class="text-center">{{ $item['total_panen'] ?? '' }}</td>
+                    <td>{{ $item['pembeli'] ?? '' }}</td>
+                    <td class="text-center">{{ ucfirst($item['keterangan'] ?? '-') }}</td>
+                </tr>
             @empty
+                {{-- Blok ini akan terpicu jika $filteredPanenLain kosong --}}
                 <tr>
                     <td colspan="5" class="text-center">Tidak ada data.</td>
                 </tr>

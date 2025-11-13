@@ -134,7 +134,7 @@
 
         // Kalau input dikosongin, tampilkan semua lagi
         if (value === "") {
-            rows.forEach(row => row.style.display = "");
+            rows.forEach(row => row.style. display = "");
         }
     });
 </script>
