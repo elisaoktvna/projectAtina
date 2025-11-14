@@ -307,6 +307,7 @@ class InspectionApprovalController extends Controller
      */
     private function generateFinalPdf(Inspection $inspection, array $formData): ?string
     {
+        // dd($formData);
         try {
             // Refresh data inspeksi agar TTD SPV/Manager yang baru ikut ter-load
             $inspection->refresh();

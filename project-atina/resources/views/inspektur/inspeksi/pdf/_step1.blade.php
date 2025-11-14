@@ -20,7 +20,7 @@
             </td>
             <td style="padding:2px;">
                 <span style="font-weight:bold;">Status Awal:</span>
-                {{ $form['status_awal'] ?? '-' }}
+                {{ $form['status_awal'] ?? $originalPond->registered_by_initials ?? '-' }}
             </td>
             <td style="padding:2px;">
                 <span style="font-weight:bold;">Model Inspeksi:</span>
@@ -41,7 +41,7 @@
         <tbody>
             <tr>
                 <td class="text-center">{{ $inspection->inspector->nama ?? $form['nama_inspektur'] ?? '-' }}</td>
-                <td class="text-center">{{ $form['nama_petani_utama'] ?? '-' }}</td>
+                <td class="text-center">{{ $form['nama_petani_utama'] ?? $originalPond->farmer->name_of_farmer ?? '-' }}</td>
                 <td class="text-center">{{ $form['tanggal_kunjungan'] ?? '-' }}</td>
                 <td class="text-center">
                     {{ ($form['jam_mulai'] ?? '-') . ' s/d ' . ($form['jam_selesai'] ?? '-') }}
@@ -60,19 +60,19 @@
     <table style="font-size:11px;">
         <tr>
             <td colspan="2" style="width:50%;">
-                Nama Tambak : {{ $form['name_of_farm'] ?? '-' }} <br>
-                Kecamatan : {{ $form['subdistrict'] ?? '-' }}
+                Nama Tambak : {{ $form['name_of_farm'] ?? $originalPond->name_of_farm ?? '-' }} <br>
+                Kecamatan : {{ $form['subdistrict'] ?? $originalPond->subdistrict->subdistrict_name ?? '-' }}
             </td>
             <td style="width:50%;">
-                Desa : {{ $form['village'] ?? '-' }}
+                Desa : {{ $form['village'] ?? $originalPond->village->village_name ?? '-' }}
             </td>
         </tr>
         <tr>
             <td style="width:40%; vertical-align:top;">
                 <b>Nama</b><br>
-                Pemilik / Pengelola: {{ $form['name_of_farmer'] ?? '-' }}<br>
-                Asisten Petani: {{ $form['assistant_of_farmer'] ?? '-' }}<br>
-                Penjaga Tambak: {{ $form['name_of_caretaker'] ?? '-' }}
+                Pemilik / Pengelola: {{ $form['name_of_farmer'] ?? $originalPond->farmer->name_of_farmer ?? '-' }}<br>
+                Asisten Petani: {{ $form['assistant_of_farmer'] ?? $originalPond->farmer->assistant_of_farmer ?? '-' }}<br>
+                Penjaga Tambak: {{ $form['name_of_caretaker'] ?? $originalPond->farmer->name_of_caretaker ?? '-' }}
             </td>
             <td style="width:40%; vertical-align:top;">
                 <b>Awal Budidaya</b><br>
@@ -94,8 +94,8 @@
         <tr>
             <td style="width:40%;" valign="top">
                 <b>Data Lahan</b><br>
-                Total Luas : {{ $form['total_luas'] ?? '-' }} Ha <br>
-                Luas Efektif : {{ $form['luas_efektif'] ?? '-' }} Ha <br>
+                Total Luas : {{ $form['total_luas'] ?? $originalPond->total_area ?? '-' }} Ha <br>
+                Luas Efektif : {{ $form['luas_efektif'] ?? $originalPond->effective_area ?? '-' }} Ha <br>
                 Jumlah Petakan : {{ $form['jumlah_petakan'] ?? '-' }} <br>
                 Petakan Pembagi : {{ $form['petakan_pembagi'] ?? '-' }} <br>
                 Tandon : {{ $form['tandon_ket'] ?? '-' }} <br>
@@ -103,6 +103,7 @@
             </td>
             <td style="width:60%;" valign="top">
                 <strong>Sistem Pengolahan Lahan:</strong><br>
+                 @php $status_lahan = $form['status_lahan'] ?? $originalPond->legality_of_farm ?? ''; @endphp
                 [{{ $radio($form['status_lahan'] ?? '', 'Milik Pribadi') }}] Milik Pribadi &nbsp;
                 [{{ $radio($form['status_lahan'] ?? '', 'Kolektif') }}] Kolektif/Kerjasama &nbsp;
                 [{{ $radio($form['status_lahan'] ?? '', 'Perusahaan') }}] Perusahaan

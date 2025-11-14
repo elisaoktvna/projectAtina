@@ -59,6 +59,23 @@
     <!-- End Sidebar-->
 
     <main id="main" class="main">
+        <?php if(session('success')): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-1"></i>
+                <?php echo e(session('success')); ?>
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
+
+        <?php if(session('error')): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-octagon me-1"></i>
+                <?php echo e(session('error')); ?>
+
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
         <?php echo $__env->yieldContent('content'); ?>
     </main><!-- End #main -->
 
@@ -69,6 +86,52 @@
     <a href="#" class="back-to-top d-flex align-items-center justify-content-center">
         <i class="bi bi-arrow-up-short"></i>
     </a>
+
+    <div class="modal fade" id="supportModal" tabindex="-1" aria-labelledby="supportModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form action="<?php echo e(route('support.send')); ?>" method="POST">
+                    <?php echo csrf_field(); ?>
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="supportModalLabel">Hubungi Support</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            Kirimkan pesan Anda langsung ke tim support.
+                            Pesan ini akan dikirim dari email Anda yang terdaftar:
+                            
+                            <b><?php echo e(auth()->user()->email); ?></b>
+                        </p>
+                        <hr>
+
+                        <div class="mb-3">
+                            <label for="supportSubject" class="form-label">Subjek</label>
+                            
+                            <input type="text" class="form-control" id="supportSubject" name="subject"
+                                value="Bantuan Aplikasi Inspeksi" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="supportMessage" class="form-label">Pesan Anda</label>
+                            <textarea class="form-control" id="supportMessage" name="message" rows="5"
+                                placeholder="Tolong jelaskan masalah yang Anda alami..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Kirim Pesan</button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
 
     <!-- Vendor JS Files -->
     <script src="<?php echo e(asset('asset/vendor/apexcharts/apexcharts.min.js')); ?>"></script>
