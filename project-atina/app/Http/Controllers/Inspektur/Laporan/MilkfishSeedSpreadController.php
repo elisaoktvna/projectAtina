@@ -9,26 +9,28 @@ use App\Http\Controllers\Controller;
 class MilkfishSeedSpreadController extends Controller
 {
     public function index(Request $request)
-    {
-        $search = $request->input('code');
-        $perPage = $request->input('per_page', 10);
+        {
+            // Ambil input pencarian dari form (name="search")
+            $search = $request->input('search');
+            $perPage = $request->input('per_page', 15);
 
-        // Mulai query dengan relasi pond & registration
-        $query = MilkfishSeedSpread::with(['pond.registration']);
+            // Query utama dengan relasi
+            $query = MilkfishSeedSpread::with(['pond.registration', 'pond.farmer', 'pond.inspector']);
 
-        // Jika ada pencarian berdasarkan kode tambak
-        if ($search) {
-            $query->whereHas('pond', function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%");
-            });
+            // Filter pencarian hanya jika ada keyword
+            if (!empty($search)) {
+                $query->whereHas('pond', function ($q) use ($search) {
+                    $q->where('code', 'like', "%{$search}%")
+                    ->orWhere('name_of_farm', 'like', "%{$search}%");
+                });
+            }
+
+            // Urutkan dan paginasi
+            $spreads = $query->latest('created_at')->paginate($perPage);
+
+            // Biar search & pagination tetap nyambung
+            $spreads->appends($request->all());
+
+            return view('inspektur.laporan.tebar-benih-bandeng', compact('spreads'));
         }
-
-        // Gunakan pagination, bukan get()
-        $spreads = $query->latest('created_at')->paginate($perPage);
-
-        // Agar parameter search & per_page ikut di link pagination
-        $spreads->appends($request->all());
-
-        return view('inspektur.laporan.tebar-benih-bandeng', compact('spreads'));
-    }
 }

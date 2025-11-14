@@ -17,11 +17,13 @@ class FarmerController extends Controller
             $query->where('name_of_farmer', 'like', '%' . $request->search . '%');
         }
 
-        // Ambil jumlah data per halaman (default 10)
-        $perPage = $request->get('per_page', 10);
+        $perPage = (int) $request->get('per_page', 15);
 
         // Ambil data dengan pagination
         $farmers = $query->latest('created_at')->paginate($perPage);
+
+        // Supaya filter tetap terbawa saat pindah halaman
+        $farmers->appends($request->only(['search', 'per_page']));
 
         return view('inspektur.laporan.petani', compact('farmers'));
     }

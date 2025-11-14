@@ -77,7 +77,7 @@ Route::controller(PasswordResetController::class)->group(function () {
 
     Route::get('reset-password/{token}', 'showResetForm')->name('password.reset');
 
-    
+
     Route::post('reset-password', 'resetPassword')->name('password.update');
 });
 

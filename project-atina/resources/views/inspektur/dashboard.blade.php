@@ -87,25 +87,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const ctx = document.getElementById('grafikProduksi').getContext('2d');
-    const grafikProduksi = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: @json($laporanKabupaten->pluck('regency_name') ?? []),
-            datasets: [{
-                label: 'Produksi (kg)',
-                data: @json($laporanKabupaten->pluck('total_produksi') ?? []),
-                backgroundColor: 'rgba(63, 81, 181, 0.7)',
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } }
-        }
-    });
-</script>
 
 @endsection
 
@@ -186,5 +167,41 @@
                 .catch(err => console.warn(`[Preload Inspeksi] Gagal memuat ${url}`, err));
         });
     }
+    const ctx = document.getElementById('grafikProduksi').getContext('2d');
+
+    const grafikProduksi = new Chart(ctx, {
+        type: 'line', // boleh "bar" kalau lebih suka
+        data: {
+            labels: @json($labels),
+
+            datasets: [
+                {
+                    label: "Shrimp (Udang)",
+                    data: @json($labels->map(fn($d) => $shrimp->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: "Milkfish (Bandeng)",
+                    data: @json($labels->map(fn($d) => $milkfish->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: "Other Species",
+                    data: @json($labels->map(fn($d) => $other->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
 </script>
 @endpush

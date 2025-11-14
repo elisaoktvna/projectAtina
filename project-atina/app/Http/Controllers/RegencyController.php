@@ -16,7 +16,7 @@ class RegencyController extends Controller
             $query->where('regency_name', 'like', '%' . $request->regency_name . '%');
         }
 
-        $perPage = $request->input('per_page', 10);
+        $perPage = $request->input('per_page', 15);
         $regencies = $query->orderBy('regency_name', 'asc')->paginate($perPage);
         $regencies->appends($request->all());
 
