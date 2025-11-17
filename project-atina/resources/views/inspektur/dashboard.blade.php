@@ -1,3 +1,4 @@
+{{-- File: resources/views/dashboard.blade.php --}}
 @extends('layout.inspektur.app')
 @section('content')
 
@@ -79,7 +80,7 @@
 <!-- Grafik Produksi -->
 <div class="card shadow-sm border-0">
     <div class="card-header text-white fw-bold" style="background:#3f51b5;">
-        <i class="bi bi-bar-chart-fill"></i> Grafik Tebar Benih per Kabupaten
+        <i class="bi bi-bar-chart-fill"></i> Grafik Tebar Benih Bulan Ini
     </div>
     <div class="card-body">
         <canvas id="grafikProduksi" height="120"></canvas>
@@ -87,10 +88,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-@endsection
-
-
 {{-- File: resources/views/dashboard.blade.php --}}
 @push('scripts')
 <script>
@@ -205,3 +202,7 @@
 
 </script>
 @endpush
+
+@endsection
+
+

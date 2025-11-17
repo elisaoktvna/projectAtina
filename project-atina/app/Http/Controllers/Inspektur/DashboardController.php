@@ -28,15 +28,28 @@ class DashboardController extends Controller
             $tahunIni = Carbon::now()->year;
 
             $laporanKabupaten = Regency::with(['subdistricts.villages.ponds'])
-                ->get()
-                ->map(function($regency) {
-                    return (object)[
-                        'regency_name' => $regency->regency_name,
-                        'total_petani' => $regency->subdistricts->flatMap->villages->flatMap->ponds->pluck('petani_id')->unique()->count(),
-                        'total_tambak' => $regency->subdistricts->flatMap->villages->flatMap->ponds->count(),
-                        'total_area' => $regency->subdistricts->flatMap->villages->flatMap->ponds->sum('total_area'),
-                    ];
-                });
+            ->get()
+            ->map(function($regency) {
+
+                $ponds = $regency->subdistricts
+                    ->flatMap->villages
+                    ->flatMap->ponds;
+
+                return (object)[
+                    'regency_name' => $regency->regency_name,
+
+                    // ✔ Menghitung petani unik
+                    'total_petani' => $ponds->pluck('farmer_id')->unique()->count(),
+
+                    // ✔ Menghitung jumlah tambak
+                    'total_tambak' => $ponds->count(),
+
+                    // ✔ Menghitung total area
+                    'total_area' => $ponds->sum('total_area'),
+                ];
+            });
+
+
 
 
                 // SHRIMP
