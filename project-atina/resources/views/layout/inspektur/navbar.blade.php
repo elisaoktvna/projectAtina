@@ -108,10 +108,10 @@
             </li>
             <li><hr class="dropdown-divider"></li>
             <li>
-              <a class="dropdown-item d-flex align-items-center"
-                 href="https://wa.me/6281455057453?text=Halo%20Admin%2C%20saya%20butuh%20bantuan%20Aplikasi%20Inspeksi."
-                 target="_blank">
-                <i class="bi bi-whatsapp"></i>
+              {{-- (DIUBAH) Link ini sekarang memicu modal pop-up --}}
+              <a class="dropdown-item d-flex align-items-center" href="#"
+                 data-bs-toggle="modal" data-bs-target="#supportModal">
+                <i class="bi bi-envelope"></i>
                 <span>Contact Support</span>
               </a>
             </li>

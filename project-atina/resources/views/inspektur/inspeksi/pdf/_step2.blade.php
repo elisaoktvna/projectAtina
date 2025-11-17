@@ -21,7 +21,6 @@
             </tr>
         </thead>
         <tbody>
-            {{-- PERBAIKAN: Menggunakan key 'panen_windu' --}}
             @php $panenWindu = array_filter($form['panen_windu'] ?? [], 'array_filter'); @endphp
             @forelse($panenWindu as $row)
                 @php $keteranganArr = $row['keterangan'] ?? []; @endphp
@@ -31,7 +30,6 @@
                     <td class="text-center">{{ $row['petak'] ?? '-' }}</td>
                     <td class="text-center">{{ $row['pembeli'] ?? '-' }}</td>
                     <td class="small-text">
-                        {{-- Layout baru ini bagus, kita pakai --}}
                         {{ $box($keteranganArr, 'Sudah') }} Sudah &nbsp;
                         {{ $box($keteranganArr, 'Rencana') }} Rencana &nbsp;
                         {{ $box($keteranganArr, 'Baik') }} Baik <br>
@@ -117,7 +115,6 @@
                 <td class="text-center">{{ $row['mulai'] ?? '-' }} s/d {{ $row['selesai'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['jenis_produk'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['petak_pengguna'] ?? '-' }}</td>
-                {{-- PERBAIKAN: Typo 'kawantitas' -> 'kuantitas' --}}
                 <td class="text-center">{{ $row['kuantitas'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['asal_beli'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['keterangan'] ?? '-' }}</td>
@@ -149,7 +146,6 @@
             <td>Manajemen air: {{ $form['manajemen_air'] ?? '-' }}</td>
         </tr>
         <tr>
-            {{-- PERBAIKAN: Typo 'pengelolahan_air_buangan' -> 'pengelolaan_air_buangan' --}}
             <td>Pengelolaan air buangan: {{ $form['pengelolaan_air_buangan'] ?? '-' }}</td>
             <td>Manajemen pakan: {{ $form['manajemen_pakan'] ?? '-' }}</td>
         </tr>

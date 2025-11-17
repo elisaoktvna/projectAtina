@@ -14,6 +14,7 @@ use App\Http\Controllers\Inspektur\DashboardController;
 use App\Http\Controllers\Inspektur\Laporan\PondController;
 use App\Http\Controllers\Inspektur\Laporan\FarmerController;
 use App\Http\Controllers\Inspektur\Setting\ProfileController;
+use App\Http\Controllers\Inspektur\Setting\SupportController;
 use App\Http\Controllers\Inspektur\Pengguna\PenggunaController;
 use App\Http\Controllers\Inspektur\Laporan\MasterListController;
 use App\Http\Controllers\Inspektur\Registration\Step1Controller;
@@ -257,6 +258,7 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
     // mulai inpeksi
     Route::prefix('inspeksi')->name('inspeksi.')->group(function () {
         Route::get('/inspeksi', [InspectionController::class, 'index'])->name('index');
+        Route::get('/start', [InspectionController::class, 'start'])->name('start');
 
         // Route untuk menampilkan halaman form step 1, 2, dan 3
         Route::get('/step1', [InspectionController::class, 'createStep1'])->name('step1.create');
@@ -395,6 +397,10 @@ Route::middleware(['auth'])->group(function () {
     // Mungkin Anda juga butuh rute untuk update data profil (nama, foto)
    Route::post('/profile/update', [ProfileController::class, 'updateProfile'])->name('profile.update');
 });
+
+Route::post('/support/send', [SupportController::class, 'send'])
+      ->name('support.send')
+      ->middleware('auth');
 
 
 
