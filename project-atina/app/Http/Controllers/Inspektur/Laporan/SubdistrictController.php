@@ -14,38 +14,30 @@ class SubdistrictController extends Controller
      */
     public function index(Request $request)
     {
-        // Query dasar dengan relasi kabupaten
         $query = Subdistrict::with('regency');
 
-        // Filter pencarian berdasarkan nama kecamatan
+        // Filter nama kecamatan
         if ($request->filled('subdistrict_name')) {
             $query->where('subdistrict_name', 'like', '%' . $request->subdistrict_name . '%');
         }
 
-        // Ambil jumlah per halaman dari request (default 10)
-        $perPage = $request->input('per_page', 10);
+        // Jumlah data per halaman (default 10)
+        $perPage = $request->input('per_page', 15);
 
-        // Pagination
-        $subdistricts = $query->orderBy('subdistrict_name', 'asc')->paginate($perPage);
-
-        // Agar parameter pencarian & per_page tetap terbawa ke pagination berikutnya
-        $subdistricts->appends($request->all());
+        // Pagination + bawa parameter ke halaman berikut
+        $subdistricts = $query->orderBy('subdistrict_name', 'asc')
+            ->paginate($perPage)
+            ->appends($request->all());
 
         return view('inspektur.kecamatan.kecamatan', compact('subdistricts'));
     }
 
-    /**
-     * Form tambah kecamatan
-     */
     public function create()
     {
         $regencies = Regency::all();
         return view('inspektur.kecamatan.addkecamatan', compact('regencies'));
     }
 
-    /**
-     * Simpan data kecamatan baru
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -53,28 +45,18 @@ class SubdistrictController extends Controller
             'subdistrict_name' => 'required|string|max:255',
         ]);
 
-        Subdistrict::create([
-            'regency_id' => $request->regency_id,
-            'subdistrict_name' => $request->subdistrict_name,
-        ]);
+        Subdistrict::create($request->only(['regency_id', 'subdistrict_name']));
 
         return redirect()->route('kecamatan.index')->with('success', 'Kecamatan berhasil ditambahkan.');
     }
 
-    /**
-     * Form edit kecamatan
-     */
     public function edit($id)
     {
         $kecamatan = Subdistrict::findOrFail($id);
         $regencies = Regency::all();
-
         return view('inspektur.kecamatan.editkecamatan', compact('kecamatan', 'regencies'));
     }
 
-    /**
-     * Update data kecamatan
-     */
     public function update(Request $request, $id)
     {
         $request->validate([
@@ -83,22 +65,14 @@ class SubdistrictController extends Controller
         ]);
 
         $kecamatan = Subdistrict::findOrFail($id);
-        $kecamatan->update([
-            'regency_id' => $request->regency_id,
-            'subdistrict_name' => $request->subdistrict_name,
-        ]);
+        $kecamatan->update($request->only(['regency_id', 'subdistrict_name']));
 
         return redirect()->route('kecamatan.index')->with('success', 'Kecamatan berhasil diperbarui.');
     }
 
-    /**
-     * Hapus data kecamatan
-     */
     public function destroy($id)
     {
-        $kecamatan = Subdistrict::findOrFail($id);
-        $kecamatan->delete();
-
+        Subdistrict::findOrFail($id)->delete();
         return redirect()->route('kecamatan.index')->with('success', 'Data kecamatan berhasil dihapus.');
     }
 }

@@ -30,6 +30,7 @@ class Registration extends Model
         'approved_at' => 'datetime',
     ];
 
+    protected $appends = ['nama_tambak']; // ← ini penting
 
     public function getNamaTambakAttribute()
     {

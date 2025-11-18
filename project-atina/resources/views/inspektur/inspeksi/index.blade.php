@@ -6,11 +6,13 @@
     <style>
         .select2-container .select2-selection--single { height: 38px; border: 1px solid #ced4da; padding-top: 5px;}
         .select2-container--default .select2-selection--single .select2-selection__arrow { height: 36px; }
+
+        /* CSS Stepper (Tidak diubah) */
         .stepper{display:flex;justify-content:center;align-items:flex-start;margin:30px auto;position:relative;max-width:800px;width:100%;gap:10px}.stepper .step{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#6c757d;position:relative;flex:1}.stepper .step .circle{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#ccc;color:#fff;font-weight:700;font-size:15px;z-index:2;transition:all .4s ease}.stepper .step p{margin-top:10px;font-size:14px;font-weight:500;text-align:center}.stepper .step.active .circle{background:#0d6efd}.stepper .step.active p{color:#0d6efd;font-weight:600}.stepper .step.completed .circle{background:#198754}.stepper .step.completed p{color:#198754}.stepper .step::after{content:"";position:absolute;top:21px;left:calc(50% + 21px);width:calc(100% - 42px);height:3px;background:#dee2e6;z-index:1;transition:background .4s ease}.stepper .step:last-child::after{display:none}.stepper .step.completed::after{background:#198754}
 
         /* CSS TAMBAHAN UNTUK STEP YANG TIDAK AKTIF */
         .stepper .step.disabled {
-            pointer-events: none; /* Membuat link tidak bisa diklik */
+            pointer-events: none;
             cursor: not-allowed;
             color: #adb5bd;
         }
@@ -33,17 +35,16 @@
 
         if (!$draftId && $activeIndex > 0) {
             echo "<script>window.location.href = '".route($steps[0]['route'])."';</script>";
-            exit(); // Hentikan render halaman jika redirect terjadi
+            exit();
         }
     @endphp
 
     <div class="stepper" id="stepper" data-draft-id="{{ $draftId }}" data-active-index="{{ $activeIndex }}">
         @foreach($steps as $i => $step)
             @php
-                // Logika kelas dipindahkan sepenuhnya ke JavaScript untuk akurasi
+                // HANYA TENTUKAN KELAS 'active' DI PHP UNTUK INITIAL LOAD. JS AKAN MENGATUR SISANYA.
                 $classes = ($i === $activeIndex) ? 'active' : '';
             @endphp
-
             <a href="#" data-route="{{ route($step['route']) }}" class="step {{ $classes }}">
                 <div class="circle">{{ $i + 1 }}</div>
                 <p>{{ $step['label'] }}</p>
@@ -57,7 +58,6 @@
 @endsection
 
 @push('scripts')
-    {{-- Pustaka IndexedDB TIDAK LAGI dipanggil di sini, karena sudah ada di app.blade.php --}}
     <script>
         document.addEventListener('DOMContentLoaded', async function() {
             const stepper = document.getElementById('stepper');
@@ -74,30 +74,71 @@
              */
             function updateStepperUI(draftData) {
                 if (!draftId) {
+                    // Hanya Step 1 yang bisa diakses jika belum ada draftId
                     stepLinks.forEach((link, index) => {
                         if (index > 0) link.classList.add('disabled');
                         else link.href = link.dataset.route;
+
+                        if (index === 0) link.classList.add('active');
                     });
                     return;
                 }
 
-                // Tentukan INDEX dari step tertinggi yang sudah selesai.
-                // Step 1 selesai -> index 0. Step 2 selesai -> index 1. Belum ada -> -1.
-                const highestCompletedStepIndex = (draftData?.step2_completed ? 1 : (draftData?.step1_completed ? 0 : -1));
+                // 1. Tentukan INDEX dari step tertinggi yang sudah selesai.
+                // Jika step 3 memiliki data (misal TTD/kesimpulan), itu dianggap selesai.
+                const hasStep3Data = draftData?.ttd_inspection || draftData?.kesimpulan_inspeksi;
+
+                let highestCompletedIndex = -1;
+                if (hasStep3Data) {
+                    highestCompletedIndex = 2;
+                } else if (draftData?.step2_completed) {
+                    highestCompletedIndex = 1;
+                } else if (draftData?.step1_completed) {
+                    highestCompletedIndex = 0;
+                }
+
 
                 stepLinks.forEach((link, index) => {
-                    link.classList.remove('completed', 'disabled');
-                    const baseRoute = link.dataset.route;
 
-                    // Set status 'completed' untuk step sebelum yang aktif
-                    if (index < activeIndex) {
-                        link.classList.add('completed');
+                    // Bersihkan kelas status
+                    link.classList.remove('completed', 'disabled');
+                    if (index !== activeIndex) {
+                        link.classList.remove('active');
                     }
 
-                    // Tentukan apakah link bisa diklik: hanya jika indexnya <= step selesai + 1
-                    if (index <= highestCompletedStepIndex + 1) {
+                    const baseRoute = link.dataset.route;
+
+                    // Status selesai (untuk warna hijau)
+                    const isCompletedByData = index <= highestCompletedIndex;
+
+                    // Status sudah dilewati (untuk navigasi mundur/warna)
+                    const isPassed = index < activeIndex;
+
+                    // 2. Tentukan apakah link bisa diklik (isAccessible):
+
+                    let isAccessible = isPassed; // Default: Navigasi mundur selalu ON
+
+                    // Navigasi Maju (berdasarkan highestCompletedIndex)
+                    if (index === 0) { // Step 1
+                        isAccessible = true;
+                    } else if (index === 1) { // Step 2
+                        // Akses Step 2 jika Step 1 selesai (highestCompletedIndex >= 0)
+                        isAccessible = isAccessible || (highestCompletedIndex >= 0);
+                    } else if (index === 2) { // Step 3
+                        // Akses Step 3 jika Step 2 selesai (highestCompletedIndex >= 1)
+                        isAccessible = isAccessible || (highestCompletedIndex >= 1);
+                    }
+
+                    if (isAccessible) {
                         link.href = `${baseRoute}?draft_id=${draftId}`;
+
+                        // Terapkan kelas 'completed' (HIJAU) jika sudah selesai (data) ATAU sudah dilewati
+                        // DAN BUKAN step yang sedang aktif
+                        if ((isCompletedByData || isPassed) && index !== activeIndex) {
+                            link.classList.add('completed');
+                        }
                     } else {
+                        // Jika index lebih besar dari yang bisa diakses
                         link.classList.add('disabled');
                         link.href = '#';
                     }
@@ -112,7 +153,7 @@
                         const draftData = await idbInspeksi.restoreData(storeName, draftId);
                         updateStepperUI(draftData);
                     } else {
-                        updateStepperUI(null); // Kondisi awal saat belum ada draft
+                        updateStepperUI(null);
                     }
                 } catch (error) {
                     console.error("Gagal inisialisasi IndexedDB untuk stepper:", error);
@@ -125,5 +166,3 @@
         });
     </script>
 @endpush
-
-

@@ -10,24 +10,25 @@ class ShrimpSeedSpreadController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('code');
-        $perPage = $request->input('per_page', 10);
+        $search = $request->input('search');
+        $perPage = 15;
 
-        $query = ShrimpSeedSpread::with(['pond.registration']);
+        $query = ShrimpSeedSpread::with(['pond.registration', 'pond.farmer', 'pond.inspector']);
 
-        // 🔍 Filter berdasarkan kode tambak
+        // Filter pencarian (diletakkan sebelum paginate)
         if ($search) {
             $query->whereHas('pond', function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%");
+                $q->where('code', 'like', "%{$search}%")
+                  ->orWhere('name_of_farm', 'like', "%{$search}%");
             });
         }
 
-        // ✅ Gunakan paginate, bukan get()
-        $spreads = $query->latest('created_at')->paginate($perPage);
-
-        // Supaya saat pindah halaman, search & per_page tetap terbawa
-        $spreads->appends($request->all());
+        // Urutkan dan paginasi setelah query sudah lengkap
+        $spreads = $query->latest('created_at')
+                         ->paginate($perPage)
+                         ->appends($request->query());
 
         return view('inspektur.laporan.tebar-benih-windu', compact('spreads'));
     }
+
 }

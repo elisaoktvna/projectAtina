@@ -52,12 +52,12 @@
                         </div>
 
                         {{-- Info Pagination --}}
-                        <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        {{-- <div class="col-md-3 col-lg-4 text-md-end text-center">
                             <small class="text-muted">
                                 Menampilkan <strong>{{ $inspections->firstItem() }}</strong> - <strong>{{ $inspections->lastItem() }}</strong>
                                 dari <strong>{{ $inspections->total() }}</strong> data
                             </small>
-                        </div>
+                        </div> --}}
                     </form>
 
                     <div class="table-responsive">
@@ -96,6 +96,9 @@
                                 @endforelse
                             </tbody>
                         </table>
+                    </div>
+                    <div class="mt-4 mb-2">
+                        {{ $inspections->onEachSide(1)->links('pagination::bootstrap-5') }}
                     </div>
                 </div>
             </div>

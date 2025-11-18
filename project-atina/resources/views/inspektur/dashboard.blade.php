@@ -1,3 +1,4 @@
+{{-- File: resources/views/dashboard.blade.php --}}
 @extends('layout.inspektur.app')
 @section('content')
 
@@ -79,7 +80,7 @@
 <!-- Grafik Produksi -->
 <div class="card shadow-sm border-0">
     <div class="card-header text-white fw-bold" style="background:#3f51b5;">
-        <i class="bi bi-bar-chart-fill"></i> Grafik Tebar Benih per Kabupaten
+        <i class="bi bi-bar-chart-fill"></i> Grafik Tebar Benih Bulan Ini
     </div>
     <div class="card-body">
         <canvas id="grafikProduksi" height="120"></canvas>
@@ -87,29 +88,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const ctx = document.getElementById('grafikProduksi').getContext('2d');
-    const grafikProduksi = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: @json($laporanKabupaten->pluck('regency_name') ?? []),
-            datasets: [{
-                label: 'Produksi (kg)',
-                data: @json($laporanKabupaten->pluck('total_produksi') ?? []),
-                backgroundColor: 'rgba(63, 81, 181, 0.7)',
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true } }
-        }
-    });
-</script>
-
-@endsection
-
-
 {{-- File: resources/views/dashboard.blade.php --}}
 @push('scripts')
 <script>
@@ -186,5 +164,45 @@
                 .catch(err => console.warn(`[Preload Inspeksi] Gagal memuat ${url}`, err));
         });
     }
+    const ctx = document.getElementById('grafikProduksi').getContext('2d');
+
+    const grafikProduksi = new Chart(ctx, {
+        type: 'line', // boleh "bar" kalau lebih suka
+        data: {
+            labels: @json($labels),
+
+            datasets: [
+                {
+                    label: "Shrimp (Udang)",
+                    data: @json($labels->map(fn($d) => $shrimp->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: "Milkfish (Bandeng)",
+                    data: @json($labels->map(fn($d) => $milkfish->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                },
+                {
+                    label: "Other Species",
+                    data: @json($labels->map(fn($d) => $other->firstWhere('hari', $d)->total ?? 0)),
+                    borderWidth: 2,
+                    fill: false
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
 </script>
 @endpush
+
+@endsection
+
+

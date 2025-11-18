@@ -11,8 +11,9 @@ class VillagesController extends Controller
 {
     public function index(Request $request)
     {
-        $perPage = $request->get('per_page', 10);
+        $perPage = $request->get('per_page', 15);
         $villages = Village::with('subdistrict')->paginate($perPage);
+
         return view('Inspektur.villages.index', compact('villages'));
     }
 

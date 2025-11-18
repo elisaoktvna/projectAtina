@@ -23,35 +23,15 @@
                     {{-- Kolom Form (Search & Per Page) --}}
                     <div class="col-md-7 col-lg-8">
                         <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row g-3">
-                            {{-- Kolom Pencarian --}}
-                            <!-- MODIFIKASI: Ukuran kolom diubah agar pas di dalam wrapper baru -->
                             <div class="col-lg-7">
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                                    <input type="text" id="searchTable" name="code" value="{{ request('code') }}"
-                                        class="form-control" placeholder="Cari berdasarkan Code...">
+                                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari berdasarkan kode tambak...">
                                     <button type="submit" class="btn btn-primary">Cari</button>
-                                    @if (request('code'))
+                                    @if (request('search'))
                                         <a href="{{ route('laporan.masterlist.index') }}"
                                             class="btn btn-secondary">Reset</a>
                                     @endif
-                                </div>
-                            </div>
-
-                            {{-- Dropdown Jumlah Data --}}
-                            <!-- MODIFIKASI: Ukuran kolom diubah agar pas di dalam wrapper baru -->
-                            <div class="col-lg-5">
-                                <div class="input-group">
-                                    <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
-                                    <select name="per_page" class="form-select" onchange="this.form.submit()">
-                                        @foreach ([10, 25, 50, 100] as $size)
-                                            <option value="{{ $size }}"
-                                                {{ request('per_page', 10) == $size ? 'selected' : '' }}>
-                                                {{ $size }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    <label class="input-group-text bg-light">Data</label>
                                 </div>
                             </div>
                         </form>
@@ -68,14 +48,6 @@
                             </a> --}}
                         </div>
                     </div>
-                </div>
-
-                <!-- MODIFIKASI: Info Pagination dipindahkan ke barisnya sendiri agar rapi -->
-                <div class="text-md-end text-center mb-3">
-                    <small class="text-muted">
-                        Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
-                        dari <strong>{{ $ponds->total() }}</strong> data
-                    </small>
                 </div>
 
 
@@ -286,31 +258,25 @@
                         </tbody>
                     </table>
                 </div>
-
-                {{-- Pagination Links --}}
-                <div class="mt-3">
-                    {{ $ponds->links() }}
+                <div class="mt-4 mb-2">
+                    {{ $ponds->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         </div>
     </div>
 
-    <script>
-        // Simple table search
-        // CATATAN: Script search ini hanya mencari di halaman yang tampil (client-side).
-        // Search 'code' Anda sudah ditangani oleh form (server-side), jadi
-        // Anda mungkin tidak memerlukan script ini, atau Anda ingin mengubahnya
-        // agar tidak konflik dengan 'name="code"'.
-        document.getElementById("searchTable").addEventListener("keyup", function() {
-            let input = this.value.toLowerCase();
-            let rows = document.querySelectorAll("#tabelData tbody tr");
-            rows.forEach(function(row) {
-                // Cek jika baris bukan baris 'Data tidak ditemukan'
-                if (row.querySelectorAll('td').length > 1) {
-                    let text = row.textContent.toLowerCase();
-                    row.style.display = text.includes(input) ? "" : "none";
-                }
-            });
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("table tbody tr");
+
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const code = row.cells[2]?.textContent.toLowerCase();
+            row.style.display = code.includes(value) ? "" : "none";
+
         });
-    </script>
+    });
+</script>
 @endsection
