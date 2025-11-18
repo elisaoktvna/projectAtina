@@ -559,15 +559,7 @@
                 }
             });
 
-            document.getElementById("btnPreview").addEventListener("click", () => {
-                const form = document.querySelector("form");
-                const formData = new FormData(form);
-                const canvasBase64 = canvasHiddenInput.value;
-                const uploadBase64 = uploadHiddenInput.value;
-                formData.append('gambar_peta_final', uploadBase64 || canvasBase64 || '');
-                const query = new URLSearchParams(formData).toString();
-                window.open(`{{ route('registration.previewPdf') }}?${query}`, '_blank');
-            });
+            
         });
     </script>
 @endsection

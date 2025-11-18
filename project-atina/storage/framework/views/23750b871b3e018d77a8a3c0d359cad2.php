@@ -55,7 +55,7 @@
                         <tr>
                             <td><input type="text" class="form-control" name="nama_inspektur"
                                     value="<?php echo e(Auth::user()->nama ?? 'Nama Inspektur'); ?>" readonly></td>
-                            <td><input type="text" class="form-control" id="nama_petani_utama" name="nama_petani_utama">
+                            <td><input type="text" class="form-control" id="nama_petani_utama" name="nama_petani_utama" readonly>
                             </td>
                             <td><input type="date" class="form-control" name="tanggal_kunjungan"></td>
                             <td>

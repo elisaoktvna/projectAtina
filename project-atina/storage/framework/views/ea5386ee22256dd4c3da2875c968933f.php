@@ -13,15 +13,27 @@
                         <tr>
                             <td rowspan="2" style="width: 30%; vertical-align: top;">
                                 <strong>Penggunaan air tanah:</strong><br>
+                                
+                                
                                 <label style="display: flex; align-items: center; gap: 8px;">
-                                    <input type="radio" name="air_tanah" value="air_sumur">
+                                    <input type="radio" name="air_tanah" value="air_sumur" id="air_sumur_main">
                                     <span>Air Sumur</span>
+                                    
+                                    
                                     <div style="display: flex; align-items: center; gap: 5px; margin-left: 10px;">
-                                        <label><input type="checkbox" name="air_sumur_ada" value="1"> Ada</label>
-                                        <label><input type="checkbox" name="air_sumur_tidak_ada" value="0"> Tidak Ada</label>
+                                        <label>
+                                            <input type="radio" name="air_sumur_status" value="ada"> Ada
+                                        </label>
+                                        <label>
+                                            <input type="radio" name="air_sumur_status" value="tidak_ada"> Tidak Ada
+                                        </label>
                                     </div>
                                 </label><br>
-                                <label><input type="radio" name="air_tanah" value="air_sungai"> air sungai</label><br>
+                                
+                                
+                                <label>
+                                    <input type="radio" name="air_tanah" value="air_sungai" id="air_sungai_main"> Air Sungai
+                                </label><br> 
                             </td>
                             <td style="width: 35%; vertical-align: top;">
                                 <strong>Pompa</strong><br>

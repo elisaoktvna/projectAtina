@@ -44,21 +44,9 @@
                             <i class="bi bi-circle"></i><span>Pengguna</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="/jabatan" class="nav-link <?php echo e(Request::is('jabatan') ? 'active' : ''); ?>">
-                            <i class="bi bi-circle"></i><span>Jabatan</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/setting_formulir" class="nav-link <?php echo e(Request::is('setting_formulir') ? 'active' : ''); ?>">
-                            <i class="bi bi-circle"></i><span>Setting Formulir</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="/setting_aplikasi" class="nav-link <?php echo e(Request::is('setting_aplikasi') ? 'active' : ''); ?>">
-                            <i class="bi bi-circle"></i><span>Setting Aplikasi</span>
-                        </a>
-                    </li>
+                    
+                    
+                    
                 </ul>
             </li>
 
@@ -97,18 +85,25 @@
         
         
         <?php if(in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas'])): ?>
+
+            
+            <?php
+                $isInspeksiActive = (Route::is('inspeksi.*') && !Route::is('inspeksi.approval.*')) || Route::is('kesepakatan.*');
+            ?>
+
             <li class="nav-item">
-                <a class="nav-link <?php echo e(Route::is('inspeksi.*') || Route::is('kesepakatan.*') ? '' : 'collapsed'); ?>"
+                <a class="nav-link <?php echo e($isInspeksiActive ? '' : 'collapsed'); ?>"
                     data-bs-target="#inspeksiRoutin-nav" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-calendar-month me-2"></i>
                     <span>Inspeksi Routin</span>
                     <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
                 <ul id="inspeksiRoutin-nav"
-                    class="nav-content collapse <?php echo e(Route::is('inspeksi.*') || Route::is('kesepakatan.*') ? 'show' : ''); ?>"
+                    class="nav-content collapse <?php echo e($isInspeksiActive ? 'show' : ''); ?>"
                     data-bs-parent="#sidebar-nav">
                     <li>
-                        <a href="<?php echo e(route('inspeksi.index')); ?>" class="nav-link <?php echo e(Route::is('inspeksi.*') ? 'active' : ''); ?>">
+                        
+                        <a href="<?php echo e(route('inspeksi.index')); ?>" class="nav-link <?php echo e((Route::is('inspeksi.*') && !Route::is('inspeksi.approval.*')) ? 'active' : ''); ?>">
                             <i class="bi bi-circle"></i><span>Form Inspeksi Routin</span>
                         </a>
                     </li>
@@ -125,38 +120,33 @@
             
             <li class="nav-item">
                 
-                <a class="nav-link <?php echo e(Route::is('harvest.*') ? '' : 'collapsed'); ?>"
+                <?php
+                    $isHarvestActive = Route::is('harvest.*') && !Route::is('harvest.approval.*');
+                ?>
+                <a class="nav-link <?php echo e($isHarvestActive ? '' : 'collapsed'); ?>"
                     data-bs-target="#monitoringPanen-nav" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-basket3-fill me-2"></i>
                     <span>Monitoring Panen</span>
                     <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
                 <ul id="monitoringPanen-nav"
-                    class="nav-content collapse <?php echo e(Route::is('harvest.*') ? 'show' : ''); ?>"
+                    class="nav-content collapse <?php echo e($isHarvestActive ? 'show' : ''); ?>"
                     data-bs-parent="#sidebar-nav">
 
                     
                     <li>
                         <a href="<?php echo e(route('harvest.ponds.index')); ?>"
-                           class="nav-link <?php echo e(Route::is('harvest.ponds.*') || Route::is('harvest.statement.*') ? 'active' : ''); ?>">
+                            class="nav-link <?php echo e(Route::is('harvest.ponds.*') || Route::is('harvest.statement.*') ? 'active' : ''); ?>">
                             <i class="bi bi-circle"></i><span>Form Pernyataan Petani</span>
                         </a>
                     </li>
 
                     
-                    <?php if(auth()->user()->role->name == 'inspektur_admin'): ?>
-                        <li>
-                            <a href="<?php echo e(route('harvest.approval.index')); ?>"
-                               class="nav-link <?php echo e(Route::is('harvest.approval.*') ? 'active' : ''); ?>">
-                                <i class="bi bi-circle"></i><span>Approval Panen</span>
-                            </a>
-                        </li>
-                    <?php endif; ?>
 
                     
                     <li>
                         <a href="<?php echo e(route('harvest.input.index')); ?>"
-                           class="nav-link <?php echo e(Route::is('harvest.input.*') ? 'active' : ''); ?>">
+                            class="nav-link <?php echo e(Route::is('harvest.input.*') ? 'active' : ''); ?>">
                             <i class="bi bi-circle"></i><span>Input Realisasi Panen</span>
                         </a>
                     </li>
@@ -179,7 +169,7 @@
                     data-bs-parent="#sidebar-nav">
                     <li>
                         <a href="/lembar-kerja" class="nav-link <?php echo e(Request::is('lembar-kerja') ? 'active' : ''); ?>">
-                            <i class="bi bi-circle"></i><span>File PDF</span>
+                            <i class="bi bi-circle"></i><span>File PDF Pendaftaran</span>
                         </a>
                     </li>
                     <li>
@@ -191,14 +181,18 @@
             </li>
 
             <li class="nav-item">
-                <a class="nav-link <?php echo e(Route::is('approval.*') || Route::is('inspeksi.approval.*') ? '' : 'collapsed'); ?>"
+                
+                <?php
+                    $isAuditActive = Route::is('approval.*') || Route::is('inspeksi.approval.*') || Route::is('harvest.approval.*');
+                ?>
+                <a class="nav-link <?php echo e($isAuditActive ? '' : 'collapsed'); ?>"
                     data-bs-target="#auditApproval-nav" data-bs-toggle="collapse" href="#">
                     <i class="bi bi-check2-square"></i>
                     <span>Audit Approval</span>
                     <i class="bi bi-chevron-down ms-auto"></i>
                 </a>
                 <ul id="auditApproval-nav"
-                    class="nav-content collapse <?php echo e(Route::is('approval.*') || Route::is('inspeksi.approval.*') ? 'show' : ''); ?>"
+                    class="nav-content collapse <?php echo e($isAuditActive ? 'show' : ''); ?>"
                     data-bs-parent="#sidebar-nav">
                     <li>
                         <a href="<?php echo e(route('approval.index')); ?>" class="nav-link <?php echo e(Route::is('approval.*') ? 'active' : ''); ?>">
@@ -210,6 +204,16 @@
                             <i class="bi bi-circle"></i><span>Approval Inspeksi</span>
                         </a>
                     </li>
+
+                    
+                    <?php if(auth()->user()->role->name == 'inspektur_admin'): ?>
+                        <li>
+                            <a href="<?php echo e(route('harvest.approval.index')); ?>"
+                                class="nav-link <?php echo e(Route::is('harvest.approval.*') ? 'active' : ''); ?>">
+                                <i class="bi bi-circle"></i><span>Approval Panen</span>
+                            </a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </li>
         <?php endif; ?>
@@ -219,7 +223,6 @@
         
         <?php if(in_array(auth()->user()->role->name, ['inspektur_admin', 'inspektur_petugas', 'inspektur_approved'])): ?>
             <?php
-                // Laporan aktif jika buka route laporan* ATAU route master data panen
                 $laporanActive = Request::is('laporan*') || Route::is('harvest.master.*');
             ?>
             <li class="nav-item">
@@ -267,21 +270,17 @@
                             <i class="bi bi-circle"></i><span>Bahan Penunjang</span>
                         </a>
                     </li>
-                    
                     <li>
                         <a href="<?php echo e(route('laporan.produktifitas.index')); ?>"
-                           class="nav-link <?php echo e(Request::is('laporan/produktifitas*') ? 'active' : ''); ?>">
+                            class="nav-link <?php echo e(Request::is('laporan/produktifitas*') ? 'active' : ''); ?>">
                             <i class="bi bi-graph-up-arrow me-2"></i><span>Produktifitas Tambak</span>
                         </a>
                     </li>
-
                     <li>
                         <a href="#" class="nav-link <?php echo e(Request::is('rekap-panen-tambak*') ? 'active' : ''); ?>">
                             <i class="bi bi-circle"></i><span>Rekap Hasil Panen</span>
                         </a>
                     </li>
-
-                    
                     <li>
                         <a href="<?php echo e(route('harvest.master.index')); ?>" class="nav-link <?php echo e(Route::is('harvest.master.*') ? 'active' : ''); ?>">
                             <i class="bi bi-circle text-success"></i><span class="fw-bold">Master Data Panen</span>

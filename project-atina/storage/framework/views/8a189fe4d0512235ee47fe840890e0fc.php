@@ -55,8 +55,8 @@
                         </h2>
                         <h5><b>Ecoshrimp</b></h5>
                         <p>
-                            Ecoshrimp dilankan untuk memberikan manfaat kepada petani dan konsumen. <br>
-                            Ecoshrimp ditujukan untuk mampu meningkaykan taraf sosial, ekonomi, dan kelestarian lingkungan
+                            Ecoshrimp dijankan untuk memberikan manfaat kepada petani dan konsumen. <br>
+                            Ecoshrimp ditujukan untuk mampu meningkatkan taraf sosial, ekonomi, dan kelestarian lingkungan
                             bagi petani
                             dan komunitas lokal. <br>
                             Ecoshrimp ditujukan untuk mengedepankan keamanan pangan dan berperan dalam budidaya udang yang
@@ -123,7 +123,7 @@
                                             Tidak mematuhi standar:<br>
                                             <div style="padding-left:12px;">
                                                 ∎ Surat rekomendasi.<br>
-                                                ∎ <i>Sanksi Kategori Minor.<br></i>
+                                                ∎ <i><b>Sanksi Kategori Minor.</b><br></i>
                                                 ∎ Tetap menjadi anggota².<br>
                                                 ∎ Dilakukan training.
                                             </div>
@@ -165,7 +165,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff;  vertical-align:top;">
                                             Penggunaan bahan yang dilarang: <br>
                                             <div style="padding-left:12px;">
-                                                ∎ <i>Sanksi Kategori Mayor</i><br>
+                                                ∎ <i><b>Sanksi Kategori Mayor</b></i><br>
                                                 ∎ Dikeluarkan dari anggota tambak ATINA.<br>
                                                 ∎ Berlaku pararel produksi²<br>
                                             </div>
@@ -306,7 +306,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Penggunaan benih dari alam:<br>
                                             <div style="padding-left:18px;">
-                                                ∎ <i>Sanksi Kategori Mayor</i><br>
+                                                ∎ <i><b>Sanksi Kategori Mayor</b></i><br>
                                                 ∎ Tidak boleh kirim selama 1 siklus¹
                                             </div>
                                         </td>
@@ -324,7 +324,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak diketahui asal benih:<br>
                                             <div style="padding-left:18px;">
-                                                ∎ <i>Sanksi Kategori Minor</i><br>
+                                                ∎ <i><b>Sanksi Kategori Minor</b></i><br>
                                                 ∎ Dilakukan pembinaan
                                             </div>
                                         </td>
@@ -343,7 +343,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Asal benih bukan dari pembenihan status WFM:<br>
                                             <div style="padding-left:18px;">
-                                                ∎ <i>Sanksi Kategori Mayor</i><br>
+                                                ∎ <i><b>Sanksi Kategori Mayor</b></i><br>
                                                 ∎ Tidak boleh kirim selama 1 siklus¹
                                             </div>
                                         </td>
@@ -388,7 +388,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Penggunaan bahan penunjanng yang dilarang:<br>
                                             <div style="padding-left:18px;">
-                                                ∎ <i>Sanksi Kategori Mayor</i><br>
+                                                ∎ <i><b>Sanksi Kategori Mayor</b></i><br>
                                                 ∎ Dikeluarkan dari anggota tambak ATINA. <br>
                                                 ∎ Berlaku pararel produksi²
                                             </div>
@@ -492,7 +492,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Penggunaan bahan penunjang yang dilarang:
-                                            <div class="bullet-line">∎ <i>Sangsi Kategori Mayor</i></div>
+                                            <div class="bullet-line">∎ <i><b>Sangsi Kategori Mayor</b></i></div>
                                             <div class="bullet-line">∎ Dikeluarkan dari anggota tambak ATINA.</div>
                                             <div class="bullet-line">∎ Berlaku pararel produksi²</div>
                                             Untuk menjadi anggota kembali:
@@ -527,7 +527,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak mematuhi standar:
-                                            <div class="bullet-line">∎ <i>Sangsi Kategori Minor</i></div>
+                                            <div class="bullet-line">∎ <i><b>Sangsi Kategori Minor</b></i></div>
                                             <div class="bullet-line">∎ Dilakukan pembinaan</div>
                                             <div class="bullet-line">∎ Tetap menjadi anggota</div>
                                         </td>
@@ -572,7 +572,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Penggunaan bahan penunjang yang dilarang:
-                                            <div class="bullet-line">∎ <i>Sanksi Kategori Mayor.</i></div>
+                                            <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor.</b></i></div>
                                             <div class="bullet-line">∎ Dikeluarkan dari anggota tambak.</div>
                                             <div class="bullet-line">∎ Berlaku pararel produksi².</div>
                                             Untuk menjadi anggota kembali:
@@ -642,7 +642,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak
                                             mematuhi standar <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                                 <div class="bullet-line">∎ Tetap menjadi anggota.</div>
                                             </div>
@@ -687,7 +687,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak
                                             mematuhi standar: <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                                 <div class="bullet-line">∎ Tetap menjadi anggota.</div>
                                             </div>
@@ -718,7 +718,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak
                                             mematuhi standar: <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                                 <div class="bullet-line">∎ Tetap menjadi anggota.</div>
                                             </div>
@@ -745,7 +745,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div class="bullet-line">∎ Cara panen tidak membebani udang maupun lingkungan.
                                             </div>
-                                            <div class="bullet-line">∎ Rekomendasi panen dengan Bagan, Prayang, Ragah,
+                                            <div class="bullet-line">∎ Rekomendasi panen dengan Bagan (penangkap dari jaring), Prayang (alat tangkap dari bambu), Ragah (tangkap dengan tangan),
                                                 Jala, dan alat
                                                 tangkap tradisional lainnya yang tidak membahayakan pangan dan lingkungan.
                                             </div>
@@ -756,7 +756,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Ditemukan pelanggaran: <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Mayor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor</b></i></div>
                                                 <div class="bullet-line">∎ Udang tidak dibeli.</div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                                 <div class="bullet-line">∎ Tetap menjadi anggota.</div>
@@ -791,7 +791,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Tidak
                                             mematuhi standar dan pelanggaran yang dilarang: <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Mayor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor</b></i></div>
                                             </div>
                                         </td>
                                     </tr>
@@ -907,8 +907,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Ditemukan pelanggaran yang dilarang:
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Krisis</i></div>
-                                                <div class="bullet-line">∎ Udang tidak dibeli.</div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Krisis</b></i></div>
                                                 <div class="bullet-line">∎ Dikeluarkan dari anggota.</div>
                                             </div>
                                             Apabila pembuatan / berdirinya tambak:
@@ -946,7 +945,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Mayor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor</b></i></div>
                                                 <div class="bullet-line">∎ Tetap menjadi anggota.</div>
                                                 <div class="bullet-line">∎ Penangguhan anggota sampai ada perbaikan
                                                     pelanggaran.</div>
@@ -974,9 +973,9 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Mayor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
-                                                <div class="bullet-line">∎ Ridak menggunakan lagi air sumur untuk keperluan
+                                                <div class="bullet-line">∎ Tidak menggunakan lagi air sumur untuk keperluan
                                                     budidaya.</div>
                                             </div>
                                         </td>
@@ -1003,7 +1002,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
@@ -1116,7 +1115,7 @@
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Ditemukan
                                             pelanggaran yang dilarang: <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
@@ -1192,7 +1191,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Mayor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Mayor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                                 <div class="bullet-line">∎ Penangguhan anggota sampai ada perbaikan
                                                     pelanggaran.</div>
@@ -1219,7 +1218,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
@@ -1232,7 +1231,7 @@
                                         <td
                                             style="border:1px solid black; font-weight:bold; font-size:14px; padding:8px; background:#ffffff;">
                                             6.4
-                                            Training </td>
+                                            Kebebasan berorganisasi </td>
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             Setiap pekerja
@@ -1246,7 +1245,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
@@ -1306,7 +1305,7 @@
                                         <td
                                             style="border:1px solid black; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i>.</div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i>.</div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
@@ -1344,7 +1343,7 @@
                                         <td
                                             style="border:1px solid black; font-size:14px; padding:8px; background:#ffffff; vertical-align:top;">
                                             <div style="margin-top:3px;">
-                                                <div class="bullet-line">∎ <i>Sanksi Kategori Minor</i></div>
+                                                <div class="bullet-line">∎ <i><b>Sanksi Kategori Minor</b></i></div>
                                                 <div class="bullet-line">∎ Dilakukan pembinaan.</div>
                                             </div>
                                         </td>
