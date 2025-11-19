@@ -44,29 +44,6 @@
                             @endif
                         </div>
                     </div>
-
-                    {{-- Dropdown Jumlah Data --}}
-                    <div class="col-md-3 col-lg-3">
-                        <div class="input-group">
-                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
-                            <select name="per_page" class="form-select" onchange="this.form.submit()">
-                                @foreach ([10, 25, 50, 100] as $size)
-                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
-                                        {{ $size }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <label class="input-group-text bg-light">Data</label>
-                        </div>
-                    </div>
-
-                    {{-- Info Pagination --}}
-                    <div class="col-md-3 col-lg-4 text-md-end text-center">
-                        <small class="text-muted">
-                            Menampilkan <strong>{{ $subdistricts->firstItem() }}</strong> - <strong>{{ $subdistricts->lastItem() }}</strong>
-                            dari <strong>{{ $subdistricts->total() }}</strong> data
-                        </small>
-                    </div>
             </form>
         </div>
 
@@ -120,10 +97,9 @@
                     </tbody>
                 </table>
             </div>
-
-            {{-- Pagination --}}
-            <div class="mt-3">
-            </div>
+                <div class="mt-4 mb-2">
+                    {{ $subdistricts->onEachSide(1)->links('pagination::bootstrap-5') }}
+                </div>
         </div>
     </div>
 </div>

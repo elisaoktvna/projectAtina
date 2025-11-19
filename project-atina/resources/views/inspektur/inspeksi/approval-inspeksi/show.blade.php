@@ -7,7 +7,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h3 class="mb-0">Detail Persetujuan: {{ $inspection->kode_inspeksi }}</h3>
-            <p class="text-muted">Bandingkan data master dengan data hasil inspeksi. Perubahan ditandai kuning.</p>
+            <p class="text-muted">Bandingkan data master dengan data hasil inspeksi. Perubahan ditandai **kuning**.</p>
         </div>
         <a href="{{ route('inspeksi.approval.index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left me-1"></i> Kembali ke Daftar
@@ -21,7 +21,7 @@
     @if (session('error'))
         <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
     @endif
-     @if ($errors->any())
+    @if ($errors->any())
         <div class="alert alert-danger" role="alert">
             <h5 class="alert-heading">Validasi Gagal!</h5>
             <ul class="mb-0">
@@ -35,7 +35,7 @@
     <hr>
 
     {{-- ====================================================== --}}
-    {{-- KARTU PERBANDINGAN DATA UTAMA (DENGAN TAMBAHAN KOLOM) --}}
+    {{-- KARTU PERBANDINGAN DATA UTAMA (DENGAN PERBAIKAN LOGIKA TAMPILAN) --}}
     {{-- ====================================================== --}}
     <div class="card mb-4">
         <div class="card-header">
@@ -56,7 +56,7 @@
                         <dt class="col-sm-5">Nama Tambak</dt>
                         <dd class="col-sm-7">{{ $originalPond->name_of_farm ?? 'N/A' }}</dd>
 
-                        {{-- (BARU) Kolom Tambahan --}}
+                        {{-- Kolom Tambahan --}}
                         <dt class="col-sm-5">Status Awal</dt>
                         <dd class="col-sm-7">{{ $originalPond->registered_by_initials ?? 'N/A' }}</dd>
                         <dt class="col-sm-5">Total Area (Ha)</dt>
@@ -66,39 +66,50 @@
                     </dl>
                 </div>
 
-                {{-- Kolom Data Baru (Hasil Inspeksi) --}}
+                {{-- Kolom Data Baru (Hasil Inspeksi) - MENGGUNAKAN HELPER GLOBAL --}}
                 <div class="col-md-6">
                     <h5 class="mb-3">Data Baru (Laporan)</h5>
-                    <dl class="row">
+                    <dl class="row dl-horizontal">
+                        @php $oldNameFarmer = $originalPond->farmer->name_of_farmer ?? null; $formNameFarmer = $form['name_of_farmer'] ?? null; @endphp
                         <dt class="col-sm-5">Nama Pengelola</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->name_of_farmer, $form['name_of_farmer'] ?? null) }}">
-                            {{ $form['name_of_farmer'] ?? 'Tidak diisi' }}
-                        </dd>
-                        <dt class="col-sm-5">Nama Pendega</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->name_of_caretaker, $form['name_of_caretaker'] ?? null) }}">
-                            {{ $form['name_of_caretaker'] ?? 'Tidak diisi' }}
-                        </dd>
-                        <dt class="col-sm-5">Nama Anemer</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->farmer->assistant_of_farmer, $form['assistant_of_farmer'] ?? null) }}">
-                            {{ $form['assistant_of_farmer'] ?? 'Tidak diisi' }}
-                        </dd>
-                        <dt class="col-sm-5">Nama Tambak</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->name_of_farm, $form['name_of_farm'] ?? null) }}">
-                            {{ $form['name_of_farm'] ?? 'Tidak diisi' }}
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldNameFarmer, $formNameFarmer) }}">
+                            {{ getNewValue($oldNameFarmer, $formNameFarmer) }}
                         </dd>
 
-                        {{-- (BARU) Kolom Tambahan --}}
+                        @php $oldNameCaretaker = $originalPond->farmer->name_of_caretaker ?? null; $formNameCaretaker = $form['name_of_caretaker'] ?? null; @endphp
+                        <dt class="col-sm-5">Nama Pendega</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldNameCaretaker, $formNameCaretaker) }}">
+                            {{ getNewValue($oldNameCaretaker, $formNameCaretaker) }}
+                        </dd>
+
+                        @php $oldNameAssistant = $originalPond->farmer->assistant_of_farmer ?? null; $formNameAssistant = $form['assistant_of_farmer'] ?? null; @endphp
+                        <dt class="col-sm-5">Nama Anemer</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldNameAssistant, $formNameAssistant) }}">
+                            {{ getNewValue($oldNameAssistant, $formNameAssistant) }}
+                        </dd>
+
+                        @php $oldNameFarm = $originalPond->name_of_farm ?? null; $formNameFarm = $form['name_of_farm'] ?? null; @endphp
+                        <dt class="col-sm-5">Nama Tambak</dt>
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldNameFarm, $formNameFarm) }}">
+                            {{ getNewValue($oldNameFarm, $formNameFarm) }}
+                        </dd>
+
+                        @php $oldStatusAwal = $originalPond->registered_by_initials ?? null; $formStatusAwal = $form['status_awal'] ?? null; @endphp
                         <dt class="col-sm-5">Status Awal</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->registered_by_initials, $form['status_awal'] ?? null) }}">
-                            {{ $form['status_awal'] ?? 'Tidak diisi' }}
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldStatusAwal, $formStatusAwal) }}">
+                            {{ getNewValue($oldStatusAwal, $formStatusAwal) }}
                         </dd>
+
+                        @php $oldTotalLuas = $originalPond->total_area ?? null; $formTotalLuas = $form['total_luas'] ?? null; @endphp
                         <dt class="col-sm-5">Total Area (Ha)</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->total_area, $form['total_luas'] ?? null) }}">
-                            {{ $form['total_luas'] ?? 'Tidak diisi' }}
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldTotalLuas, $formTotalLuas) }}">
+                            {{ getNewValue($oldTotalLuas, $formTotalLuas) }}
                         </dd>
+
+                        @php $oldLuasEfektif = $originalPond->effective_area ?? null; $formLuasEfektif = $form['luas_efektif'] ?? null; @endphp
                         <dt class="col-sm-5">Effective Area (Ha)</dt>
-                        <dd class="col-sm-7 {{ compareAndHighlight($originalPond->effective_area, $form['luas_efektif'] ?? null) }}">
-                            {{ $form['luas_efektif'] ?? 'Tidak diisi' }}
+                        <dd class="col-sm-7 {{ compareAndHighlight($oldLuasEfektif, $formLuasEfektif) }}">
+                            {{ getNewValue($oldLuasEfektif, $formLuasEfektif) }}
                         </dd>
                     </dl>
                 </div>
@@ -157,7 +168,7 @@
                 <h6 class="mt-3"><strong>2. Tebar Benih - Bandeng (Step 1)</strong></h6>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered mb-3">
-                         <thead class="table-light">
+                        <thead class="table-light">
                             <tr>
                                 <th>Tanggal</th>
                                 <th>Tipe</th>
@@ -463,6 +474,20 @@
     .signature-canvas {
         width: 100%;
         height: 198px; /* Sedikit lebih kecil dari container */
+    }
+    /* Tambahkan CSS untuk highlight */
+    .bg-warning {
+        background-color: #ffc107 !important; /* Warna kuning Bootstrap */
+        padding: 0 5px; /* Sedikit padding agar highlight terlihat */
+        border-radius: 3px;
+        color: #000; /* Pastikan teks tetap hitam */
+    }
+    .fw-bold {
+        font-weight: 700 !important;
+    }
+    /* Pastikan dd class col-sm-7 memiliki background transparan default */
+    .dl-horizontal dd {
+        background-color: transparent;
     }
 </style>
 

@@ -1,39 +1,35 @@
 <?php
 
 if (!function_exists('compareAndHighlight')) {
-    /**
-     * Memberikan kelas CSS 'bg-warning' jika nilai baru berbeda
-     * dengan nilai lama dan nilai baru tidak kosong.
-     */
-    function compareAndHighlight($original, $new) {
-        // Normalisasi null/kosong untuk perbandingan
-        $original = $original ?? '';
-        $new = $new ?? '';
+    function compareAndHighlight($oldValue, $newValue) {
+        $old = trim(strtolower($oldValue ?? ''));
+        $new = trim(strtolower($newValue ?? ''));
 
-        // Hanya tandai jika nilainya BERBEDA dan nilai BARU tidak kosong
-        return ($original != $new && $new !== '') ? 'bg-warning rounded px-2' : '';
+        $isNewValuePresent = !is_null($newValue) && (string)$newValue !== '';
+
+        // Highlight jika:
+        // 1. Nilai baru ada DAN berbeda dari nilai lama (Change).
+        // 2. Nilai baru ada DAN nilai lama kosong (Add).
+        if ($isNewValuePresent && ($old !== $new || empty($old))) {
+            return 'bg-warning fw-bold';
+        }
+
+        return '';
     }
 }
 
-if (!function_exists('hasValidData')) {
-    /**
-     * Memeriksa apakah sebuah array memiliki setidaknya satu
-     * sub-array yang berisi data valid (tidak semua null/kosong).
-     */
-    function hasValidData($data) {
-        if (!isset($data) || !is_array($data)) {
-            return false;
+if (!function_exists('getNewValue')) {
+    function getNewValue($oldValue, $newValue, $label = 'N/A') {
+        // Tampilkan nilai baru jika diisi (termasuk 0)
+        if (!is_null($newValue) && (string)$newValue !== '') {
+            return $newValue;
         }
 
-        // Filter semua baris yang tidak valid
-        $filteredData = array_filter($data, function($row) {
-            // Sebuah baris dianggap valid jika:
-            // 1. Ini adalah array
-            // 2. Tidak kosong (setelah memfilter nilai null/kosong di dalamnya)
-            return is_array($row) && !empty(array_filter($row));
-        });
+        // Tampilkan nilai lama sebagai fallback (termasuk 0)
+        if (!is_null($oldValue) && (string)$oldValue !== '') {
+            return $oldValue;
+        }
 
-        // Kembalikan true jika ada setidaknya satu baris valid
-        return !empty($filteredData);
+        return $label;
     }
 }
