@@ -20,6 +20,7 @@
                             <label class="form-label">Tanggal Kunjungan:</label>
                             <input type="date" class="form-control mb-2" name="tanggal_step4"
                                 value="{{ old('tanggal_step4', date('Y-m-d')) }}">
+                                
                             <label class="form-label">Jam Kunjungan:</label>
                             <div class="d-flex gap-2 align-items-center">
                                 <input type="time" class="form-control" name="jam_mulai_step4">
@@ -47,35 +48,47 @@
                         <td colspan="3">
                             <label class="form-label">Nama, sejak kapan, dan kemampuan baca tulis dari:</label>
                             <div class="row mt-2">
+                                {{-- Bagian Pendega --}}
                                 <div class="col-md-6">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="status_pekerja_step4" value="pendega"><label
-                                            class="form-check-label">Pendega:</label></div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" name="centang_pendega"  id="centang_pendega" value="1">
+                                        <label class="form-check-label" for="centang_pendega">Pendega:</label>
+                                    </div>
+
                                     <input type="text" class="form-control mb-2 mt-1" name="nama_pendega"
                                         placeholder="Nama Pendega">
-                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
-                                        name="sejak_pendega" placeholder="Tahun">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_pendega" value="bisa"><label
-                                            class="form-check-label">Bisa</label></div>
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_pendega" value="tidak"><label
-                                            class="form-check-label">Tidak</label></div>
+                                    <label class="form-label">Sejak</label>
+                                    <input type="date" class="form-control mb-2" name="sejak_pendega" placeholder="Tahun">
+
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_pendega" value="bisa" id="kemampuan_pendega_bisa">
+                                            <label  class="form-check-label" for="kemampuan_pendega_bisa">Bisa</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_pendega" value="tidak" id="kemampuan_pendega_tidak">
+                                            <label class="form-check-label" for="kemampuan_pendega_tidak">Tidak</label>
+                                    </div>
                                 </div>
+
+                                {{-- Bagian Kwintalan --}}
                                 <div class="col-md-6">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="status_pekerja_step4" value="kwintalan"><label
-                                            class="form-check-label">Kwintalan:</label></div>
-                                    <input type="text" class="form-control mb-2 mt-1" name="nama_kwintalan"
-                                        placeholder="Nama Kwintalan">
-                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
-                                        name="sejak_kwintalan" placeholder="Tahun">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_kwintalan" value="bisa"><label
-                                            class="form-check-label">Bisa</label></div>
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_kwintalan" value="tidak"><label
-                                            class="form-check-label">Tidak</label></div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox"  name="centang_kwintalan"  id="centang_kwintalan" value="1" >
+                                           <label class="form-check-label" for="centang_kwintalan">Kwintalan:</label>
+                                    </div>
+
+                                    <input type="text" class="form-control mb-2 mt-1" name="nama_kwintalan" placeholder="Nama Kwintalan">
+                                    <label class="form-label">Sejak</label>
+                                    <input type="date" class="form-control mb-2" name="sejak_kwintalan" placeholder="Tahun">
+
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio"  name="kemampuan_kwintalan" value="bisa" id="kemampuan_kwintalan_bisa" >
+                                           <label class="form-check-label" for="kemampuan_kwintalan_bisa">Bisa</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_kwintalan" value="tidak" id="kemampuan_kwintalan_tidak">
+                                            <label class="form-check-label" for="kemampuan_kwintalan_tidak">Tidak</label>
+                                    </div>
                                 </div>
                             </div>
                         </td>

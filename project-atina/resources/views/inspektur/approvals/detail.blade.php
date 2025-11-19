@@ -38,7 +38,7 @@
                                 <div class="row">
                                     {{-- Kolom Kiri --}}
                                     <div class="col-md-6">
-                                        <h5>Informasi Tambak</h5>
+                                        <h8>Informasi Tambak</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="40%"><strong>Nama Tambak</strong></td>
@@ -61,7 +61,7 @@
                                             </tr>
                                         </table>
 
-                                        <h5 class="mt-3">Status Lahan</h5>
+                                        <h8 class="mt-3">Status Lahan</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="40%"><strong>Kepemilikan</strong></td>
@@ -87,7 +87,7 @@
 
                                     {{-- Kolom Kanan --}}
                                     <div class="col-md-6">
-                                        <h5>Informasi Petani / Pengelola</h5>
+                                        <h8>Informasi Petani / Pengelola</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="40%"><strong>Nama Petani</strong></td>
@@ -115,7 +115,7 @@
                                             </tr>
                                         </table>
 
-                                        <h5 class="mt-3">Rencana Budidaya</h5>
+                                        <h8 class="mt-3">Rencana Budidaya</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="40%"><strong>Rencana Panen</strong></td>
@@ -135,7 +135,7 @@
 
                                 <hr>
 
-                                <h5 class="mt-3">Tabel Pemakaian Pupuk/Pestisida/Kapur (3 Tahun)</h5>
+                                <h8 class="mt-3">Tabel Pemakaian Pupuk/Pestisida/Kapur (3 Tahun)</h8>
                                 <table class="table table-sm table-bordered">
                                     <thead class="table-light text-center">
                                         <tr>
@@ -174,7 +174,7 @@
 
                                 <div class="row mt-3">
                                     <div class="col-md-6">
-                                        <h5>Tanda Tangan & Tanggal</h5>
+                                        <h8>Tanda Tangan & Tanggal</h8>
                                         <p><strong>Tanggal Pengajuan:</strong>
                                             {{ !empty($registration->draft_data['tanggal']) ? \Carbon\Carbon::parse($registration->draft_data['tanggal'])->format('d F Y') : 'N/A' }}
                                         </p>
@@ -185,8 +185,9 @@
                                             <p class="text-muted">(Tidak ada tanda tangan)</p>
                                         @endif
                                     </div>
-                                    <div class="col-md-6">
-                                        <h5>Lampiran Foto</h5>
+
+                                   <div class="col-md-6">
+                                        <h8>Lampiran Foto</h8>
                                         @if (!empty($registration->draft_data['form_attachments']))
                                             @foreach ($registration->draft_data['form_attachments'] as $attachment)
                                                 <p class="mb-1">
@@ -199,6 +200,7 @@
                                             <p class="text-muted">(Tidak ada lampiran)</p>
                                         @endif
                                     </div>
+                                    
                                 </div>
                             </div>
                         </div>
@@ -303,7 +305,7 @@
                             <div class="accordion-body">
 
                                 {{-- Bagian 1: Detail Inspeksi --}}
-                                <h4>1. Detail Inspeksi</h4>
+                                <h8>1. Detail Inspeksi</h8>
                                 <div class="row border rounded p-3 mb-4">
                                     <div class="col-md-4">
                                         <strong>Inspektur:</strong>
@@ -334,7 +336,7 @@
                                 </div>
 
                                 {{-- Bagian 2: Operasional --}}
-                                <h4>2. Operasional</h4>
+                                <h8>2. Operasional</h8>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <table class="table table-sm table-borderless">
@@ -407,16 +409,64 @@
                                                     @endif
                                                 </td>
                                             </tr>
+
                                             <tr>
-                                                <td><strong>Cara Pembuktian</strong></td>
-                                                <td>:
-                                                    {{ !empty($registration->draft_data['pembuktian']) ? implode(', ', $registration->draft_data['pembuktian']) : 'N/A' }}
-                                                    @if (!empty($registration->draft_data['pembuktian_lain']))
-                                                        <small class="text-muted d-block fst-italic">(Lainnya:
-                                                            {{ $registration->draft_data['pembuktian_lain'] }})</small>
-                                                    @endif
+                                                <td colspan="3">
+                                                    <div class="row g-3">
+                                                        <div class="col-md-6">
+                                                            <h8>Status Lahan</h8>
+                                                            <p>{{ $registration->draft_data['status_tanah'] ?? 'N/A' }}
+                                                                @if (($registration->draft_data['status_tanah'] ?? '') === 'Lainnya')
+                                                                    ({{ $registration->draft_data['status_tanah_lainnya'] ?? '' }})
+                                                                @endif
+                                                            </p>
+                                                            <label class="form-label">Cara Pembuktian:</label>
+                                                            <p>
+                                                                {{ !empty($registration->draft_data['pembuktian']) ? implode(', ', $registration->draft_data['pembuktian']) : 'N/A' }}
+                                                                @if (!empty($registration->draft_data['pembuktian_lain']))
+                                                                    <small class="text-muted d-block fst-italic">(Lainnya:
+                                                                        {{ $registration->draft_data['pembuktian_lain'] }})</small>
+                                                                @endif
+                                                            </p>
+                                                            
+                                                            {{-- 👇 BLOK BARU UNTUK MENAMPILKAN FOTO TAMBAHAN DARI STEP 3 👇 --}}
+                                                            <h8 class="mt-4">Bukti Pendukung Tambahan (Step 3)</h8>
+                                                            @php
+                                                                // Ambil lampiran tambahan dinamis dari Step 3
+                                                                // Kunci ini harus sama dengan yang digunakan di JavaScript Step 3 untuk menyimpan (form_attachments_step3)
+                                                                $attachments_step3 = $registration->draft_data['pembuktian_step3_attachments'] ?? [];
+                                                            @endphp
+
+                                                            @if (!empty($attachments_step3))
+                                                                <div class="row">
+                                                                    @foreach ($attachments_step3 as $attachment)
+                                                                        @php
+                                                                            $id = $attachment['id'] ?? 'lampiran_tak_dikenal';
+                                                                            $name = Str::headline(str_replace(['lampiran_', '_'], ['', ' '], $id));
+                                                                        @endphp
+                                                                        <div class="col-6 mb-3">
+                                                                            <p class="mb-1 small">
+                                                                                <strong>{{ $name }}:</strong>
+                                                                            </p>
+                                                                            <img src="{{ $attachment['base64'] }}" class="img-thumbnail"
+                                                                                style="max-height: 120px; width: 100%; object-fit: cover;" 
+                                                                                alt="Bukti Tambahan">
+                                                                        </div>
+                                                                    @endforeach
+                                                                </div>
+                                                            @else
+                                                                <p class="text-muted small">(Tidak ada foto pendukung tambahan di Step 3)</p>
+                                                            @endif
+                                                            {{-- 👆 AKHIR BLOK BARU 👆 --}}
+                                                            
+                                                        <div class="col-md-6">
+                                                            {{-- ... Sisa konten kolom kanan (Status Pengelolaan Lahan, Benih, Penjualan) ... --}}
+                                                            {{-- Saya menghapus konten ini agar kode terlihat ringkas --}}
+                                                        </div>
+                                                    </div>
                                                 </td>
                                             </tr>
+
                                             <tr>
                                                 <td><strong>Sumber Benih (Hatchery PL)</strong></td>
                                                 <td>: {{ $registration->draft_data['hatchery_pl'] ?? 'N/A' }}</td>
@@ -442,33 +492,80 @@
                                     </div>
                                 </div>
 
-                                {{-- Bagian 3: Pencatatan --}}
-                                <h4 class="mt-3">3. Pencatatan</h4>
+                                <h8 class="mt-3">3. Pencatatan</h8>
                                 <table class="table table-sm table-bordered">
                                     <tbody>
                                         <tr>
-                                            <td><strong>a) Apakah pembelian barang (benih, kapur, pupuk) dicatat?</strong>
+                                            <td>
+                                                <strong>a) Apakah pembelian barang (benih, kapur, pupuk) dicatat?</strong>
                                             </td>
                                             <td width="50%">
                                                 <strong>{{ ucfirst($registration->draft_data['pencatatan_pembelian'] ?? '?') }}</strong>
                                                 @if (!empty($registration->draft_data['pencatatan_pembelian_keterangan']))
-                                                    <small
-                                                        class="text-muted d-block fst-italic">"{{ $registration->draft_data['pencatatan_pembelian_keterangan'] }}"</small>
+                                                    <small class="text-muted d-block fst-italic">"{{ $registration->draft_data['pencatatan_pembelian_keterangan'] }}"</small>
                                                 @endif
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td><strong>b) Apakah hasil panen/penjualan dicatat?</strong></td>
+                                            <td>
+                                                <strong>b) Apakah hasil panen/penjualan dicatat?</strong>
+                                            </td>
                                             <td>
                                                 <strong>{{ ucfirst($registration->draft_data['pencatatan_penjualan'] ?? '?') }}</strong>
                                                 @if (!empty($registration->draft_data['pencatatan_penjualan_keterangan']))
-                                                    <small
-                                                        class="text-muted d-block fst-italic">"{{ $registration->draft_data['pencatatan_penjualan_keterangan'] }}"</small>
+                                                    <small class="text-muted d-block fst-italic">"{{ $registration->draft_data['pencatatan_penjualan_keterangan'] }}"</small>
                                                 @endif
                                             </td>
                                         </tr>
                                     </tbody>
                                 </table>
+
+                                {{-- 👇 BLOK BARU UNTUK MENAMPILKAN BUKTI FOTO PENCATATAN (KHUSUS STEP 3) 👇 --}}
+                                <h8>Bukti Foto Pencatatan</h8>
+                                <div class="row">
+                                    @php
+                                        $bukti_pembelian = $registration->draft_data['pencatatan_pembelian_base64'] ?? null;
+                                        $bukti_penjualan = $registration->draft_data['pencatatan_penjualan_base64'] ?? null;
+                                    @endphp
+
+                                    @if ($bukti_pembelian)
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Bukti Pembelian:</strong>
+                                            <div class="mt-1 border p-2 text-center" style="min-height: 150px;">
+                                                @if (str_contains($bukti_pembelian, 'data:image'))
+                                                    <img src="{{ $bukti_pembelian }}" class="img-fluid" style="max-height: 120px;" alt="Bukti Pembelian">
+                                                @else
+                                                    <p class="text-info mt-3"><i class="bi bi-file-earmark-text fs-3"></i><br>Data File Non-Gambar</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endif
+                                    
+                                    @if ($bukti_penjualan)
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Bukti Penjualan:</strong>
+                                            <div class="mt-1 border p-2 text-center" style="min-height: 150px;">
+                                                @if (str_contains($bukti_penjualan, 'data:image'))
+                                                    <img src="{{ $bukti_penjualan }}" class="img-fluid" style="max-height: 120px;" alt="Bukti Penjualan">
+                                                @else
+                                                    <p class="text-info mt-3"><i class="bi bi-file-earmark-text fs-3"></i><br>Data File Non-Gambar</p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    @if (!$bukti_pembelian && !$bukti_penjualan)
+                                        <div class="col-12">
+                                            <p class="text-muted small">(Tidak ada bukti foto untuk bagian pencatatan.)</p>
+                                        </div>
+                                    @endif
+                                </div>
+                                {{-- 👆 AKHIR BLOK BARU 👆 --}}
+
+                                <hr> {{-- Tambahkan garis horizontal agar tidak terlalu menyatu dengan bagian Tanda Tangan --}}
+
+                                <table class="table table-bordered align-middle">
+                                    {{-- ... (lanjutan isi Step 3: Tanda Tangan) ... --}}
 
                             </div>
                         </div>
@@ -488,7 +585,7 @@
                             <div class="accordion-body">
 
                                 {{-- Bagian 1: Detail Inspeksi --}}
-                                <h4>1. Detail Inspeksi</h4>
+                                <h8>1. Detail Inspeksi</h8>
                                 <div class="row border rounded p-3 mb-4">
                                     <div class="col-md-4">
                                         <strong>Inspektur:</strong>
@@ -519,7 +616,7 @@
                                 </div>
 
                                 {{-- Bagian 2: Operasional --}}
-                                <h4>2. Operasional</h4>
+                                <h8>2. Operasional</h8>
                                 <div class="row">
                                     <div class="col-md-6">
                                         <h5>Informasi Pekerja</h5>
@@ -563,7 +660,7 @@
                                             @endif
                                         </table>
 
-                                        <h5 class="mt-3">Data Lahan</h5>
+                                        <h8 class="mt-3">Data Lahan</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Total Luas</strong></td>
@@ -588,7 +685,7 @@
                                             @endif
                                         </table>
 
-                                        <h5 class="mt-3">Sistem Budidaya</h5>
+                                        <h8 class="mt-3">Sistem Budidaya</h8>
                                         <p>
                                             {{ ($registration->draft_data['sistem_budidaya'] ?? '') === 'sekali' ? 'Sekali tebar sekali panen' : 'Lain-lain' }}
                                             @if (($registration->draft_data['sistem_budidaya'] ?? '') === 'lain')
@@ -599,7 +696,7 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <h5>Pasca Panen</h5>
+                                        <h8>Pasca Panen</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Cara Panen</strong></td>
@@ -636,9 +733,9 @@
                                 </div>
 
                                 <hr>
-                                <h5 class="mt-3">Skema Bagi Hasil (dari
+                                <h8 class="mt-3">Skema Bagi Hasil (dari
                                     {{ ucfirst($registration->draft_data['pendapatan'] ?? '?') }})
-                                </h5>
+                                </h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -702,7 +799,7 @@
                                 @endphp
 
                                 {{-- Tabel Tebar Benih Windu --}}
-                                <h5 class="mt-2">● Tebar Benih: Windu</h5>
+                                <h8 class="mt-2">● Tebar Benih: Windu</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -751,7 +848,7 @@
                                 <hr>
 
                                 {{-- Tabel Tebar Benih Bandeng --}}
-                                <h5 class="mt-4">● Tebar Benih: Bandeng</h5>
+                                <h8 class="mt-4">● Tebar Benih: Bandeng</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -792,7 +889,7 @@
                                 <hr>
 
                                 {{-- Tabel Pengeringan --}}
-                                <h5 class="mt-4">● Pengeringan</h5>
+                                <h8 class="mt-4">● Pengeringan</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -831,7 +928,7 @@
                                 <hr>
 
                                 {{-- Tabel Pemakaian Bahan Penunjang --}}
-                                <h5 class="mt-4">● Pemakaian Bahan Penunjang</h5>
+                                <h8 class="mt-4">● Pemakaian Bahan Penunjang</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -893,7 +990,7 @@
                                 @endphp
 
                                 {{-- Bagian 1: Budidaya --}}
-                                <h4 class="mb-3">● Budidaya</h4>
+                                <h8 class="mb-3">● Budidaya</h8>
                                 <div class="row">
                                     <div class="col-md-4">
                                         <table class="table table-sm table-borderless">
@@ -970,10 +1067,10 @@
                                 <hr>
 
                                 {{-- Bagian 2: Panen --}}
-                                <h4 class="mt-4 mb-3">● Panen</h4>
+                                <h8 class="mt-4 mb-3">● Panen</h8>
 
                                 {{-- Tabel Panen Windu --}}
-                                <h5 class="mt-3">Panen: Windu</h5>
+                                <h8 class="mt-3">Panen: Windu</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -1011,7 +1108,7 @@
                                 </div>
 
                                 {{-- Tabel Panen Bandeng --}}
-                                <h5 class="mt-4">Panen: Bandeng</h5>
+                                <h8 class="mt-4">Panen: Bandeng</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -1050,7 +1147,7 @@
                                 </div>
 
                                 {{-- Tabel Panen Lain-lain --}}
-                                <h5 class="mt-4">Panen: Lain-lain</h5>
+                                <h8 class="mt-4">Panen: Lain-lain</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered text-center">
                                         <thead class="table-light">
@@ -1104,7 +1201,7 @@
                             <div class="accordion-body">
 
                                 {{-- Bagian 1: Pencatatan --}}
-                                <h4 class="mb-3">● Pencatatan</h4>
+                                <h8 class="mb-3">● Pencatatan</h8>
                                 <div class="table-responsive">
                                     <table class="table table-sm table-bordered">
                                         <thead class="table-light">
@@ -1150,10 +1247,10 @@
                                 <hr>
 
                                 {{-- Bagian 2: Lingkungan & Kebersihan --}}
-                                <h4 class="mt-4 mb-3">● Lingkungan & Kebersihan</h4>
+                                <h8 class="mt-4 mb-3">● Lingkungan & Kebersihan</h8>
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <h5>Potensi & Kondisi Polusi</h5>
+                                        <h8>Potensi & Kondisi Polusi</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Potensi Kontaminasi Dari</strong></td>
@@ -1185,7 +1282,7 @@
                                             </tr>
                                         </table>
 
-                                        <h5 class="mt-3">Manajemen Sampah & Sanitasi</h5>
+                                        <h8 class="mt-3">Manajemen Sampah & Sanitasi</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Pembuangan Baterai</strong></td>
@@ -1207,7 +1304,7 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <h5>Kondisi Tanaman & Sempadan</h5>
+                                        <h8>Kondisi Tanaman & Sempadan</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Jenis Pohon di Galengan</strong></td>
@@ -1257,8 +1354,7 @@
                     </div>
 
                     {{-- end --}}
-                    {{-- ======================= ITEM UNTUK STEP 8: GAMBAR TAMBAK & MEMO LAPORAN =======================
-                    --}}
+                    {{--  --}} 
                     <div class="accordion-item">
                         <h2 class="accordion-header" id="headingEight">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
@@ -1272,20 +1368,46 @@
                                 <div class="row">
                                     {{-- Kolom Kiri untuk Gambar --}}
                                     <div class="col-md-7">
-                                        <h5>Sketsa Tambak</h5>
-                                        @if (!empty($registration->draft_data['gambar_tambak']))
-                                            <div class="border rounded p-2 d-inline-block">
-                                                <img src="{{ $registration->draft_data['gambar_tambak'] }}"
-                                                    class="img-fluid rounded" alt="Sketsa Tambak">
-                                            </div>
-                                        @else
-                                            <p class="text-muted">(Tidak ada gambar sketsa tambak)</p>
+                                        <h8>Hasil Gambar/Sketsa & Foto Tambak</h8>
+
+                                        @php
+                                            // Ambil kedua field data secara terpisah dari draft
+                                            $gambarSketsa = $registration->draft_data['gambar_tambak'] ?? null;
+                                            $gambarUpload = $registration->draft_data['gambar_tambak_upload_base64'] ?? null;
+                                            
+                                            // Cek apakah ada gambar yang tersimpan
+                                            $hasImage = !empty($gambarSketsa) || !empty($gambarUpload);
+                                        @endphp
+
+                                        @if ($hasImage)
+
+                                            {{-- Tampilkan SKETSA (dari Canvas) --}}
+                                            @if (!empty($gambarSketsa))
+                                                <h6 class="mt-3">1. Sketsa/Gambar Tangan</h6>
+                                                <div class="border rounded p-2 mb-3 d-inline-block">
+                                                    <img src="{{ $gambarSketsa }}"
+                                                        class="img-fluid rounded" alt="Sketsa Tambak" style="max-height: 400px; width: auto;">
+                                                </div>
+                                            @endif
+
+                                            {{-- Tampilkan FOTO UPLOAD --}}
+                                            @if (!empty($gambarUpload))
+                                                <h6 class="mt-3 @if(!empty($gambarSketsa)) mt-4 @endif">2. Foto Upload Tambak</h6>
+                                                <div class="border rounded p-2 mb-3 d-inline-block">
+                                                    <img src="{{ $gambarUpload }}"
+                                                        class="img-fluid rounded" alt="Foto Tambak Upload" style="max-height: 400px; width: auto;">
+                                                </div>
+                                            @endif
+                                            
+                                        @else 
+                                            {{-- Kondisi jika keduanya kosong --}}
+                                            <p class="text-muted mt-3">(Tidak ada gambar sketsa atau foto upload.)</p>
                                         @endif
                                     </div>
 
                                     {{-- Kolom Kanan untuk Memo --}}
                                     <div class="col-md-5">
-                                        <h5>Memo Laporan</h5>
+                                        <h8>Memo Laporan</h8>
                                         <div class="p-3 rounded"
                                             style="background-color: #f8f9fa; border: 1px solid #dee2e6; min-height: 200px;">
                                             <p class="text-muted fst-italic">
@@ -1297,8 +1419,6 @@
                             </div>
                         </div>
                     </div>
-
-                    {{-- end --}}
 
                     {{-- ======================= ITEM UNTUK STEP 9: DATA FINAL & PETA TAMBAK ======================= --}}
                     <div class="accordion-item">
@@ -1315,7 +1435,7 @@
                                 <div class="row">
                                     {{-- Kolom Kiri untuk Data Lokasi dan Luas --}}
                                     <div class="col-md-5">
-                                        <h5>Data Lokasi & Luas</h5>
+                                        <h8>Data Lokasi & Luas</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Koordinat Lokasi (GPS)</strong></td>
@@ -1343,7 +1463,7 @@
                                             </tr>
                                         </table>
 
-                                        <h5 class="mt-4">Luas per Petak</h5>
+                                        <h8 class="mt-4">Luas per Petak</h8>
                                         <table class="table table-sm table-borderless">
                                             <tr>
                                                 <td width="50%"><strong>Petak 1</strong></td>
@@ -1374,12 +1494,25 @@
 
                                     {{-- Kolom Kanan untuk Gambar Peta --}}
                                     <div class="col-md-7">
-                                        <h5>Gambar Peta Tambak</h5>
-                                        @if (!empty($registration->draft_data['gambar_peta_tambak']))
+                                        <h8>Gambar Peta Tambak</h8>
+                                        {{-- Ambil gambar yang di-upload base64 (prioritas utama) --}}
+                                        @php
+                                            $uploadedImage = $registration->draft_data['peta_tambak_upload_base64'] ?? null;
+                                            $drawnImage = $registration->draft_data['gambar_peta_tambak'] ?? null;
+                                            $imageSource = $uploadedImage ?: $drawnImage;
+                                        @endphp
+                                        @if (!empty($imageSource))
                                             <div class="border rounded p-2 d-inline-block">
-                                                <img src="{{ $registration->draft_data['gambar_peta_tambak'] }}"
-                                                    class="img-fluid rounded" alt="Gambar Peta Tambak">
+                                                {{-- Gunakan $imageSource yang sudah dipilih (upload atau gambar) --}}
+                                                <img src="{{ $imageSource }}"
+                                                    class="img-fluid rounded" style="max-height: 500px;" alt="Gambar Peta Tambak">
                                             </div>
+                                            
+                                            {{-- Tampilkan informasi sumber gambar (opsional) --}}
+                                            <p class="text-muted mt-2">
+                                                Sumber Gambar: {{ !empty($uploadedImage) ? 'Upload File' : 'Canvas Gambar' }}
+                                            </p>
+
                                         @else
                                             <p class="text-muted">(Tidak ada gambar peta tambak)</p>
                                         @endif

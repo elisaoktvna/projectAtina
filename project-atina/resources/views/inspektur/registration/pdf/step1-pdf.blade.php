@@ -296,7 +296,43 @@
     </div>
 
     {{-- ✅ Setelah semua tabel utama --}}
-    @php
+    <div class="page-break"></div>
+
+<style>
+    .lampiran-title {
+        font-size: 16px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+    }
+
+    .lampiran-item {
+        width: 100%;
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+        text-align: left;
+    }
+
+    .lampiran-caption {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-align: left;
+    }
+
+    .lampiran-img {
+        width: 100%;
+        max-height: 90mm;
+        object-fit: contain;
+        border: 1px solid #000;
+        padding: 4px;
+    }
+</style>
+
+@php
+    // Ambil semua lampiran foto identitas
     $attachments = [];
     if (!empty($draftData['form_attachments'])) {
         foreach ($draftData['form_attachments'] as $att) {
@@ -305,30 +341,48 @@
             }
         }
     }
+@endphp
+
+@if(count($attachments) > 0)
+    <div class="lampiran-title">Lampiran Foto Identitas</div>
+
+    @php 
+        // Maksimal 4 foto per halaman
+        $chunks = array_chunk($attachments, 4);
+        $totalChunks = count($chunks);
+
+        // Nomor otomatis
+        $nomor = 1;
     @endphp
 
-    @if(count($attachments) > 0)
-        <h3 style="text-align: center; margin-top: 25px; margin-bottom: 15px;">Lampiran</h3>
+    @foreach($chunks as $chunkIndex => $chunk)
+        <div style="{{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
 
-        @php 
-            // Bagi attachments menjadi kelompok (maksimal 4 foto per halaman)
-            $chunks = array_chunk($attachments, 4);
-            $totalChunks = count($chunks);
-        @endphp
+            @foreach($chunk as $attachment)
 
-        @foreach($chunks as $chunkIndex => $chunk)
-            {{-- Jika bukan halaman terakhir, tambahkan page break --}}
-            <div style="text-align: center; {{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
-                @foreach($chunk as $attachment)
-                    @php 
-                        $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
-                    @endphp
-                    <div style="margin-bottom: 25px; page-break-inside: avoid;">
-                        <p style="font-size: 14px; margin-bottom: 6px;"><b>{{ $title }}</b></p>
-                        <img src="{{ $attachment['base64'] }}" 
-                            style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
+                @php 
+                    $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
+                @endphp
+
+                <div class="lampiran-item">
+
+                    {{-- JUDUL KIRI + NOMOR --}}
+                    <div class="lampiran-caption">
+                        {{ $nomor }}. {{ $title }}
                     </div>
-                @endforeach
-            </div>
-        @endforeach
-    @endif
+
+                    {{-- FOTO --}}
+                    <img src="{{ $attachment['base64'] }}" 
+                         class="lampiran-img"
+                         alt="{{ $title }}">
+
+                </div>
+
+                @php $nomor++; @endphp
+
+            @endforeach
+
+        </div>
+    @endforeach
+@endif
+

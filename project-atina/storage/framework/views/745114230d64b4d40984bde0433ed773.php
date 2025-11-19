@@ -304,7 +304,43 @@
     </div>
 
     
-    <?php
+    <div class="page-break"></div>
+
+<style>
+    .lampiran-title {
+        font-size: 16px;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 20px;
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+    }
+
+    .lampiran-item {
+        width: 100%;
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+        text-align: left;
+    }
+
+    .lampiran-caption {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-align: left;
+    }
+
+    .lampiran-img {
+        width: 100%;
+        max-height: 90mm;
+        object-fit: contain;
+        border: 1px solid #000;
+        padding: 4px;
+    }
+</style>
+
+<?php
+    // Ambil semua lampiran foto identitas
     $attachments = [];
     if (!empty($draftData['form_attachments'])) {
         foreach ($draftData['form_attachments'] as $att) {
@@ -313,31 +349,50 @@
             }
         }
     }
+?>
+
+<?php if(count($attachments) > 0): ?>
+    <div class="lampiran-title">Lampiran Foto Identitas</div>
+
+    <?php 
+        // Maksimal 4 foto per halaman
+        $chunks = array_chunk($attachments, 4);
+        $totalChunks = count($chunks);
+
+        // Nomor otomatis
+        $nomor = 1;
     ?>
 
-    <?php if(count($attachments) > 0): ?>
-        <h3 style="text-align: center; margin-top: 25px; margin-bottom: 15px;">Lampiran</h3>
+    <?php $__currentLoopData = $chunks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $chunkIndex => $chunk): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+        <div style="<?php echo e($chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : ''); ?>">
 
-        <?php 
-            // Bagi attachments menjadi kelompok (maksimal 4 foto per halaman)
-            $chunks = array_chunk($attachments, 4);
-            $totalChunks = count($chunks);
-        ?>
+            <?php $__currentLoopData = $chunk; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $attachment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
 
-        <?php $__currentLoopData = $chunks; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $chunkIndex => $chunk): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            
-            <div style="text-align: center; <?php echo e($chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : ''); ?>">
-                <?php $__currentLoopData = $chunk; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $attachment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                    <?php 
-                        $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
-                    ?>
-                    <div style="margin-bottom: 25px; page-break-inside: avoid;">
-                        <p style="font-size: 14px; margin-bottom: 6px;"><b><?php echo e($title); ?></b></p>
-                        <img src="<?php echo e($attachment['base64']); ?>" 
-                            style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
+                <?php 
+                    $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
+                ?>
+
+                <div class="lampiran-item">
+
+                    
+                    <div class="lampiran-caption">
+                        <?php echo e($nomor); ?>. <?php echo e($title); ?>
+
                     </div>
-                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-            </div>
-        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-    <?php endif; ?>
+
+                    
+                    <img src="<?php echo e($attachment['base64']); ?>" 
+                         class="lampiran-img"
+                         alt="<?php echo e($title); ?>">
+
+                </div>
+
+                <?php $nomor++; ?>
+
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+        </div>
+    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+<?php endif; ?>
+
 <?php /**PATH D:\project\projectAtina\project-atina\resources\views/inspektur/registration/pdf/step1-pdf.blade.php ENDPATH**/ ?>

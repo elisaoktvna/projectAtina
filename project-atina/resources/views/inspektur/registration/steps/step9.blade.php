@@ -70,7 +70,7 @@
                         <input type="hidden" name="gambar_peta_tambak">
 
                         {{-- kode revisi tambahan --}}
-                        <div class="text-center my-2 fw-bold">ATAU</div>
+                        <div class="text-center my-2 fw-bold">Atau Upload Gambar</div>
 
                         <div class="mb-2">
                             <label for="peta_tambak_upload" class="form-label">Upload File Gambar Peta:</label>

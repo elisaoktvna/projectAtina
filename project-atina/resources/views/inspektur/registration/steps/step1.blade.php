@@ -63,6 +63,8 @@
             font-weight: bold;
             z-index: 10;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            /* Pastikan tombol hapus tidak terlihat di awal */
+            display: none; 
         }
 
         .attachment-wrapper {
@@ -110,7 +112,7 @@
                     <input type="number" step="0.01" class="form-control" id="luas" name="luas" required>
                 </div>
 
-                {{-- revisi kecamatan  --}}
+                {{-- revisi kecamatan --}}
                 {{-- TAMBAHKAN BLOK INI (3 DIV) SEBAGAI GANTINYA --}}
                 <div class="col-md-4">
                     <label for="id_regency" class="form-label">Kabupaten</label>
@@ -264,26 +266,41 @@
                     </table>
                 </div>
 
-                {{-- Lampiran Foto --}}
+                {{-- Lampiran Foto (Diperbaiki) --}}
                 <h6 class="mt-4">Lampiran Foto</h6>
                 <div id="lampiran-container" class="row g-3">
-                    <div class="col-md-4">
-                        <div class="attachment-box"><label for="foto_ktp" class="form-label attachment-label"><i
-                                    class="fas fa-plus"></i><span>Foto KTP *</span></label><input
-                                class="form-control attachment-input" type="file" id="foto_ktp" name="foto_ktp"
-                                accept="image/*"><img class="attachment-preview" alt="Preview KTP"></div>
+                    {{-- FOTO KTP --}}
+                    <div class="col-md-4 attachment-wrapper">
+                        <div class="attachment-box">
+                            <label for="foto_ktp" class="form-label attachment-label"><i
+                                    class="fas fa-plus"></i><span>Foto KTP *</span></label>
+                            <input class="form-control attachment-input" type="file" id="foto_ktp" name="foto_ktp"
+                                accept="image/*">
+                            <img class="attachment-preview" alt="Preview KTP">
+                            <button type="button" class="remove-attachment-btn" style="display: none;">&times;</button>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="attachment-box"><label for="foto_petani" class="form-label attachment-label"><i
-                                    class="fas fa-plus"></i><span>Foto Petani *</span></label><input
-                                class="form-control attachment-input" type="file" id="foto_petani" name="foto_petani"
-                                accept="image/*"><img class="attachment-preview" alt="Preview Petani"></div>
+                    {{-- FOTO PETANI --}}
+                    <div class="col-md-4 attachment-wrapper">
+                        <div class="attachment-box">
+                            <label for="foto_petani" class="form-label attachment-label"><i
+                                    class="fas fa-plus"></i><span>Foto Petani *</span></label>
+                            <input class="form-control attachment-input" type="file" id="foto_petani" name="foto_petani"
+                                accept="image/*">
+                            <img class="attachment-preview" alt="Preview Petani">
+                            <button type="button" class="remove-attachment-btn" style="display: none;">&times;</button>
+                        </div>
                     </div>
-                    <div class="col-md-4">
-                        <div class="attachment-box"><label for="foto_npwp" class="form-label attachment-label"><i
-                                    class="fas fa-plus"></i><span>Foto NPWP</span></label><input
-                                class="form-control attachment-input" type="file" id="foto_npwp" name="foto_npwp"
-                                accept="image/*"><img class="attachment-preview" alt="Preview NPWP"></div>
+                    {{-- FOTO NPWP --}}
+                    <div class="col-md-4 attachment-wrapper">
+                        <div class="attachment-box">
+                            <label for="foto_npwp" class="form-label attachment-label"><i
+                                    class="fas fa-plus"></i><span>Foto NPWP *</span></label>
+                            <input class="form-control attachment-input" type="file" id="foto_npwp" name="foto_npwp"
+                                accept="image/*">
+                            <img class="attachment-preview" alt="Preview NPWP">
+                            <button type="button" class="remove-attachment-btn" style="display: none;">&times;</button>
+                        </div>
                     </div>
                 </div>
                 <div class="col-12 mt-3"><button type="button" class="btn btn-outline-primary"
@@ -298,7 +315,7 @@
                         <canvas id="signature-pad-f2"
                             style="border:1px solid #ccc; width:300px; height:150px;"></canvas><br>
                         <button type="button" id="clear-f2" class="btn btn-warning btn-sm mt-2">Hapus</button>
-                        <input type="hidden" name="ttd" id="ttd-f2">
+                        <input type="hidden" name="ttd" id="ttd-f2" required>
                     </div>
                 </div>
 
@@ -316,7 +333,7 @@
         </div>
     </div>
 
- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     <script src="{{ asset('js/idb.js') }}"></script>
     <script>
@@ -362,8 +379,6 @@
                 },
             };
 
-
-
             // --- 2. FUNGSI-FUNGSI BANTU ---
             const getCurrentReg = () => regInput.value.trim();
 
@@ -380,7 +395,7 @@
                 selectElement.disabled = true;
             }
 
-            // --- 👇 FUNGSI-FUNGSI HELPER BARU UNTUK DROPDOWN ---
+            // --- 👇 FUNGSI-FUNGSI HELPER UNTUK DROPDOWN ---
 
             /**
              * Memfilter dan mengisi dropdown Kecamatan berdasarkan ID Kabupaten.
@@ -436,7 +451,7 @@
                 if (namaDesaInput) namaDesaInput.value = selectedText;
             }
 
-            // --- 👆 BATAS FUNGSI HELPER BARU ---
+            // --- 👆 BATAS FUNGSI HELPER UNTUK DROPDOWN ---
 
 
             /**
@@ -492,11 +507,11 @@
             };
 
             // --- 3. LOGIKA UNTUK LAMPIRAN FOTO ---
-            // (Tidak ada perubahan di sini, salin semua fungsi Anda)
             const saveAllAttachmentsToIDB = async () => {
                 const currentReg = getCurrentReg();
                 if (!currentReg) return;
                 const attachments = [];
+                // Ambil semua input file attachment, termasuk yang bawaan (KTP, Petani, NPWP)
                 lampiranContainer.querySelectorAll('.attachment-input').forEach(input => {
                     const preview = input.closest('.attachment-box').querySelector(
                         '.attachment-preview');
@@ -517,18 +532,67 @@
                 const newAttachmentHTML = `
             <div class="col-md-4 attachment-wrapper mt-3">
                 <div class="attachment-box">
-                    <label for="${newId}" class="form-label attachment-label" style="display: ${base64 ? 'none' : 'flex'};"><i class="fas fa-plus"></i><span>Foto Lainnya</span></label>
+                    <label for="${newId}" class="form-label attachment-label" style="display: ${base64 ? 'none' : 'flex'};"><i class="fas fa-plus"></i><span>${id ? (id === 'foto_ktp' ? 'Foto KTP *' : (id === 'foto_petani' ? 'Foto Petani *' : 'Foto NPWP *')) : 'Foto Lainnya'}</span></label>
                     <input class="form-control attachment-input" type="file" id="${newId}" name="${newName}" accept="image/*">
-                    <img src="${base64 || ''}" class="attachment-preview" alt="Preview Tambahan" style="display: ${base64 ? 'block' : 'none'};">
-                    <button type="button" class="remove-attachment-btn">&times;</button>
+                    <img src="${base64 || ''}" class="attachment-preview" alt="Preview ${id ? id.split('_').pop().toUpperCase() : 'Tambahan'}" style="display: ${base64 ? 'block' : 'none'};">
+                    <button type="button" class="remove-attachment-btn" style="display: ${base64 ? 'block' : 'none'};">&times;</button>
                 </div>
             </div>`;
-                lampiranContainer.insertAdjacentHTML('beforeend', newAttachmentHTML);
+
+                // Untuk lampiran bawaan, kita tidak menambah field baru, hanya update tampilannya.
+                if (id && (id === 'foto_ktp' || id === 'foto_petani' || id === 'foto_npwp')) {
+                    const existingWrapper = document.getElementById(id).closest('.attachment-wrapper');
+                    if (existingWrapper) {
+                         // Hanya update elemen preview dan label
+                        const box = existingWrapper.querySelector('.attachment-box');
+                        const preview = box.querySelector('.attachment-preview');
+                        const label = box.querySelector('.attachment-label');
+                        const removeBtn = box.querySelector('.remove-attachment-btn');
+
+                        if (base64) {
+                            preview.src = base64;
+                            preview.style.display = 'block';
+                            label.style.display = 'none';
+                            removeBtn.style.display = 'block';
+                        } else {
+                            preview.src = '';
+                            preview.style.display = 'none';
+                            label.style.display = 'flex';
+                            removeBtn.style.display = 'none';
+                        }
+                    }
+                } else {
+                    // Untuk lampiran tambahan, tambahkan ke container
+                    lampiranContainer.insertAdjacentHTML('beforeend', newAttachmentHTML);
+                }
+            };
+
+            // Fungsi untuk membersihkan satu attachment (digunakan oleh tombol hapus)
+            const clearAttachment = async (wrapperElement) => {
+                const input = wrapperElement.querySelector('.attachment-input');
+                const preview = wrapperElement.querySelector('.attachment-preview');
+                const label = wrapperElement.querySelector('.attachment-label');
+                const removeBtn = wrapperElement.querySelector('.remove-attachment-btn');
+
+                if (input.id === 'foto_ktp' || input.id === 'foto_petani' || input.id === 'foto_npwp') {
+                    // Untuk lampiran bawaan, hanya hapus file dan tampilkan label lagi
+                    input.value = null; // Clear input file
+                    preview.src = '';
+                    preview.style.display = 'none';
+                    label.style.display = 'flex';
+                    removeBtn.style.display = 'none';
+                } else {
+                    // Untuk lampiran tambahan, hapus seluruh div
+                    wrapperElement.remove();
+                }
+                await saveAllAttachmentsToIDB(); // Simpan perubahan ke IDB
             };
 
             const restoreAttachments = async (reg) => {
                 const draftData = await idb.getDraft(reg, storeName);
-                lampiranContainer.querySelectorAll('.attachment-wrapper').forEach(w => w.remove());
+                
+                // Hapus semua lampiran tambahan yang mungkin ada
+                lampiranContainer.querySelectorAll('.attachment-wrapper:not(:has(#foto_ktp)):not(:has(#foto_petani)):not(:has(#foto_npwp))').forEach(w => w.remove());
                 attachmentCounter = 0;
 
                 const savedAttachments = draftData.form_attachments;
@@ -536,13 +600,21 @@
                     savedAttachments.forEach(att => {
                         const existingInput = document.getElementById(att.id);
                         if (existingInput) {
-                            const box = existingInput.closest('.attachment-box');
-                            const preview = box.querySelector('.attachment-preview');
-                            preview.src = att.base64;
-                            preview.style.display = 'block';
-                            box.querySelector('.attachment-label').style.display = 'none';
-                        } else {
+                            // Untuk lampiran bawaan (KTP, Petani, NPWP)
                             addAttachmentField(att.id, att.name, att.base64);
+                            const box = existingInput.closest('.attachment-box');
+                            box.querySelector('.remove-attachment-btn').style.display = 'block';
+                        } else {
+                            // Untuk lampiran tambahan
+                            addAttachmentField(att.id, att.name, att.base64);
+                        }
+                    });
+                } else {
+                     // Reset tampilan lampiran bawaan jika tidak ada data tersimpan
+                    ['foto_ktp', 'foto_petani', 'foto_npwp'].forEach(id => {
+                        const existingInput = document.getElementById(id);
+                        if(existingInput) {
+                            clearAttachment(existingInput.closest('.attachment-wrapper'));
                         }
                     });
                 }
@@ -570,29 +642,21 @@
             // Listener 'blur' ini bagus untuk me-load draf yang ada.
             regInput.addEventListener('blur', reloadDraft);
 
-            // --- 👇 EVENT LISTENER DROPDOWN YANG DIPERBARUI ---
-
-            // 1. Listener untuk Kabupaten (Regency)
+            // Listener untuk dropdown (tidak ada perubahan di sini)
             regencySelect.addEventListener('change', function() {
-                // Cukup panggil fungsi helper
                 filterKecamatan(this.value);
             });
 
-            // 2. Listener untuk Kecamatan (Subdistrict)
             subdistrictSelect.addEventListener('change', function() {
-                // Cukup panggil fungsi helper
                 filterDesa(this.value);
             });
 
-            // 3. Listener untuk Desa (Village)
             villageSelect.addEventListener('change', function() {
-                // Cukup panggil fungsi helper
                 setDesaName(this.value);
             });
-            // --- 👆 BATAS PERUBAHAN LISTENER ---
 
 
-            // Listener untuk lampiran foto (tidak ada perubahan).
+            // Listener untuk lampiran foto (Diperbaiki untuk menampilkan tombol hapus)
             lampiranContainer.addEventListener('change', async (e) => {
                 if (e.target.classList.contains('attachment-input')) {
                     const file = e.target.files[0];
@@ -601,9 +665,11 @@
                     reader.onload = async (re) => {
                         const box = e.target.closest('.attachment-box');
                         const preview = box.querySelector('.attachment-preview');
+                        const removeBtn = box.querySelector('.remove-attachment-btn'); // Ambil tombol hapus
                         preview.src = re.target.result;
                         preview.style.display = 'block';
                         box.querySelector('.attachment-label').style.display = 'none';
+                        removeBtn.style.display = 'block'; // Tampilkan tombol hapus
                         await saveAllAttachmentsToIDB();
                     };
                     reader.readAsDataURL(file);
@@ -613,11 +679,14 @@
             // Listener untuk tombol tambah lampiran (tidak ada perubahan).
             addAttachmentBtn.addEventListener('click', () => addAttachmentField());
 
-            // Listener untuk tombol hapus lampiran (tidak ada perubahan).
+            // Listener untuk tombol hapus lampiran (Diperbaiki untuk menggunakan clearAttachment)
             lampiranContainer.addEventListener('click', async (e) => {
                 if (e.target.classList.contains('remove-attachment-btn')) {
-                    e.target.closest('.attachment-wrapper').remove();
-                    await saveAllAttachmentsToIDB();
+                    const wrapper = e.target.closest('.attachment-wrapper');
+                    if (wrapper) {
+                        // Menggunakan fungsi clearAttachment untuk menghapus lampiran
+                        await clearAttachment(wrapper);
+                    }
                 }
             });
             // end 5
@@ -690,8 +759,12 @@
                         });
                         document.querySelectorAll('.attachment-label').forEach(l => l.style
                             .display = 'flex');
-                        lampiranContainer.querySelectorAll('.attachment-wrapper').forEach(w => w
+                        // Sembunyikan semua tombol hapus
+                        document.querySelectorAll('.remove-attachment-btn').forEach(btn => btn.style.display = 'none');
+                        // Hapus lampiran tambahan
+                        lampiranContainer.querySelectorAll('.attachment-wrapper:not(:has(#foto_ktp)):not(:has(#foto_petani)):not(:has(#foto_npwp))').forEach(w => w
                             .remove());
+
 
                         // Reset dropdown secara manual
                         resetDropdown(subdistrictSelect, 'Pilih Kabupaten Dulu');

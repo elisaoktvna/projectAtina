@@ -131,7 +131,7 @@
             '<?php echo e(route("inspeksi.index")); ?>',
             '<?php echo e(route("harvest.ponds.index")); ?>',
             '<?php echo e(route("registration.start")); ?>',
-            '<?php echo e(route("inspeksi.index")); ?>', // Dari error "no-response" sebelumnya
+             // Dari error "no-response" sebelumnya
 
             // --- 👇 INI PERBAIKAN UNTUK ERROR "idb is not defined" 👇 ---
             '<?php echo e(route("registration.index")); ?>', // Memperbaiki error redirect

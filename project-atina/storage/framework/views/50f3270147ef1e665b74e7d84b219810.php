@@ -206,8 +206,8 @@
                 Nama, sejak kapan, dan kemampuan baca tulis dari:<br>
 
                 <?php
-                   $isPendegaChecked = isset($draftData['status_pekerja_step4']) && $draftData['status_pekerja_step4'] == 'pendega';
-                   $isKwintalanChecked = isset($draftData['status_pekerja_step4']) && $draftData['status_pekerja_step4'] == 'kwintalan';
+                   $isPendegaChecked = isset($draftData['centang_pendega']) && $draftData['centang_pendega'] == '1';
+                   $isKwintalanChecked = isset($draftData['centang_kwintalan']) && $draftData['centang_kwintalan'] == '1';
                 ?>
 
                 
@@ -243,7 +243,7 @@
                         <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
                         kwintalan: <?php echo e($draftData['nama_kwintalan'] ?? '-'); ?>
 
-                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         sejak:
                         <?php echo e($draftData['sejak_kwintalan'] ?? '-'); ?>
 
@@ -406,7 +406,7 @@
                             <?php if(!empty($draftData['sistem_budidaya_sekali_ket'])): ?>
                                 <br><br>
                                     <b>Keterangan:</b><br> 
-                                    <?php echo e($draftData['sistem_budidaya_sekali_ket']); ?>
+                                    <?php echo nl2br(e($draftData['sistem_budidaya_sekali_ket'])); ?>
 
                             <?php endif; ?>
                         </div>
@@ -419,7 +419,8 @@
                             
                             <?php if(!empty($draftData['sistem_budidaya_lain_ket'])): ?> <br><br>
                                 <b>Keterangan:</b><br>
-                                 <?php echo e($draftData['sistem_budidaya_lain_ket']); ?></b>
+                                 <?php echo nl2br(e($draftData['sistem_budidaya_lain_ket'])); ?>
+
                             <?php else: ?>
                                 <br>
                                     <b>Penjelasan:</b> [Keterangan Kosong]
@@ -446,7 +447,7 @@
                         <span><br>
                             <?php if(!empty($draftData['penanganan_disimpan_sementara_ket'])): ?>
                                 <b>Keterangan:</b><br>
-                                <?php echo e($draftData['penanganan_disimpan_sementara_ket']); ?>
+                                <?php echo nl2br(e($draftData['penanganan_disimpan_sementara_ket'])); ?>
 
                             <?php endif; ?>
                     </div>
@@ -462,7 +463,7 @@
                         </span><br><br>
                         <?php if(!empty($draftData['penanganan_langsung_gudang_ket'])): ?>
                             <b>Keterangan:</b><br>
-                            <?php echo e($draftData['penanganan_langsung_gudang_ket']); ?>
+                            <?php echo nl2br(e($draftData['penanganan_langsung_gudang_ket'])); ?>
 
                         <?php endif; ?>
                     </div>

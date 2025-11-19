@@ -229,4 +229,62 @@
             </tr>
         </table>
     </div>
-</div><?php /**PATH D:\project\projectAtina\project-atina\resources\views/inspektur/registration/pdf/step9-pdf.blade.php ENDPATH**/ ?>
+</div>
+
+
+<div class="page-break"></div>
+<style>
+    .lampiran-peta-title {
+        text-align: center;
+        font-weight: bold;
+        font-size: 16px;
+        text-transform: uppercase;
+        margin-bottom: 15px;
+    }
+    .lampiran-peta-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%; 
+    }
+    .lampiran-peta-container img {
+        max-width: 90%; 
+        max-height: 800px;
+        height: auto;
+        object-fit: contain; 
+        border: 1px solid #000;
+        padding: 5px;
+    }
+</style>
+
+<div class="lampiran-peta">
+    <div class="lampiran-peta-title">Lampiran Peta Tambak</div>
+
+    <?php
+        // AMBIL HANYA GAMBAR HASIL UPLOAD
+        $uploadedPeta = $draftData['peta_tambak_upload_base64'] ?? null;
+
+        // Jika banyak gambar (array), ambil hanya satu atau bisa di-loop
+        if (is_array($uploadedPeta)) {
+            $gambarPeta = $uploadedPeta[0] ?? null;
+        } else {
+            $gambarPeta = $uploadedPeta;
+        }
+    ?>
+
+    <div class="lampiran-peta-container">
+        <?php if(!empty($gambarPeta)): ?>
+            <img src="<?php echo e($gambarPeta); ?>">
+        <?php else: ?>
+            <p class="text-center"><i>Tidak ada peta tambak yang diunggah.</i></p>
+        <?php endif; ?>
+    </div>
+
+    <?php if(!empty($gambarPeta)): ?>
+        <div style="text-align: center; margin-top: 10px; font-size: 12px; color: #555;">
+            Peta Tambak (Hasil Upload)
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php /**PATH D:\project\projectAtina\project-atina\resources\views/inspektur/registration/pdf/step9-pdf.blade.php ENDPATH**/ ?>

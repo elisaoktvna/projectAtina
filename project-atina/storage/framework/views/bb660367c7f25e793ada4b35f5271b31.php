@@ -44,11 +44,7 @@
                             <i class="bi bi-circle"></i><span>Pengguna</span>
                         </a>
                     </li>
-                    <li>
-                        <a href="/jabatan" class="nav-link <?php echo e(Request::is('jabatan') ? 'active' : ''); ?>">
-                            <i class="bi bi-circle"></i><span>Jabatan</span>
-                        </a>
-                    </li>
+                    
                     
                     
                 </ul>

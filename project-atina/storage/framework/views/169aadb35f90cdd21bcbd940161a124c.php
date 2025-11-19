@@ -10,7 +10,7 @@
                 
                 <div class="mb-3">
                     <div style="border:1px solid #000; padding:10px; background-color:#f9f9f9; border-radius:6px;">
-                        <strong>Gambar Tambak</strong><br>
+                        <strong>Gambar Tambak (Sketsa Canvas)</strong><br>
                         <span>Sertakan penunjuk arah: posisi gubuk, lahan & tukuan: jumlah pohon di tiap galengan <br>
                             Luas (ha) tiap kedok (GPS)</span>
 
@@ -20,14 +20,14 @@
 
                         
                         <button type="button" id="clear" class="btn btn-warning btn-sm mt-2">Hapus Gambar</button>
-                        <button type="button" id="undo" class="btn btn-secondary btn-sm mt-2">↩️ Undo</button>
+                        <button type="button" id="undo" class="btn btn-secondary btn-sm mt-2">↩ Undo</button>
 
                         
                         <input type="hidden" name="gambar_tambak" id="gambar_tambak">
-                        <small class="text-muted d-block mt-1">Silakan gambar/sketsa di atas</small>
+                        <small class="text-muted d-block mt-1">Silakan Gambar di Atas</small>
 
                         
-                        <div class="text-center my-2 fw-bold">ATAU</div>
+                        <div class="text-center my-2 fw-bold">Atau Upload Gambar</div>
 
                         <div class="mb-2">
                             <label for="gambar_tambak_upload" class="form-label">Upload File Gambar Tambak:</label>
@@ -141,7 +141,7 @@
             // Auto-save untuk memo
             idb.setupAutoSave(formStep8, () => currentReg, storeName);
 
-            // --- Logika "EITHER/OR" untuk Canvas dan Upload ---
+            // --- LOGIKA "BOTH/EITHER/NEITHER" UNTUK CANVAS DAN UPLOAD ---
 
             // A. Saat menggambar di canvas
             const saveCanvas = () => {
@@ -149,19 +149,13 @@
                 idb.saveDraft(currentReg, 'gambar_tambak', dataURL, storeName);
                 canvasHiddenInput.value = dataURL;
 
-                // Kosongkan file upload jika canvas diisi
-                if (!signaturePad.isEmpty()) {
-                    fileInput.value = null;
-                    filePreview.src = '';
-                    filePreviewWrapper.style.display = 'none';
-                    uploadHiddenInput.value = '';
-                    idb.saveDraft(currentReg, 'gambar_tambak_upload_base64', null, storeName);
-                }
+                // **TIDAK ADA PENGOSONGAN UPLOAD**
             };
             signaturePad.addEventListener("endStroke", saveCanvas);
+
             clearCanvasBtn.addEventListener("click", () => {
                 signaturePad.clear();
-                saveCanvas();
+                saveCanvas(); // Simpan string kosong
             });
 
             // Tombol Undo
@@ -177,7 +171,11 @@
             // B. Saat meng-upload file
             fileInput.addEventListener('change', (e) => {
                 const file = e.target.files[0];
-                if (!file) return;
+                if (!file) {
+                    // Jika user membatalkan pilihan file, kita anggap sama dengan clear
+                    clearUploadBtn.click();
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = (re) => {
                     const base64 = re.target.result;
@@ -188,10 +186,7 @@
                     // Simpan ke IDB
                     idb.saveDraft(currentReg, 'gambar_tambak_upload_base64', base64, storeName);
 
-                    // Kosongkan canvas jika file di-upload
-                    signaturePad.clear();
-                    canvasHiddenInput.value = '';
-                    idb.saveDraft(currentReg, 'gambar_tambak', '', storeName);
+                    // **TIDAK ADA PENGOSONGAN CANVAS**
                 };
                 reader.readAsDataURL(file);
             });
@@ -215,17 +210,39 @@
             // --- MODIFIKASI btnNext DIMULAI DI SINI ---
             document.getElementById("btnNext").addEventListener("click", async () => {
 
-                // 1. Validasi: Pastikan memo terisi DAN salah satu gambar (canvas/upload) terisi
+                // 1. Validasi: Pastikan memo terisi DAN **salah satu** gambar (canvas/upload) terisi
                 const isCanvasEmpty = signaturePad.isEmpty();
                 const isUploadEmpty = !uploadHiddenInput.value; // Cek hidden input
 
-                if (!formStep8.checkValidity() || (isCanvasEmpty && isUploadEmpty)) {
+                // Validasi: memo tidak boleh kosong DAN (canvas tidak kosong ATAU upload tidak kosong)
+                const isFormValid = formStep8.checkValidity();
+                const isImageProvided = !isCanvasEmpty || !isUploadEmpty;
+
+                if (!isFormValid || !isImageProvided) {
+                    // Tambahkan validasi pada textarea memo
+                    const memoTextarea = document.getElementById('memo');
+                    if (!memoTextarea.value.trim()) {
+                        memoTextarea.setCustomValidity("Memo Laporan tidak boleh kosong.");
+                    } else {
+                        memoTextarea.setCustomValidity("");
+                    }
+                    
                     formStep8.reportValidity();
-                    Swal.fire('Perhatian',
-                        'Harap lengkapi memo laporan dan (pilih salah satu) gambar tambak di canvas ATAU upload file gambar.',
-                        'warning');
+                    
+                    if (!isImageProvided) {
+                         Swal.fire('Perhatian',
+                            'Harap lengkapi memo laporan dan **salah satu** gambar tambak (di canvas ATAU upload file gambar).',
+                            'warning');
+                    } else if (!isFormValid) {
+                         Swal.fire('Perhatian',
+                            'Harap lengkapi semua isian yang dibutuhkan.',
+                            'warning');
+                    }
+                    
                     return;
                 }
+                // Pastikan custom validity direset
+                document.getElementById('memo').setCustomValidity("");
 
                 // 2. Konfirmasi
                 const confirm = await Swal.fire({
@@ -239,7 +256,11 @@
 
                 if (confirm.isConfirmed) {
                     // 3. Simpan penanda selesai
-                    // --- 👇 PENERAPAN DI SINI 👇 ---
+                    // Perlu dipastikan saveCanvas dan saveDraft memo terakhir sudah terpanggil
+                    // Kita panggil saveCanvas dan saveDraft memo (jika perlu) secara eksplisit di sini
+                    saveCanvas(); // Memastikan canvas terakhir tersimpan
+                    await idb.saveDraft(currentReg, 'memo', document.getElementById('memo').value, storeName);
+                    
                     await idb.saveDraft(currentReg, 'step8_completed', true, storeName);
                     // --- 👆 BATAS PENERAPAN 👆 ---
 
@@ -272,14 +293,13 @@
                         fileInput.value = null;
                         filePreview.src = '';
                         filePreviewWrapper.style.display = 'none';
-                        A
+                        // Tambahkan baris untuk mereset input hidden upload (sudah dilakukan di atas)
+                        // Tambahkan baris untuk mereset input hidden canvas (sudah dilakukan di atas)
+                        Swal.fire('Reset Berhasil', 'Data draft telah dihapus.', 'success');
                     }
                 });
             });
         });
-
-        
     </script>
 <?php $__env->stopSection(); ?>
-
 <?php echo $__env->make('inspektur.registration.index', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\project\projectAtina\project-atina\resources\views/inspektur/registration/steps/step8.blade.php ENDPATH**/ ?>

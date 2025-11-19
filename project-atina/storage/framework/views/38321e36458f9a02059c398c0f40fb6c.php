@@ -108,43 +108,70 @@
                         <td style="width: 30%;"><label class="form-label">Desa</label><input type="text"
                                 class="form-control" name="desa" readonly></td>
                     </tr>
+                    
                     <tr>
                         <td colspan="3">
                             <label class="form-label">Nama, sejak kapan, dan kemampuan baca tulis dari:</label>
                             <div class="row mt-2">
+                                
                                 <div class="col-md-6">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="pemilik_anemer_radio" value="pengelola"><label
-                                            class="form-check-label">Pengelola:</label></div>
+                                    
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" name="centang_pengelola"
+                                            id="centang_pengelola" value="1">
+                                        <label class="form-check-label" for="centang_pengelola">Pengelola:</label>
+                                    </div>
+
+                                    
                                     <input type="text" class="form-control mb-2 mt-1" name="nama_petani"
                                         placeholder="Nama Pengelola/pemilik">
-                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
-                                        name="sejak_petani" placeholder="Tahun">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_petani" value="bisa"><label
-                                            class="form-check-label">Bisa</label></div>
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_petani" value="tidak"><label
-                                            class="form-check-label">Tidak</label></div>
+                                    <label class="form-label">Sejak</label>
+                                    <input type="date" class="form-control mb-2" name="sejak_petani" placeholder="Tahun">
+
+                                    
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_petani" value="bisa"
+                                            id="kemampuan_petani_bisa">
+                                        <label class="form-check-label" for="kemampuan_petani_bisa">Bisa</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_petani" value="tidak"
+                                            id="kemampuan_petani_tidak">
+                                        <label class="form-check-label" for="kemampuan_petani_tidak">Tidak</label>
+                                    </div>
                                 </div>
+
+                                
                                 <div class="col-md-6">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="pemilik_anemer_radio" value="anemer"><label
-                                            class="form-check-label">Anemer:</label></div>
+                                    
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="checkbox" name="centang_anemer"
+                                            id="centang_anemer" value="1">
+                                        <label class="form-check-label" for="centang_anemer">Anemer:</label>
+                                    </div>
+
+                                    
                                     <input type="text" class="form-control mb-2 mt-1" name="nama_anemer"
                                         placeholder="Nama Anemer">
-                                    <label class="form-label">Sejak</label><input type="date" class="form-control mb-2"
-                                        name="sejak_anemer" placeholder="Tahun">
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_anemer" value="bisa"><label
-                                            class="form-check-label">Bisa</label></div>
-                                    <div class="form-check form-check-inline"><input class="form-check-input" type="radio"
-                                            name="kemampuan_anemer" value="tidak"><label
-                                            class="form-check-label">Tidak</label></div>
+                                    <label class="form-label">Sejak</label>
+                                    <input type="date" class="form-control mb-2" name="sejak_anemer" placeholder="Tahun">
+
+                                    
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_anemer" value="bisa"
+                                            id="kemampuan_anemer_bisa">
+                                        <label class="form-check-label" for="kemampuan_anemer_bisa">Bisa</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="kemampuan_anemer" value="tidak"
+                                            id="kemampuan_anemer_tidak">
+                                        <label class="form-check-label" for="kemampuan_anemer_tidak">Tidak</label>
+                                    </div>
                                 </div>
                             </div>
                         </td>
                     </tr>
+
                     <tr>
                         <td colspan="3">
                             <label class="form-label">Pengambil Keputusan dalam Manajemen Lahan</label><br>
@@ -179,12 +206,12 @@
                                         placeholder="Lainnya...">
                                     
                                     <h6 class="mt-4">Upload Bukti Pendukung (Opsional)</h6>
-                                    <div id="lampiran-container" class="row g-3">
+                                    <div id="lampiran-step3-container" class="row g-3">
                                         
                                     </div>
                                     <div class="col-12 mt-3">
                                         <button type="button" class="btn btn-outline-primary btn-sm"
-                                            id="add-attachment-btn">
+                                            id="add-attachment-step3-btn">
                                             <i class="fas fa-plus"></i> Tambah Bukti
                                         </button>
                                     </div>
@@ -192,8 +219,8 @@
                                     <div class="row mt-2">
                                         <div class="col"><label class="form-label">Total Luas Lahan (ha)</label><input
                                                 type="number" class="form-control" name="luas" readonly></div>
-                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input
-                                                type="number" class="form-control" name="tahun_dibuka"></div>
+                                        <div class="col"><label class="form-label">Dibuka Tahun</label><input type="number"
+                                                class="form-control" name="tahun_dibuka"></div>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -209,8 +236,8 @@
                                             class="form-label">Nama Perusahaan</label><input type="text"
                                             class="form-control" name="nama_perusahaan"></div>
                                     <div class="mt-2" id="sewa_wrapper" style="display:none;">
-                                        <label class="form-label">Disewa dari</label><input type="text"
-                                            class="form-control" name="disewa_dari">
+                                        <label class="form-label">Disewa dari</label><input type="text" class="form-control"
+                                            name="disewa_dari">
                                         <label class="form-label mt-2">Masa Sewa</label>
                                         <div class="row">
                                             <div class="col"><input type="date" class="form-control"
@@ -232,8 +259,8 @@
                                         class="form-control" name="hatchery_pl">
                                     <label class="form-label mt-1">b) Gelondongan</label><input type="text"
                                         class="form-control" name="gelondongan">
-                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input
-                                        type="text" class="form-control" name="nener">
+                                    <label class="form-label mt-1">c) Nener/Gelondongan bandeng</label><input type="text"
+                                        class="form-control" name="nener">
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label">Penjualan</label>
@@ -264,13 +291,13 @@
                                 dicatat?</label><br>
 
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
-                                    value="tidak" id="pembelian_tidak">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian" value="tidak"
+                                    id="pembelian_tidak">
                                 <label class="form-check-label" for="pembelian_tidak">Tidak</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_pembelian"
-                                    value="ya" id="pembelian_ya">
+                                <input class="form-check-input" type="radio" name="pencatatan_pembelian" value="ya"
+                                    id="pembelian_ya">
                                 <label class="form-check-label" for="pembelian_ya">Ya</label>
                             </div>
 
@@ -284,8 +311,7 @@
                                 <input type="file" class="form-control form-control-sm" id="file_pembelian"
                                     accept="image/*">
 
-                                <input type="hidden" name="pencatatan_pembelian_base64"
-                                    id="pencatatan_pembelian_base64">
+                                <input type="hidden" name="pencatatan_pembelian_base64" id="pencatatan_pembelian_base64">
 
                                 <div id="preview_pembelian_wrapper" class="mt-2"
                                     style="display: none; position: relative; max-width: 150px;">
@@ -303,13 +329,13 @@
                             <label class="form-label">b) Apakah hasil panen/penjualan dicatat?</label><br>
 
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
-                                    value="tidak" id="penjualan_tidak">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan" value="tidak"
+                                    id="penjualan_tidak">
                                 <label class="form-check-label" for="penjualan_tidak">Tidak</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="pencatatan_penjualan"
-                                    value="ya" id="penjualan_ya">
+                                <input class="form-check-input" type="radio" name="pencatatan_penjualan" value="ya"
+                                    id="penjualan_ya">
                                 <label class="form-check-label" for="penjualan_ya">Ya</label>
                             </div>
 
@@ -323,8 +349,7 @@
                                 <input type="file" class="form-control form-control-sm" id="file_penjualan"
                                     accept="image/*">
 
-                                <input type="hidden" name="pencatatan_penjualan_base64"
-                                    id="pencatatan_penjualan_base64">
+                                <input type="hidden" name="pencatatan_penjualan_base64" id="pencatatan_penjualan_base64">
 
                                 <div id="preview_penjualan_wrapper" class="mt-2"
                                     style="display: none; position: relative; max-width: 150px;">
@@ -355,8 +380,7 @@
                             <div>
                                 <canvas id="signature-pad-hadir"
                                     style="border:1px solid #ccc; display:block; margin:0 auto;"></canvas>
-                                <button type="button" id="clear-hadir"
-                                    class="btn btn-warning btn-sm mt-2">Hapus</button>
+                                <button type="button" id="clear-hadir" class="btn btn-warning btn-sm mt-2">Hapus</button>
                                 <input type="hidden" name="ttd_hadir">
                             </div>
                         </td>
@@ -371,7 +395,7 @@
                         Step 2</button>
                     <div>
                         <button type="reset" class="btn btn-danger me-2">Reset</button>
-                        
+
                         <button type="button" class="btn btn-primary" id="btnNext">Lanjut ke Step 4 <i
                                 class="bi bi-arrow-right"></i></button>
                     </div>
@@ -391,6 +415,11 @@
             const previewWrapper = document.getElementById(previewWrapperId);
             const previewImg = document.getElementById(previewImgId);
             const clearBtn = document.getElementById(clearBtnId);
+
+            if (!fileInput || !hiddenInput || !previewWrapper || !previewImg || !clearBtn) {
+                console.warn(`[FileUpload Setup] Elemen dengan ID: ${fileInputId} atau turunannya tidak ditemukan.`);
+                return;
+            }
 
             fileInput.addEventListener('change', e => {
                 const file = e.target.files[0];
@@ -424,9 +453,7 @@
             });
         }
 
-        // upload pembuktian
-        
-        document.addEventListener("DOMContentLoaded", async function() {
+        document.addEventListener("DOMContentLoaded", async function () {
             const form = document.getElementById('form-step3');
             const storeName = "step3";
 
@@ -449,10 +476,10 @@
             const currentReg = urlParams.get('reg');
             if (!currentReg) {
                 Swal.fire({
-                        title: 'Error!',
-                        text: 'Nomor Pendaftaran (REG) tidak ditemukan.',
-                        icon: 'error'
-                    })
+                    title: 'Error!',
+                    text: 'Nomor Pendaftaran (REG) tidak ditemukan.',
+                    icon: 'error'
+                })
                     .then(() => {
                         window.location.href = `<?php echo e(route('registration.step1.create')); ?>`;
                     });
@@ -479,90 +506,87 @@
             };
 
 
-
             // 3. Inisialisasi & Muat Data Draf
             await idb.initDraft();
             await idb.restoreDraftToForm(form, currentReg, ['step1', storeName], signaturePads);
 
-            const lampiranContainer = document.getElementById('lampiran-container');
-            const addAttachmentBtn = document.getElementById('add-attachment-btn');
+            const lampiranContainer = document.getElementById('lampiran-step3-container');
+            // Ganti addAttachmentBtn menjadi btn yang benar:
+            const addAttachmentBtn = document.getElementById('add-attachment-step3-btn');
             let attachmentCounter = 0; // Untuk file tambahan
 
-            // 2. Fungsi untuk menyimpan SEMUA lampiran ke IDB
             // 2. Fungsi untuk menyimpan SEMUA lampiran ke IDB (VERSI PERBAIKAN)
-        const saveAllAttachmentsToIDB = async () => {
-            const currentReg = getCurrentReg(); // Fungsi ini sudah ada di kodemu
-            if (!currentReg) return;
+            const saveAllAttachmentsToIDB = async () => {
+                const currentReg = getCurrentReg(); // Fungsi ini sudah ada di kodemu
+                if (!currentReg) return;
 
-            const attachments = [];
-            lampiranContainer.querySelectorAll('.attachment-input').forEach(input => {
-                const preview = input.closest('.attachment-box').querySelector('.attachment-preview');
-
-                if (preview) {
+                const attachments = [];
+                // QuerySelectorALL untuk mendapatkan SEMUA elemen preview yang ada
+                lampiranContainer.querySelectorAll('.attachment-preview').forEach(preview => {
                     const base64 = preview.getAttribute('data-base64');
                     const type = preview.getAttribute('data-type');
+                    const wrapper = preview.closest('.attachment-wrapper');
+                    const input = wrapper ? wrapper.querySelector('.attachment-input') : null;
 
-                    // SEKARANG kita cek berdasarkan data-base64, BUKAN preview.src
-                    if (base64 && type) {
+                    // Hanya simpan yang punya base64 dan name yang benar
+                    if (input && input.name === 'pembuktian_files[]' && base64 && type) {
                         attachments.push({
                             id: input.id,
-                            name: input.name, // misal: 'pembuktian_files[]'
-                            base64: base64, // Ambil dari data-base64
+                            name: input.name,
+                            base64: base64,
                             type: type
                         });
                     }
-                }
-            });
+                });
 
-            // Menyimpan array 'attachments' ke dalam key 'form_attachments' di IDB
-            // 'storeName' (yaitu "step3") sudah didefinisikan di atas
-            await idb.saveDraft(currentReg, 'form_attachments', attachments, storeName);
-            console.log(`[Debug] ${attachments.length} lampiran disimpan ke IDB (step3.form_attachments)`);
-        };
+                // Menyimpan array 'attachments' ke dalam key 'pembuktian_step3_attachments' di IDB
+                await idb.saveDraft(currentReg, 'pembuktian_step3_attachments', attachments, storeName);
+                console.log(`[Debug] ${attachments.length} lampiran tambahan disimpan ke IDB (${storeName}.pembuktian_step3_attachments)`);
+            };
 
-            // 3. Fungsi untuk menambah kotak upload baru
             // 3. Fungsi untuk menambah kotak upload baru (VERSI PERBAIKAN)
-        const addAttachmentField = (id = null, name = null, base64 = null, fileType = null) => {
-            // Tentukan ID dan Nama
-            const newId = id || `lampiran_tambahan_${++attachmentCounter}`;
-            // Penting: 'name' ini akan dipakai saat submit ke server
-            const newName = name || 'pembuktian_files[]';
+            const addAttachmentField = (id = null, base64 = null, fileType = null) => {
+                // Tentukan ID
+                const newId = id || `lampiran_tambahan_${++attachmentCounter}`;
+                // Penting: Gunakan nama yang sama agar dikirim sebagai array ke Laravel
+                const newName = 'pembuktian_files[]';
 
-            let previewHTML;
-            if (base64) {
-                if (fileType && fileType.startsWith('image/')) {
-                    // Jika gambar
-                    previewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview Tambahan"
-                                        style="display: block;" data-type="${fileType}" data-base64="${base64}">`;
-                } else if (fileType) {
-                    // Jika bukan gambar (misal PDF)
-                    previewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
-                                        style="display: flex; width: 100%; height: 100%;" data-type="${fileType}" data-base64="${base64}">
-                                    <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;"></i>
-                                   </div>`;
-                } else {
-                    // Fallback jika tipe tidak diketahui tapi ada base64
+                let previewHTML;
+                let labelStyle = 'flex';
+                if (base64) {
+                    labelStyle = 'none'; // Sembunyikan label jika ada preview
+                    if (fileType && fileType.startsWith('image/')) {
+                        // Jika gambar
+                        previewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview Tambahan"
+                                                 style="display: block;" data-type="${fileType}" data-base64="${base64}">`;
+                    } else if (fileType) {
+                        // Jika bukan gambar (misal PDF)
+                        previewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
+                                                 style="display: flex; width: 100%; height: 100%;" data-type="${fileType}" data-base64="${base64}">
+                                                 <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;" title="File PDF"></i>
+                                                </div>`;
+                    }
+                }
+
+                // Jika tidak ada base64, gunakan default preview kosong
+                if (!previewHTML) {
                     previewHTML = `<img src="" class="attachment-preview" alt="Preview Tambahan" style="display: none;" data-type="" data-base64="">`;
                 }
-            } else {
-                // Default untuk preview kosong
-                previewHTML = `<img src="" class="attachment-preview" alt="Preview Tambahan" style="display: none;" data-type="" data-base64="">`;
-            }
 
-            const newAttachmentHTML = `
-            <div class="col-md-4 attachment-wrapper mt-3">
-                <div class="attachment-box">
-                    <label for="${newId}" class="form-label attachment-label" style="display: ${base64 ? 'none' : 'flex'};">
-                        <i class="fas fa-plus"></i>
-                        <span>Bukti Pendukung</span>
-                    </label>
-                    <input class="form-control attachment-input" type="file" id="${newId}" name="${newName}" accept="image/*,application/pdf">
-                    ${previewHTML}
-                    <button type="button" class="remove-attachment-btn">&times;</button>
-                </div>
-            </div>`;
-            lampiranContainer.insertAdjacentHTML('beforeend', newAttachmentHTML);
-        };
+                const newAttachmentHTML = `
+                    <div class="col-md-4 attachment-wrapper mt-3">
+                        <div class="attachment-box">
+                            <label for="${newId}" class="form-label attachment-label" style="display: ${labelStyle};">
+                                <i class="fas fa-plus"></i>
+                                <span>Bukti Pendukung</span>
+                            </label>
+                            <input class="form-control attachment-input" type="file" id="${newId}" name="${newName}" accept="image/*,application/pdf">
+                            ${previewHTML}
+                            <button type="button" class="remove-attachment-btn">&times;</button>
+                        </div>
+                    </div>`;
+                lampiranContainer.insertAdjacentHTML('beforeend', newAttachmentHTML);
+            };
 
             // 4. Fungsi untuk me-restore lampiran dari IDB saat halaman dimuat
             const restoreAttachments = async (reg) => {
@@ -573,17 +597,21 @@
                 lampiranContainer.querySelectorAll('.attachment-wrapper').forEach(w => w.remove());
                 attachmentCounter = 0;
 
-                const savedAttachments = draftData
-                .form_attachments; // Ambil dari key 'form_attachments'
+                const savedAttachments = draftData.pembuktian_step3_attachments; // Ambil dari key 'pembuktian_step3_attachments'
 
                 if (savedAttachments && Array.isArray(savedAttachments)) {
-                    console.log(`[Debug] Me-restore ${savedAttachments.length} lampiran dari IDB.`);
+                    console.log(`[Debug] Me-restore ${savedAttachments.length} lampiran dari IDB (Step3).`);
                     savedAttachments.forEach(att => {
                         // Ini adalah lampiran tambahan, buat kotaknya
-                        addAttachmentField(att.id, att.name, att.base64, att.type);
+                        addAttachmentField(att.id, att.base64, att.type);
+                        // Sesuaikan counter untuk penambahan baru berikutnya
+                        const num = parseInt(att.id.replace('lampiran_tambahan_', ''));
+                        if (!isNaN(num) && num > attachmentCounter) {
+                            attachmentCounter = num;
+                        }
                     });
                 } else {
-                    console.log("[Debug] Tidak ada 'form_attachments' di draf IDB step3.");
+                    console.log("[Debug] Tidak ada 'pembuktian_step3_attachments' di draf IDB step3.");
                 }
             };
 
@@ -596,6 +624,7 @@
                 addAttachmentField();
             });
 
+
             // 7. Event Listener untuk 'Hapus' (pada tombol X)
             lampiranContainer.addEventListener('click', async (e) => {
                 if (e.target.classList.contains('remove-attachment-btn')) {
@@ -605,52 +634,55 @@
             });
 
             // 8. Event Listener untuk 'Change' (saat file dipilih)
-            // 8. Event Listener untuk 'Change' (saat file dipilih) (VERSI PERBAIKAN)
-        lampiranContainer.addEventListener('change', async (e) => {
-            if (e.target.classList.contains('attachment-input')) {
-                const file = e.target.files[0];
-                if (!file) return;
+            lampiranContainer.addEventListener('change', async (e) => {
+                if (e.target.classList.contains('attachment-input')) {
+                    const file = e.target.files[0];
+                    if (!file) return;
 
-                const isImage = file.type.startsWith('image/');
-                const isPdf = file.type === 'application/pdf';
-                const box = e.target.closest('.attachment-box');
+                    const isImage = file.type.startsWith('image/');
+                    const isPdf = file.type === 'application/pdf';
+                    const box = e.target.closest('.attachment-box');
+                    const label = box.querySelector('.attachment-label');
 
-                // Hapus preview lama (jika ada)
-                let preview = box.querySelector('.attachment-preview');
-                if (preview) {
-                    preview.remove();
-                }
-
-                const reader = new FileReader();
-                reader.onload = async (re) => {
-                    const base64 = re.target.result;
-                    let newPreviewHTML;
-
-                    if (isImage) {
-                         newPreviewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview"
-                                                style="display: block;" data-type="${file.type}" data-base64="${base64}">`;
-                    } else if (isPdf) {
-                         newPreviewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
-                                                style="display: flex; width: 100%; height: 100%;" data-type="${file.type}" data-base64="${base64}">
-                                            <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;" title="${file.name}"></i>
-                                          </div>`;
-                    } else {
-                        // Tipe file lain tidak didukung
-                        Swal.fire('Error', 'Tipe file tidak didukung. Harap upload Gambar (jpg, png) atau PDF.', 'error');
-                        e.target.value = null; // Reset input file
-                        return;
+                    // Hapus preview lama (jika ada)
+                    let preview = box.querySelector('.attachment-preview');
+                    if (preview) {
+                        preview.remove();
                     }
 
-                    // Masukkan preview baru ke dalam box
-                    box.insertAdjacentHTML('beforeend', newPreviewHTML);
-                    box.querySelector('.attachment-label').style.display = 'none';
+                    const reader = new FileReader();
+                    reader.onload = async (re) => {
+                        const base64 = re.target.result;
+                        let newPreviewHTML = '';
 
-                    await saveAllAttachmentsToIDB(); // Simpan ke IDB
-                };
-                reader.readAsDataURL(file);
-            }
-        });
+                        if (isImage) {
+                            newPreviewHTML = `<img src="${base64}" class="attachment-preview" alt="Preview"
+                                                         style="display: block;" data-type="${file.type}" data-base64="${base64}">`;
+                        } else if (isPdf) {
+                            newPreviewHTML = `<div class="attachment-preview d-flex align-items-center justify-content-center"
+                                                         style="display: flex; width: 100%; height: 100%;" data-type="${file.type}" data-base64="${base64}">
+                                                         <i class="fas fa-file-pdf" style="font-size: 4rem; color: #dc3545;" title="File PDF"></i>
+                                                        </div>`;
+                        } else {
+                            // Tipe file lain tidak didukung
+                            Swal.fire('Error', 'Tipe file tidak didukung. Harap upload Gambar (jpg, png) atau PDF.', 'error');
+                            e.target.value = null; // Reset input file
+                            label.style.display = 'flex'; // Tampilkan label lagi
+                            return;
+                        }
 
+                        // Masukkan preview baru ke dalam box
+                        box.insertAdjacentHTML('beforeend', newPreviewHTML);
+                        label.style.display = 'none'; // Sembunyikan label
+
+                        await saveAllAttachmentsToIDB(); // Simpan ke IDB
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+
+            // setupFileUpload untuk input pencatatan (yang sudah ada)
             setupFileUpload(
                 'file_pembelian',
                 'pencatatan_pembelian_base64',
@@ -667,7 +699,6 @@
                 'clear_penjualan'
             );
 
-            // fungsi baru untuk upload pembuktian
 
             // --- Logika Tambahan untuk Restore Tampilan ---
 
@@ -706,18 +737,18 @@
             }
 
             // 5. Event Listeners untuk Tampilan (Toggle)
-            document.getElementById('status_tanah').addEventListener('change', function() {
+            document.getElementById('status_tanah').addEventListener('change', function () {
                 document.getElementById('statusTanahLainnya').style.display = (this.value ===
-                        'Lainnya') ?
+                    'Lainnya') ?
                     'block' : 'none';
             });
-            document.getElementById('status_kepemilikan').addEventListener('change', function() {
+            document.getElementById('status_kepemilikan').addEventListener('change', function () {
                 document.getElementById('nama_perusahaan_wrapper').style.display = (this.value ===
                     'Perusahaan') ? 'block' : 'none';
                 document.getElementById('sewa_wrapper').style.display = (this.value === 'Sewa') ?
                     'block' : 'none';
             });
-            document.getElementById('penjualanSelect').addEventListener('change', function() {
+            document.getElementById('penjualanSelect').addEventListener('change', function () {
                 document.getElementById('penjualanLainnyaWrapper').style.display = (this.value ===
                     'lainnya') ? 'block' : 'none';
             });
@@ -726,7 +757,7 @@
             const radioPembelian = document.querySelectorAll('input[name="pencatatan_pembelian"]');
             const wrapperPembelian = document.getElementById('pencatatan_pembelian_wrapper');
             radioPembelian.forEach(radio => {
-                radio.addEventListener('change', function() {
+                radio.addEventListener('change', function () {
                     wrapperPembelian.style.display = (this.value === 'ya') ? 'block' : 'none';
                 });
             });
@@ -735,55 +766,80 @@
             const radioPenjualan = document.querySelectorAll('input[name="pencatatan_penjualan"]');
             const wrapperPenjualan = document.getElementById('pencatatan_penjualan_wrapper');
             radioPenjualan.forEach(radio => {
-                radio.addEventListener('change', function() {
+                radio.addEventListener('change', function () {
                     wrapperPenjualan.style.display = (this.value === 'ya') ? 'block' : 'none';
                 });
             });
 
-            // 6. Logika Tombol Navigasi
+            // 6. Logika Tombol Navigasi (DIPERBAIKI)
             document.getElementById("btnBack").addEventListener("click", () => {
                 window.location.href =
                     `<?php echo e(route('registration.step2.create')); ?>?reg=${encodeURIComponent(currentReg)}`;
             });
+
+            // 6. Logika Tombol Navigasi (DIPERBAIKI)
+            document.getElementById("btnBack").addEventListener("click", () => {
+                window.location.href =
+                    `<?php echo e(route('registration.step2.create')); ?>?reg=${encodeURIComponent(currentReg)}`;
+            });
+
             document.getElementById("btnNext").addEventListener("click", async () => {
-                if (!form.checkValidity()) {
-                    form.reportValidity();
-                    Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).',
-                        'warning');
-                    return;
+                try {
+                    // 1. Simpan tanda tangan DAHULU (Pastikan data base64 TTD terisi)
+                    // Lakukan konversi TTD sebelum validasi form
+                    for (const name in signaturePads) {
+                        const inputElement = form.elements.namedItem(name);
+                        if (inputElement && !signaturePads[name].pad.isEmpty()) {
+                            inputElement.value = signaturePads[name].pad.toDataURL();
+                        } else if (inputElement) {
+                            inputElement.value = '';
+                        }
+                    }
+
+                    // 2. Lakukan Validasi Browser (HTML5 Validation)
+                    if (!form.checkValidity()) {
+                        form.reportValidity();
+                        Swal.fire('Perhatian', 'Harap lengkapi semua field yang wajib diisi (*).', 'warning');
+                        return;
+                    }
+
+                    // 3. Simpan SEMUA data form (termasuk input hidden base64 dari TTD) ke IndexedDB
+                    await idb.saveDraftFromForm(form, currentReg, storeName, signaturePads);
+
+                    // 4. Simpan SEMUA lampiran tambahan ke IDB
+                    await saveAllAttachmentsToIDB();
+
+                    // 5. Tampilkan Konfirmasi SweetAlert
+                    const confirm = await Swal.fire({
+                        title: "Lanjut ke Step 4?",
+                        text: "Data untuk Step 3 sudah disimpan dalam draf.",
+                        icon: "question",
+                        showCancelButton: true,
+                        confirmButtonText: "Ya, Lanjut",
+                        cancelButtonText: "Batal",
+                    });
+
+                    if (confirm.isConfirmed) {
+
+                        // Tandai bahwa step3 sudah submit
+                         await idb.saveDraft(currentReg, 'step3_submit', '1', 'step3');
+                        // 6. Tandai step ini sebagai selesai di draf
+                        await idb.saveDraft(currentReg, 'step3_completed', true, storeName);
+
+                        // 7. Navigasi ke Step 4
+                        window.location.href =
+                            `<?php echo e(route('registration.step4.create')); ?>?reg=${encodeURIComponent(currentReg)}`;
+                    }
+                } catch (error) {
+                    console.error('Error saat memproses Next Step:', error);
+                    Swal.fire({
+                        title: 'Error Jaringan/Database!',
+                        text: 'Terjadi kesalahan saat menyimpan data draf. Harap coba lagi atau hubungi administrator. (Detail: ' + error.message + ')',
+                        icon: 'error'
+                    });
                 }
-
-                // --- MODIFIKASI DIMULAI DI SINI ---
-
-                // Tambahkan konfirmasi SweetAlert
-                const confirm = await Swal.fire({
-                    title: "Lanjut ke Step 4?",
-                    text: "Data untuk Step 3 akan disimpan dalam draf.",
-                    icon: "question",
-                    showCancelButton: true,
-                    confirmButtonText: "Ya, Lanjut",
-                    cancelButtonText: "Batal",
-                });
-
-                if (confirm.isConfirmed) {
-
-                    // --- 👇 PENERAPAN DI SINI 👇 ---
-                    // 'storeName' adalah "step3"
-                    // 'currentReg' diambil dari URL
-                    await idb.saveDraft(currentReg, 'step3_completed', true, storeName);
-                    // --- 👆 BATAS PENERAPAN 👆 ---
-
-                    // Lanjut ke Step 4
-                    window.location.href =
-                        `<?php echo e(route('registration.step4.create')); ?>?reg=${encodeURIComponent(currentReg)}`;
-                }
-
-                // ini kondisi awalnya
-                // window.location.href =
-                //     `<?php echo e(route('registration.step4.create')); ?>?reg=${encodeURIComponent(currentReg)}`;
             });
         });
     </script>
 <?php $__env->stopSection(); ?>
-
 <?php echo $__env->make('inspektur.registration.index', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH D:\project\projectAtina\project-atina\resources\views/inspektur/registration/steps/step3.blade.php ENDPATH**/ ?>
