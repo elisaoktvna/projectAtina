@@ -138,7 +138,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 {{-- Script Live Search --}}
-<script>
+{{-- <script>
     document.getElementById("searchTambak").addEventListener("keyup", function() {
         let input = this.value.toLowerCase();
         let rows = document.querySelectorAll("#tabelTambak tbody tr");
@@ -150,5 +150,5 @@
             row.style.display = (kode.includes(input) || nama.includes(input)) ? "" : "none";
         });
     });
-</script>
+</script> --}}
 @endsection

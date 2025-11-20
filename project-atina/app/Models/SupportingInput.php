@@ -10,6 +10,7 @@ class SupportingInput extends Model
     use HasFactory;
     protected $fillable = [
         'id_pond',
+        'inspection_id ',
         'date',
         'name_of_input',
         'number_of_pond',

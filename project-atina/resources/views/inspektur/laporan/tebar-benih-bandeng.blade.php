@@ -52,6 +52,13 @@
                         </div>
                     </div>
 
+                    <div class="col-md-2 col-lg-2">
+                        <a href="{{ route('laporan.milkfish.exportExcel', request()->query()) }}"
+                           class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export
+                        </a>
+                   </div>
+
                     {{-- Info Pagination --}}
                     <div class="col-md-3 col-lg-4 text-md-end text-center">
                         <small class="text-muted">

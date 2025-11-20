@@ -10,6 +10,7 @@ class OtherSpeciesSeedSpread extends Model
     use HasFactory;
     protected $fillable = [
         'id_pond',
+        'inspection_id ',
         'date',
         'type_of_stock',
         'stock_age',

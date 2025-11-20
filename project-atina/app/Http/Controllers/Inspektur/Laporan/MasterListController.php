@@ -84,4 +84,40 @@ class MasterListController extends Controller
         // 5. Download
         return $pdf->download('masterlist_'.date('Y-m-d').'.pdf');
     }
+
+   public function showHistory(Request $request, Pond $pond, $type)
+    {
+        $query = null;
+        $title = 'Riwayat Tebar Benih';
+        $pondName = $pond->name_of_farm ?? 'N/A';
+
+        // [PERBAIKAN 1] Ambil 'per_page' dari request, default-nya 15
+        $perPage = $request->get('per_page', 15);
+
+        // Tentukan query berdasarkan $type
+        switch ($type) {
+            case 'shrimp':
+                $query = $pond->shrimpSeedSpreads()->latest('date');
+                $title = 'Riwayat Tebar Benih Udang (Shrimp) - ' . $pondName;
+                break;
+            case 'milkfish':
+                $query = $pond->milkfishSeedSpreads()->latest('date');
+                $title = 'Riwayat Tebar Benih Bandeng (Milkfish) - ' . $pondName;
+                break;
+            case 'other':
+                $query = $pond->otherSpeciesSeedSpreads()->latest('date');
+                $title = 'Riwayat Tebar Spesies Lain - ' . $pondName;
+                break;
+            default:
+                abort(404, 'Jenis data tidak valid.');
+        }
+
+        // [PERBAIKAN 2] Ambil data dengan pagination dinamis
+        $history = $query->paginate($perPage);
+
+        // [PERBAIKAN 3] Pastikan 'per_page' tetap ada di link pagination
+        $history->appends($request->all());
+
+        return view('inspektur.laporan.history', compact('pond', 'history', 'title', 'type'));
+    }
 }

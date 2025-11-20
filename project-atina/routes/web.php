@@ -222,6 +222,8 @@ Route::middleware(['auth', 'role:inspektur_admin'])->group(function () {
 Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_petugas'])->group(function () {
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/masterlist', [MasterListController::class, 'index'])->name('masterlist.index');
+        // [TAMBAHKAN BARIS INI] - Untuk mengambil data histori tebar benih
+        Route::get('/laporan/masterlist/riwayat/{pond}/{type}', [MasterListController::class, 'showHistory'])->name('laporan.masterlist.showHistory');
         Route::get('/milkfish-seed-spread', [MilkfishSeedSpreadController::class, 'index'])->name('milkfish.index');
         Route::get('/shrimp-seed-spread', [ShrimpSeedSpreadController::class, 'index'])->name('shrimp.index');
         Route::get('/pond', [PondController::class, 'index'])->name('pond.index');
@@ -234,7 +236,15 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_approved,inspektur_pe
         // route export
         Route::get('/export/excel', [MasterListController::class, 'exportExcel'])->name('exportExcel');
         Route::get('/pond/export-excel', [PondController::class, 'exportExcel'])->name('pond.exportExcel');
+        Route::get('/farmer/export-excel', [FarmerController::class, 'exportExcel'])->name('farmer.exportExcel');
+        Route::get('/shrimp-seed-spread/export-excel', [ShrimpSeedSpreadController::class, 'exportExcel'])->name('shrimp.exportExcel');
+        Route::get('milkfish/export-excel', [MilkfishSeedSpreadController::class, 'exportExcel'])->name('milkfish.exportExcel');
+
+        Route::get('/other-species-seed-spread/export-excel', [OtherSpeciesSeedSpreadController::class, 'exportExcel'])->name('otherspecies.exportExcel');
+        Route::get('/supporting-input/export-excel', [SupportingInputController::class, 'exportExcel'])->name('supportinginput.exportExcel');
+        // pdf
         Route::get('/export/pdf', [MasterListController::class, 'exportPdf'])->name('exportPdf');
+
     });
 });
 
@@ -379,6 +389,11 @@ Route::prefix('harvest')->name('harvest.')->middleware(['auth'])->group(function
     Route::get('/{harvest}/edit-result', [HarvestMonitorController::class, 'editInput'])->name('input.edit');
     Route::put('/{harvest}/update-result', [HarvestMonitorController::class, 'updateInput'])->name('input.update');
 
+    // --- [BARU] TAHAP 3.1: Input Hasil Panen (Langkah 12) - Versi BATCH V2 ---
+    Route::get('/input-result/v2', [HarvestMonitorController::class, 'indexInputBatchV2'])->name('input.index_v2');
+    Route::get('/{harvest}/edit-result/v2', [HarvestMonitorController::class, 'editInputBatchV2'])->name('input.edit_v2');
+    Route::put('/{harvest}/update-result/v2', [HarvestMonitorController::class, 'updateInputBatch'])->name('input.update_batch');
+
     // TAHAP 4: Master Data Panen (Langkah 13)
     Route::get('/master-data', [HarvestMonitorController::class, 'indexMaster'])->name('master.index');
 
@@ -401,6 +416,10 @@ Route::middleware(['auth'])->group(function () {
 Route::post('/support/send', [SupportController::class, 'send'])
       ->name('support.send')
       ->middleware('auth');
+
+
+Route::get('/monitoring-panen/preview', [MonitoringPanenController::class, 'preview'])
+     ->name('monitoring.panen.preview');
 
 
 

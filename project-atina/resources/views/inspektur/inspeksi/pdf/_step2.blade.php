@@ -2,8 +2,14 @@
     // Helper untuk checkbox
     $check = fn($val) => !empty($val) ? '✔' : ' ';
     $radio = fn($val, $expected) => (isset($val) && $val == $expected) ? '✔' : ' ';
-    // Helper untuk checkbox Dejavu Sans
-    $box = fn($val, $expected) => (in_array($expected, $val ?? [])) ? '☑' : '☐';
+    // Helper untuk checkbox Dejavu Sans (kotak dicentang/kosong)
+    $box = fn($arr, $expected) => (is_array($arr) && in_array($expected, $arr)) ? '☑' : '☐';
+
+    // PASTIKAN $getData DITERIMA DARI PARENT VIEW
+    if (!isset($getData)) {
+        // Fallback jika lupa di-pass dari report.blade.php (walaupun seharusnya di-pass)
+        $getData = fn($key) => $form[$key] ?? null;
+    }
 @endphp
 <div class="content">
 
@@ -95,7 +101,10 @@
     <p style="font-style:italic; font-size:10px; margin-top:0px;">
         (Inspektur melampirkan bukti foto pencatatan panen dan bukti transaksi penjualan)
     </p>
+{{-- 
+    <div class="page-break"></div> --}}
 
+    {{-- Halaman baru untuk Bahan Penunjang dan Budidaya --}}
     <strong>● Pemakaian Bahan Penunjang</strong>
     <table>
         <thead>
@@ -111,16 +120,16 @@
         <tbody>
             @php $bahan = array_filter($form['bahan_penunjang'] ?? [], 'array_filter'); @endphp
             @forelse($bahan as $row)
-            <tr>
-                <td class="text-center">{{ $row['mulai'] ?? '-' }} s/d {{ $row['selesai'] ?? '-' }}</td>
-                <td class="text-center">{{ $row['jenis_produk'] ?? '-' }}</td>
-                <td class="text-center">{{ $row['petak_pengguna'] ?? '-' }}</td>
-                <td class="text-center">{{ $row['kuantitas'] ?? '-' }}</td>
-                <td class="text-center">{{ $row['asal_beli'] ?? '-' }}</td>
-                <td class="text-center">{{ $row['keterangan'] ?? '-' }}</td>
-            </tr>
+                <tr>
+                    <td class="text-center">{{ $row['mulai'] ?? '-' }} s/d {{ $row['selesai'] ?? '-' }}</td>
+                    <td class="text-center">{{ $row['jenis_produk'] ?? '-' }}</td>
+                    <td class="text-center">{{ $row['petak_pengguna'] ?? '-' }}</td>
+                    <td class="text-center">{{ $row['kuantitas'] ?? '-' }}</td>
+                    <td class="text-center">{{ $row['asal_beli'] ?? '-' }}</td>
+                    <td class="text-center">{{ $row['keterangan'] ?? '-' }}</td>
+                </tr>
             @empty
-            <tr><td colspan="6" class="text-center">Tidak ada data bahan penunjang.</td></tr>
+                <tr><td colspan="6" class="text-center">Tidak ada data bahan penunjang.</td></tr>
             @endforelse
         </tbody>
     </table>

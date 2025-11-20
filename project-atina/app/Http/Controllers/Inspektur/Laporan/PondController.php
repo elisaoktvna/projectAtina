@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inspektur\Laporan;
 
 use App\Models\Pond;
+use App\Exports\PondExport;
 use Illuminate\Http\Request;
 use App\Exports\PondReportExport;
 use App\Http\Controllers\Controller;
@@ -41,10 +42,10 @@ class PondController extends Controller
         return view('inspektur.laporan.tambak', compact('ponds'));
     }
 
-    public function exportExcel(Request $request)
+   public function exportExcel(Request $request)
     {
-        $code = $request->query('code'); // Ambil filter 'code' dari URL
-
-        return Excel::download(new PondReportExport($code), 'laporan_data_tambak_'.date('Y-m-d').'.xlsx');
+        // [PERBAIKAN] Ambil 'code' sebagai $search agar logikanya sama
+        $search = $request->query('code');
+        return Excel::download(new PondExport($search), 'laporan_tambak_'.date('Y-m-d').'.xlsx');
     }
 }

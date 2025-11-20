@@ -129,34 +129,63 @@
             vertical-align: top;
         }
 
+        /* ================================================== */
+        /* [PERBAIKAN CSS UNTUK FOTO LAMPIRAN] */
+        /* Ganti CSS .lampiran-foto LAMA dengan yang BARU ini */
+        /* ================================================== */
         .lampiran-container {
             width: 100%;
         }
-
+        .lampiran-container::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
         .lampiran-container h6 {
             font-size: 12px;
             margin-top: 10px;
             margin-bottom: 10px;
             font-weight: bold;
             text-align: left;
+            width: 100%; /* Pastikan h6 mengambil lebar penuh */
         }
 
-        .lampiran-foto {
-            width: 48%;
-            max-width: 48%;
-            height: auto;
-            border: 1px solid #ccc;
+        .foto-item {
+            float: left;
+            width: 48%; /* Foto akan jadi setengah halaman */
             margin: 1%;
-            display: inline-block;
-            /* Trik agar bisa side-by-side */
-            vertical-align: top;
+            padding: 5px;
+            border: 1px solid #eee;
+            box-sizing: border-box;
+            page-break-inside: avoid; /* Mencegah foto terpotong */
+            height: 380px; /* Paksa semua kotak punya tinggi sama */
+            text-align: center; /* Pusatkan gambar di dalam kotak */
         }
+
+        .foto-item img {
+            width: 100%;
+            height: 100%;
+            max-height: 360px; /* Batasi tinggi maksimum */
+            object-fit: contain; /* Jaga rasio aspek */
+            vertical-align: middle;
+        }
+
+        /* Hack untuk memutar foto dokumen windu */
+        .foto-item.foto-windu img {
+            transform: rotate(90deg);
+            object-fit: contain;
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            max-height: 360px;
+        }
+        /* [AKHIR DARI PERBAIKAN CSS] */
+
     </style>
 </head>
 
 <body>
 
-    <!-- Header Logo & Judul Utama (Hanya di Halaman 1) -->
     <table>
         <tr>
             <td style="width: 20%; text-align: center; vertical-align: middle;">
@@ -170,7 +199,6 @@
         </tr>
     </table>
 
-    <!-- Footer Otomatis -->
     <div class="footer">
         <table>
             <tr>
@@ -182,20 +210,20 @@
         </table>
     </div>
 
-    <!-- KONTEN UTAMA -->
     <main>
         {{-- Bagian 1: Diambil dari file _step1.blade.php --}}
-        @include('inspektur.inspeksi.pdf._step1', ['form' => $form, 'inspection' => $inspection])
+        {{-- PERBAIKAN: Melewatkan helper function 'getData' ke sub-view --}}
+        @include('inspektur.inspeksi.pdf._step1', ['form' => $form, 'inspection' => $inspection, 'originalPond' => $originalPond, 'getData' => $getData])
 
         <div class="page-break"></div>
 
         {{-- Bagian 2: Diambil dari file _step2.blade.php --}}
-        @include('inspektur.inspeksi.pdf._step2', ['form' => $form, 'inspection' => $inspection])
+        @include('inspektur.inspeksi.pdf._step2', ['form' => $form, 'inspection' => $inspection, 'getData' => $getData])
 
         <div class="page-break"></div>
 
         {{-- Bagian 3: Diambil dari file _step3.blade.php --}}
-        @include('inspektur.inspeksi.pdf._step3', ['form' => $form, 'inspection' => $inspection])
+        @include('inspektur.inspeksi.pdf._step3', ['form' => $form, 'inspection' => $inspection, 'getData' => $getData])
     </main>
 
 </body>

@@ -1,8 +1,16 @@
 @php
     // Helper untuk checkbox Dejavu Sans
     $box = fn($val) => !empty($val) ? '☑' : '☐';
+
+    // PASTIKAN $getData DITERIMA DARI PARENT VIEW
+    if (!isset($getData)) {
+        // Fallback jika lupa di-pass dari report.blade.php (walaupun seharusnya di-pass)
+        $getData = fn($key) => $form[$key] ?? null;
+    }
 @endphp
 <div class="content">
+
+    {{-- KONTEN UTAMA (Bagian 6 & 7) TETAP SAMA --}}
 
     <h5>6. Kondisi Lingkungan (Lanjutan)</h5>
     <table>
@@ -140,46 +148,83 @@
         </tbody>
     </table>
 
-    {{-- BAGIAN 9: LAMPIRAN FOTO --}}
+    {{-- ======================================================== --}}
+    {{-- BAGIAN 9: LAMPIRAN FOTO (SEMUA FOTO DI SINI) --}}
+    {{-- ======================================================== --}}
+
     @php
-        // Cek foto_panen (bisa jadi 'foto_panen[]' atau 'foto_panen')
+        // Cek foto_windu (DARI STEP 1)
+        $fotoWindu = $form['foto_windu'] ?? ($form['foto_windu[]'] ?? []);
+        if (!is_array($fotoWindu)) $fotoWindu = [$fotoWindu];
+        $fotoWindu = array_filter($fotoWindu);
+        $hasFotoWindu = !empty($fotoWindu);
+
+        // Cek foto_panen (DARI STEP 2)
         $fotoPanen = $form['foto_panen'] ?? ($form['foto_panen[]'] ?? []);
         if (!is_array($fotoPanen)) $fotoPanen = [$fotoPanen];
         $fotoPanen = array_filter($fotoPanen);
         $hasFotoPanen = !empty($fotoPanen);
 
-        // Cek foto_bahan (bisa jadi 'foto_bahan[]' atau 'foto_bahan')
+        // Cek foto_bahan (DARI STEP 2)
         $fotoBahan = $form['foto_bahan'] ?? ($form['foto_bahan[]'] ?? []);
         if (!is_array($fotoBahan)) $fotoBahan = [$fotoBahan];
         $fotoBahan = array_filter($fotoBahan);
         $hasFotoBahan = !empty($fotoBahan);
     @endphp
 
-    @if($hasFotoPanen || $hasFotoBahan)
+    {{-- Tampilkan bagian ini HANYA jika ada salah satu dari foto --}}
+    @if($hasFotoWindu || $hasFotoPanen || $hasFotoBahan)
+        {{-- PENTING: Pindah ke halaman baru jika ada foto --}}
         <div class="page-break"></div>
-        <h5>9. Lampiran Foto Catatan</h5>
+        <h5 class="section-title" style="padding: 5px; margin-top: 15px;">9. LAMPIRAN FOTO</h5>
 
         <div class="lampiran-container">
 
+            {{-- Tampilkan Foto Dokumen Penebaran (dari Step 1) --}}
+            @if($hasFotoWindu)
+                <h6 class="section-title" style="background-color: #f8f8f8;">A. Foto Dokumen Penebaran (Windu - Step 1)</h6>
+                @forelse($fotoWindu as $foto)
+                    @if(!empty($foto))
+                        {{-- [PERBAIKAN] Ganti class "lampiran-foto" menjadi "foto-item foto-windu" --}}
+                        <div class="foto-item foto-windu">
+                            <img src="{{ $foto }}" alt="Foto Penebaran">
+                        </div>
+                    @endif
+                @empty
+                    <p style="font-style: italic; margin-left: 5px;">Tidak ada foto lampiran dokumen penebaran.</p>
+                @endforelse
+                <div style="clear: both; margin-top: 15px;"></div>
+            @endif
+
             {{-- Tampilkan Foto Catatan Panen --}}
             @if($hasFotoPanen)
-                <h6>A. Foto Catatan Panen & Bukti Transaksi</h6>
-                @foreach($fotoPanen as $foto)
+                <h6 class="section-title" style="background-color: #f8f8f8;">B. Foto Catatan Panen & Bukti Transaksi (Step 2)</h6>
+                @forelse($fotoPanen as $foto)
                     @if(!empty($foto))
-                        <img src="{{ $foto }}" alt="Foto Panen" class="lampiran-foto">
+                        {{-- [PERBAIKAN] Ganti class "lampiran-foto" menjadi "foto-item" --}}
+                        <div class="foto-item">
+                            <img src="{{ $foto }}" alt="Foto Panen">
+                        </div>
                     @endif
-                @endforeach
+                @empty
+                    <p style="font-style: italic; margin-left: 5px;">Tidak ada foto lampiran catatan panen.</p>
+                @endforelse
                 <div style="clear: both; margin-top: 15px;"></div>
             @endif
 
             {{-- Tampilkan Foto Bahan Penunjang --}}
             @if($hasFotoBahan)
-                <h6>B. Foto Catatan Bahan Penunjang & Bukti Pembelian</h6>
-                @foreach($fotoBahan as $foto)
+                <h6 class="section-title" style="background-color: #f8f8f8;">C. Foto Catatan Bahan Penunjang & Bukti Pembelian (Step 2)</h6>
+                @forelse($fotoBahan as $foto)
                     @if(!empty($foto))
-                        <img src="{{ $foto }}" alt="Foto Bahan" class="lampiran-foto">
+                        {{-- [PERBAIKAN] Ganti class "lampiran-foto" menjadi "foto-item" --}}
+                        <div class="foto-item">
+                            <img src="{{ $foto }}" alt="Foto Bahan">
+                        </div>
                     @endif
-                @endforeach
+                @empty
+                    <p style="font-style: italic; margin-left: 5px;">Tidak ada foto lampiran catatan bahan penunjang.</p>
+                @endforelse
                 <div style="clear: both;"></div>
             @endif
 
