@@ -19,7 +19,7 @@
                         <td style="width: 33%; vertical-align: top;">
                             <label class="form-label">Tanggal Kunjungan:</label>
                             <input type="date" class="form-control mb-2" name="tanggal_step4"
-                                value="{{ old('tanggal_step4', date('Y-m-d')) }}">
+                                value="{{ old('tanggal_step4') }}">
                                 
                             <label class="form-label">Jam Kunjungan:</label>
                             <div class="d-flex gap-2 align-items-center">

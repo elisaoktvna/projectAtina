@@ -296,93 +296,112 @@
     </div>
 
     {{-- ✅ Setelah semua tabel utama --}}
-    <div class="page-break"></div>
+   <div class="page-break"></div>
 
-<style>
-    .lampiran-title {
-        font-size: 16px;
-        font-weight: bold;
-        text-align: center;
-        margin-top: 20px;
-        margin-bottom: 25px;
-        page-break-inside: avoid;
-    }
+    <style>
+        /* ... CSS Anda sudah OK, tidak perlu diubah ... */
+        .lampiran-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
 
-    .lampiran-item {
-        width: 100%;
-        margin-bottom: 25px;
-        page-break-inside: avoid;
-        text-align: left;
-    }
+        .lampiran-item {
+            width: 100%;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+            text-align: left;
+        }
 
-    .lampiran-caption {
-        font-size: 13px;
-        font-weight: bold;
-        margin-bottom: 6px;
-        text-align: left;
-    }
+        .lampiran-caption {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-align: left;
+        }
 
-    .lampiran-img {
-        width: 100%;
-        max-height: 90mm;
-        object-fit: contain;
-        border: 1px solid #000;
-        padding: 4px;
-    }
-</style>
+        .lampiran-img {
+            width: 100%;
+            max-height: 90mm;
+            object-fit: contain;
+            border: 1px solid #000;
+            padding: 4px;
+        }
+    </style>
 
-@php
-    // Ambil semua lampiran foto identitas
-    $attachments = [];
-    if (!empty($draftData['form_attachments'])) {
-        foreach ($draftData['form_attachments'] as $att) {
-            if (!empty($att['base64'])) {
-                $attachments[] = $att;
+    @php
+        // Ambil semua lampiran foto identitas
+        $attachments = [];
+        if (!empty($draftData['form_attachments'])) {
+            // Kita harus mengiterasi ini terlebih dahulu untuk membersihkan data
+            foreach ($draftData['form_attachments'] as $att) {
+                if (!empty($att['base64'])) {
+                    $attachments[] = $att;
+                }
             }
         }
-    }
-@endphp
-
-@if(count($attachments) > 0)
-    <div class="lampiran-title">Lampiran Foto Identitas</div>
-
-    @php 
-        // Maksimal 4 foto per halaman
-        $chunks = array_chunk($attachments, 4);
-        $totalChunks = count($chunks);
-
-        // Nomor otomatis
-        $nomor = 1;
     @endphp
 
-    @foreach($chunks as $chunkIndex => $chunk)
-        <div style="{{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
+    @if(count($attachments) > 0)
+        <div class="lampiran-title">Lampiran Foto Identitas</div>
 
-            @foreach($chunk as $attachment)
+        @php 
+            // Maksimal 4 foto per halaman
+            $chunks = array_chunk($attachments, 4);
+            $totalChunks = count($chunks);
 
-                @php 
-                    $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
-                @endphp
+            // Nomor otomatis
+            $nomor = 1;
+        @endphp
 
-                <div class="lampiran-item">
+        @foreach($chunks as $chunkIndex => $chunk)
+            <div style="{{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
 
-                    {{-- JUDUL KIRI + NOMOR --}}
-                    <div class="lampiran-caption">
-                        {{ $nomor }}. {{ $title }}
+                @foreach($chunk as $attachment)
+
+                    @php 
+                        $id = $attachment['id'] ?? '';
+                        $title = '';
+
+                        // 👇 LOGIKA PERBAIKAN PENAMAAN DINAMIS 👇
+                        if ($id === 'foto_ktp') {
+                            $title = 'Foto KTP';
+                        } elseif ($id === 'foto_petani') {
+                            $title = 'Foto Petani';
+                        } elseif ($id === 'foto_npwp') {
+                            $title = 'Foto NPWP';
+                        } elseif (str_starts_with($id, 'lampiran_tambahan_')) {
+                            $number = str_replace('lampiran_tambahan_', '', $id);
+                            $title = "Foto Tambahan " . $number;
+                        } else {
+                            // Fallback jika ID tidak dikenal
+                            $title = Str::headline(str_replace('_', ' ', $id)); 
+                        }
+                        // 👆 AKHIR LOGIKA PERBAIKAN PENAMAAN DINAMIS 👆
+                    @endphp
+
+                    <div class="lampiran-item">
+
+                        {{-- JUDUL KIRI + NOMOR --}}
+                        <div class="lampiran-caption">
+                            {{ $nomor }}. {{ $title }}
+                        </div>
+
+                        {{-- FOTO --}}
+                        <img src="{{ $attachment['base64'] }}" 
+                            class="lampiran-img"
+                            alt="{{ $title }}">
+
                     </div>
 
-                    {{-- FOTO --}}
-                    <img src="{{ $attachment['base64'] }}" 
-                         class="lampiran-img"
-                         alt="{{ $title }}">
+                    @php $nomor++; @endphp
 
-                </div>
+                @endforeach
 
-                @php $nomor++; @endphp
-
-            @endforeach
-
-        </div>
-    @endforeach
-@endif
+            </div>
+        @endforeach
+    @endif
 

@@ -303,6 +303,7 @@
                         </div>
                     </div>
                 </div>
+                
                 <div class="col-12 mt-3"><button type="button" class="btn btn-outline-primary"
                         id="add-attachment-btn"><i class="fas fa-plus"></i> Tambah Foto Lainnya</button></div>
 

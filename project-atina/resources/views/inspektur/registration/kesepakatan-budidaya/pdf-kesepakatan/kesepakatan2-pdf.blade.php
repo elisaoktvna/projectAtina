@@ -47,19 +47,27 @@
         .header-table td {
             border: none;
         }
+        .header-table td {
+        border: 1px solid black; /* Pastikan border muncul */
+        padding: 4px;
+        }
+        .header-table {
+            margin-top: 0; /* Pastikan margin 0 */
+        }
 
         .title {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             text-align: center;
             line-height: 1.3;
         }
 
-         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; margin-bottom: -30px; }
-    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
+         .footer-bottom { position: fixed; bottom: 0; left: 0; right: 0; margin-bottom: 0; }
+    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; margin-top: 0; }
     .footer-bottom td { border: 1px solid #000; padding: 3px; }
     .page-sheet {
         page-break-after: always;
+        padding-bottom: 35px;
     }
     </style>
 

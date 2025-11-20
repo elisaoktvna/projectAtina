@@ -82,12 +82,13 @@
         justify-content: center;
         gap: 15px;
     }
-    .lampiran-tambak-container img {
-        width: 55%;
-        height: 400px;
-        object-fit: cover;
+    .lampiran-peta-container img {
+        max-width: 90%; 
+        max-height: 800px;
+        height: auto;
+        object-fit: contain; 
         border: 1px solid #000;
-        padding: 3px;
+        padding: 5px;
     }
 </style>
 
