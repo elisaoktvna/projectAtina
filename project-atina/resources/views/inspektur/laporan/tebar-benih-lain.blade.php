@@ -22,16 +22,23 @@
             <i class="bi bi-database"></i> Daftar Data Jenis Lain
         </div>
         <div class="card-body">
-            <form action="{{ route('laporan.otherspecies.index') }}" method="GET" class="row align-items-center mb-3 g-3">
-                {{-- Kolom Pencarian --}}
-                <div class="col-md-6 col-lg-5">
+            <form action="{{ route('laporan.otherspecies.index') }}" method="GET" class="row g-2 mb-4">
+                <div class="col-md-6 col-lg-6">
                     <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                        <input type="text" id="searchTable" name="code"
-                            value="{{ request('code') }}"
-                            class="form-control" placeholder="Cari berdasarkan Code...">
+                        <span class="input-group-text bg-light">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input
+                            type="text"
+                            name="search"
+                            value="{{ request('search') }}"
+                            class="form-control"
+                            placeholder="Cari berdasarkan kode atau nama tambak...">
+
                         <button type="submit" class="btn btn-primary">Cari</button>
-                        @if(request('code'))
+
+                        @if(request('search'))
                             <a href="{{ route('laporan.otherspecies.index') }}" class="btn btn-secondary">Reset</a>
                         @endif
                     </div>
@@ -69,6 +76,7 @@
                 </div>
             </form>
 
+
             {{-- Tabel --}}
             <div class="table-responsive">
                 <table id="tabelJenisLain" class="table table-bordered table-hover align-middle">
@@ -79,8 +87,6 @@
                             <th>Kode</th>
                             <th>Nama Tambak</th>
                             <th>Tanggal</th>
-                            <th>Jenis/Benih</th>
-                            <th>Umur</th>
                             <th>Total Tebar</th>
                             <th>Kedokan No</th>
                             <th>Sumber</th>
@@ -95,8 +101,6 @@
                                 <td class="kode-tambak">{{ $item->pond->code ?? '-' }}</td>
                                 <td class="nama-tambak">{{ $item->pond->name_of_farm ?? '-' }}</td>
                                 <td>{{ $item->date }}</td>
-                                <td>{{ $item->type_of_stock }}</td>
-                                <td>{{ $item->stock_age }}</td>
                                 <td>{{ $item->total_release }}</td>
                                 <td>{{ $item->number_of_pond }}</td>
                                 <td>{{ $item->source_of_stock }}</td>
@@ -112,9 +116,8 @@
                     </tbody>
                 </table>
             </div>
-
             {{-- Pagination --}}
-            <div class="mt-3 d-flex justify-content-end">
+             <div class="mt-4 mb-2">
                 {{ $data->links('pagination::bootstrap-5') }}
             </div>
         </div>
@@ -123,21 +126,17 @@
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-{{-- Script Live Search --}}
 <script>
-    document.getElementById("searchTable").addEventListener("keyup", function() {
-        let input = this.value.toLowerCase();
-        let rows = document.querySelectorAll("#tabelJenisLain tbody tr");
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("#tabelJenisLain tbody tr");
 
-        rows.forEach(function(row) {
-            let kode = row.querySelector(".kode-tambak")?.textContent.toLowerCase() || "";
-            let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase() || "";
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
 
-            if (kode.includes(input) || nama.includes(input)) {
-                row.style.display = "";
-            } else {
-                row.style.display = "none";
-            }
+        rows.forEach(row => {
+            const kode = row.cells[2]?.textContent.toLowerCase() || "";
+            const nama = row.cells[3]?.textContent.toLowerCase() || "";
+            row.style.display = (kode.includes(value) || nama.includes(value)) ? "" : "none";
         });
     });
 </script>

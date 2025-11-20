@@ -66,6 +66,34 @@
     strong[style] {
         font-weight: normal !important;
     }
+
+    /*Halaman Lampiran */
+    .page-break {
+        page-break-before: always;
+    }
+
+    .lampiran-title {
+        text-align: center;
+        font-weight: bold;
+        font-size: 16px;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+    }
+
+    .lampiran-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .lampiran-container img {
+        width: 45%;
+        height: 250px;
+        object-fit: cover;
+        border: 1px solid #000;
+        padding: 3px;
+    }
 </style>
 
 <table>
@@ -133,7 +161,7 @@
             </div>
             <div class="text-center" style="margin-top: 5px;">
                 ({{ $draftData['nama_petani'] ?? '-' }})<br>
-                <small><i>{{ $draftData['pemilik_anemer_radio'] ? 'Sebagai ' . ucfirst($draftData['pemilik_anemer_radio']) : '' }}</i></small>
+                <small><i>{{ ($draftData['pemilik_anemer_radio'] ?? null) ? 'Sebagai ' . ucfirst($draftData['pemilik_anemer_radio']) : '' }}</i></small>
             </div>
         </td>
     </tr>
@@ -169,38 +197,43 @@
         <td colspan="3" style="border: 1px solid #000; padding: 6px 8px; text-align: left;">
             Nama, sejak kapan, dan kemampuan baca tulis dari:<br>
             @php
-                $isPengelolaChecked = isset($draftData['pemilik_anemer_radio']) && $draftData['pemilik_anemer_radio'] == 'pengelola';
-                $isAnemerChecked = isset($draftData['pemilik_anemer_radio']) && $draftData['pemilik_anemer_radio'] == 'anemer';
+                $isPengelolaChecked = isset($draftData['centang_pengelola']) && $draftData['centang_pengelola'] == '1';
+                $isAnemerChecked = isset($draftData['centang_anemer']) && $draftData['centang_anemer'] == '1';
+
+                $isPengelolaDataFilled = !empty($draftData['nama_pengelola']) || !empty($draftData['sejak_pengelola']) || !empty($draftData['kemampuan_pengelola']);
+                $isAnemerDataFilled = !empty($draftData['nama_anemer']) || !empty($draftData['sejak_anemer']) || !empty($draftData['kemampuan_anemer']);
             @endphp
 
             {{-- ✅ Pengelola --}}
-            @if($isPengelolaChecked)
+            @if ($isPengelolaChecked || $isPengelolaDataFilled)
                 <div style="margin-top: 6px;">
-                    <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
-                    Pengelola:{{ $draftData['nama_petani'] ?? '-' }}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sejak:
-                    {{ $draftData['sejak_petani'] ?? '-' }}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    <span style="font-family: DejaVu Sans; font-size: 14px;">{!! $isPengelolaChecked ? '&#9745;' : '&#9744;' !!} </span>
+                    Pengelola: {{ $draftData['nama_pengelola'] ?? $draftData['nama_petani'] ?? '_' }}
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    sejak:
+                    {{ $draftData['sejak_pengelola'] ?? $draftData['sejak_petani'] ?? '-' }}                   
+                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     <span>
                         <span style="font-family: DejaVu Sans; font-size: 14px;">
-                            {!! ($draftData['kemampuan_petani'] ?? '') == 'bisa' ? '&#9745;' : '&#9744;' !!}
+                            {!! ($draftData['kemampuan_pengelola'] ?? $draftData['kemampuan_petani'] ?? '') == 'bisa' ? '&#9745;' : '&#9744;' !!}                        
                         </span> Bisa
                     </span>
                     &nbsp;
                     <span>
                         <span style="font-family: DejaVu Sans; font-size: 14px;">
-                            {!! ($draftData['kemampuan_petani'] ?? '') == 'tidak' ? '&#9745;' : '&#9744;' !!}
+                            {!! ($draftData['kemampuan_pengelola'] ?? $draftData['kemampuan_petani'] ?? '') == 'tidak' ? '&#9745;' : '&#9744;' !!}                        
                         </span> Tidak
                     </span>
                 </div>
             @endif
 
             {{-- ✅ Anemer --}}
-            @if($isAnemerChecked)
+            @if ($isAnemerChecked || $isAnemerDataFilled)
                 <div style="margin-top: 6px;">
-                    <span style="font-family: DejaVu Sans; font-size: 14px;">&#9745;</span>
+                    <span style="font-family: DejaVu Sans; font-size: 14px;">{!! $isAnemerChecked ? '&#9745;' : '&#9744;' !!}</span>
                     Anemer: {{ $draftData['nama_anemer'] ?? '-' }}
-                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; sejak:
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                    sejak:
                     {{ $draftData['sejak_anemer'] ?? '-' }}
                     &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                     <span>
@@ -216,6 +249,14 @@
                     </span>
                 </div>
             @endif
+
+            {{-- Menampilkan baris kosong jika tidak ada data yang dicentang atau diisi --}}
+            @if (!$isPengelolaChecked && !$isPengelolaDataFilled && !$isAnemerChecked && !$isAnemerDataFilled)
+                <div style="margin-top: 6px;">
+                    -
+                </div>
+            @endif
+            
         </td>
     </tr>
 
@@ -226,7 +267,11 @@
             @php
                 $keputusan_list = ['pengelola', 'anemer', 'pendega', 'kwintalan'];
                 $keputusan_data = $draftData['keputusan'] ?? [];
+                if (is_string($keputusan_data)) {
+                    $keputusan_data = json_decode($keputusan_data, true) ?? [];
+                }
             @endphp
+
             @foreach($keputusan_list as $keputusan)
                 <span style="display: inline-block; margin-right: 15px;">
                     <span style="font-family: DejaVu Sans; font-size: 14px;">
@@ -238,53 +283,54 @@
     </tr>
 
     <tr>
-    <!-- Kolom lebih lebar untuk Status Lahan -->
-    <td style="border: 1px solid #000; padding: 6px 8px; width: 65%;">
-        <b>Status Lahan:</b><br>
-        {{ ($draftData['status_tanah'] ?? '') === 'Lainnya'
-            ? ($draftData['status_tanah_lainnya'] ?? '-')
-            : ($draftData['status_tanah'] ?? '-') }}
-        <br><br>
-        Cara Pembuktian:
-        {{ !empty($draftData['pembuktian']) ? implode(', ', $draftData['pembuktian']) : '-' }}
-        @if(!empty($draftData['pembuktian_lain'])), {{ $draftData['pembuktian_lain'] }} @endif
-        <br>
-        Total Luas Lahan: {{ $draftData['luas'] ?? '-' }} ha<br>
-        Dibuka Tahun: {{ $draftData['tahun_dibuka'] ?? '-' }}
-    </td>
+        <!-- Kolom lebih lebar untuk Status Lahan -->
+        <td style="border: 1px solid #000; padding: 6px 8px; width: 65%;">
+            <b>Status Lahan:</b><br>
+            {{ ($draftData['status_tanah'] ?? '') === 'Lainnya'
+    ? ($draftData['status_tanah_lainnya'] ?? '-')
+    : ($draftData['status_tanah'] ?? '-') }}
+            <br><br>
+            Cara Pembuktian:
+            {{ !empty($draftData['pembuktian']) ? implode(', ', $draftData['pembuktian']) : '-' }}
+            @if(!empty($draftData['pembuktian_lain'])), {{ $draftData['pembuktian_lain'] }} @endif
+            <br>
+            Total Luas Lahan: {{ $draftData['luas'] ?? '-' }} ha<br>
+            Dibuka Tahun: {{ $draftData['tahun_dibuka'] ?? '-' }}
+        </td>
 
-    <!-- Kolom lebih sempit untuk Status Pengelolaan -->
-    <td colspan="2" style="border: 1px solid #000; padding: 6px 8px; width: 35%;">
-        <b>Status Pengelolaan Lahan:</b><br>
-        {{ $draftData['status_kepemilikan'] ?? '-' }}
-    </td>
-</tr>
+        <!-- Kolom lebih sempit untuk Status Pengelolaan -->
+        <td colspan="2" style="border: 1px solid #000; padding: 6px 8px; width: 35%;">
+            <b>Status Pengelolaan Lahan:</b><br>
+            {{ $draftData['status_kepemilikan'] ?? '-' }}
+        </td>
+    </tr>
 
-<tr>
-    <!-- Kolom lebih lebar untuk Benih -->
-    <td style="border: 1px solid #000; border-top: none; padding: 6px 8px; vertical-align: top; width: 65%;">
-        <b>Benih</b><br>
-        Nama suplier yang sering dipakai:<br>
-        <div>a) Hatchery PL: {{ $draftData['hatchery_pl'] ?? '-' }}</div>
-        <div>b) Gelondongan: {{ $draftData['gelondongan'] ?? '-' }}</div>
-        <div>c) Nener/Gelondongan bandeng: 
-            <span style="white-space: nowrap;">{{ $draftData['nener'] ?? '-' }}</span>
-        </div>
-    </td>
+    <tr>
+        <!-- Kolom lebih lebar untuk Benih -->
+        <td style="border: 1px solid #000; border-top: none; padding: 6px 8px; vertical-align: top; width: 65%;">
+            <b>Benih</b><br>
+            Nama suplier yang sering dipakai:<br>
+            <div>a) Hatchery PL: {{ $draftData['hatchery_pl'] ?? '-' }}</div>
+            <div>b) Gelondongan: {{ $draftData['gelondongan'] ?? '-' }}</div>
+            <div>c) Nener/Gelondongan bandeng:
+                <span style="white-space: nowrap;">{{ $draftData['nener'] ?? '-' }}</span>
+            </div>
+        </td>
 
-    <!-- Kolom lebih sempit untuk Penjualan -->
-    <td colspan="2" style="border: 1px solid #000; border-top: none; padding: 6px 8px; vertical-align: top; width: 35%;">
-        <b>Penjualan:</b><br>
-        @if(($draftData['penjualan'] ?? '') === 'lainnya')
-            {{ ucfirst($draftData['penjualan_lainnya'] ?? '-') }}
-        @else
-            {{ ucfirst($draftData['penjualan'] ?? '-') }}
-        @endif
-        <br><br>
-        (Jelaskan cara & metode penjualan yang dilakukan):<br>
-        {{ $draftData['penjualan_keterangan'] ?? '-' }}
-    </td>
-</tr>
+        <!-- Kolom lebih sempit untuk Penjualan -->
+        <td colspan="2"
+            style="border: 1px solid #000; border-top: none; padding: 6px 8px; vertical-align: top; width: 35%;">
+            <b>Penjualan:</b><br>
+            @if(($draftData['penjualan'] ?? '') === 'lainnya')
+                {{ ucfirst($draftData['penjualan_lainnya'] ?? '-') }}
+            @else
+                {{ ucfirst($draftData['penjualan'] ?? '-') }}
+            @endif
+            <br><br>
+            (Jelaskan cara & metode penjualan yang dilakukan):<br>
+            {{ $draftData['penjualan_keterangan'] ?? '-' }}
+        </td>
+    </tr>
 
 </table>
 
@@ -314,6 +360,163 @@
             <td style="width: 33.3%;">INS.I.F.01.00</td>
             <td style="width: 33.3%;" class="text-center">1 Juli 2019</td>
             <td style="width: 33.3%;" class="text-right">Halaman 1 dari 1</td>
+        </tr>
+    </table>
+</div>
+
+<!-- ==================== HALAMAN LAMPIRAN ==================== -->
+<!-- ==================== HALAMAN LAMPIRAN ==================== -->
+<div class="page-break"></div>
+
+<style>
+    .lampiran {
+        margin-top: 25px;
+        /* Agar tidak menempel header */
+    }
+
+    .lampiran-title {
+        font-size: 16px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 25px;
+        margin-top: 10px;
+        page-break-inside: avoid;
+    }
+
+    .lampiran-row {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+    }
+
+    .lampiran-item {
+        width: 48%;
+        margin-bottom: 25px;
+        page-break-inside: avoid;
+    }
+
+    .lampiran-caption {
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-align: left;
+        /* Judul di kiri */
+    }
+
+    .lampiran-img {
+        width: 100%;
+        max-height: 190px;
+        object-fit: contain;
+        border: 1px solid #000;
+        padding: 4px;
+    }
+
+    .pdf-box {
+        width: 100%;
+        height: 190px;
+        border: 1px solid #000;
+        background: #f1f1f1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        padding: 10px;
+        text-align: center;
+    }
+</style>
+
+<div class="lampiran">
+    <div class="lampiran-title">Lampiran Bukti Pendukung Step 3</div>
+
+    @php
+        $foto_pembelian = [];
+        if (!empty($draftData['pencatatan_pembelian_base64'])) {
+            $foto_pembelian[] = [
+                'base64' => $draftData['pencatatan_pembelian_base64'],
+                'caption' => 'Bukti Catatan Pembelian',
+                'is_pdf' => false,
+            ];
+        }
+
+        $foto_penjualan = [];
+        if (!empty($draftData['pencatatan_penjualan_base64'])) {
+            $foto_penjualan[] = [
+                'base64' => $draftData['pencatatan_penjualan_base64'],
+                'caption' => 'Bukti Catatan Penjualan',
+                'is_pdf' => false,
+            ];
+        }
+
+        $foto_tambahan = [];
+        if (!empty($draftData['pembuktian_step3_attachments'])) {
+            $count = 1;
+            foreach ($draftData['pembuktian_step3_attachments'] as $att) {
+                if (!empty($att['base64'])) {
+                    $is_pdf = isset($att['type']) && $att['type'] === 'application/pdf';
+                    $foto_tambahan[] = [
+                        'base64' => $att['base64'],
+                        'caption' => $is_pdf ? "File PDF Bukti Tambahan" : "Foto Cara Pembuktian",
+                        'is_pdf' => $is_pdf,
+                    ];
+                    $count++;
+                }
+            }
+        }
+
+        // Gabung semua lampiran
+        $all_attachments = array_merge($foto_tambahan, $foto_pembelian, $foto_penjualan);
+
+        // Break per 2 item
+        $chunks = array_chunk($all_attachments, 2);
+
+        // Pembuat nomor otomatis
+        $nomor = 1;
+    @endphp
+
+    @if (empty($all_attachments))
+        <p class="text-center">Tidak ada lampiran bukti yang diunggah untuk Step 3.</p>
+    @else
+        @foreach ($chunks as $chunk)
+            <div class="lampiran-row">
+
+                @foreach ($chunk as $item)
+                    <div class="lampiran-item">
+
+                        {{-- JUDUL NOMOR + KIRI --}}
+                        <div class="lampiran-caption">
+                            {{ $nomor }}. {{ $item['caption'] }}
+                        </div>
+
+                        @if ($item['is_pdf'])
+                            <div class="pdf-box">
+                                <strong style="color: #d00;">DOKUMEN PDF</strong>
+                                <span style="font-size: 12px;">(Tidak dapat ditampilkan)</span>
+                            </div>
+                        @else
+                            <img src="{{ $item['base64'] }}" class="lampiran-img" alt="{{ $item['caption'] }}">
+                        @endif
+
+                    </div>
+
+                    @php $nomor++; @endphp
+                @endforeach
+
+            </div>
+        @endforeach
+    @endif
+</div>
+
+
+<!-- ==================== footer lampiran ==================== -->
+<div class="footer">
+    <table>
+        <tr>
+            <td style="width: 33.3%;">INS.I.F.01.00</td>
+            <td style="width: 33.3%;" class="text-center">1 Juli 2019</td>
+            <td style="width: 33.3%;" class="text-right">Halaman 2 dari 2</td>
         </tr>
     </table>
 </div>

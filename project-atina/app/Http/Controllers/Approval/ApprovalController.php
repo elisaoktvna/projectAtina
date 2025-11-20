@@ -375,20 +375,24 @@ class ApprovalController extends Controller
         return redirect()->route('approval.index')->with('success', 'Pendaftaran telah ditolak.');
     }
 
-    public function search(Request $request)
+   public function search(Request $request)
     {
         $keyword = $request->input('q', '');
 
         $registrations = \App\Models\Registration::with('inspector')
-            ->where(function($q) use ($keyword) {
-                if ($keyword !== '') {
-                    $q->where('reg', 'like', "%{$keyword}%");
-                }
+            ->when($keyword !== '', function ($q) use ($keyword) {
+                $q->where('reg', 'like', "%{$keyword}%");
             })
             ->latest()
             ->take(50)
             ->get();
 
+        // panggil accessor agar tersedia di JSON
+        $registrations->each(function($reg){
+            $reg->nama_tambak; // pastikan accessor dijalankan
+        });
+
         return response()->json($registrations);
     }
+
 }

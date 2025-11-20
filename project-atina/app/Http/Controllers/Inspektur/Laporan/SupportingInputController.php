@@ -12,20 +12,23 @@ class SupportingInputController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('code');
-        $perPage = $request->input('per_page', 10);
+        $search = $request->input('search');   // value dari input pencarian
+        $perPage = $request->input('per_page', 15);
 
         $query = SupportingInput::with('pond.registration');
 
-        // Filter berdasarkan kode tambak
+        // Filter pencarian (kode atau nama tambak)
         if ($search) {
             $query->whereHas('pond', function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%");
+                $q->where('code', 'like', "%{$search}%")
+                  ->orWhere('name_of_farm', 'like', "%{$search}%");
             });
         }
 
-        $data = $query->orderBy('date', 'desc')->paginate($perPage);
-        $data->appends($request->all());
+        // Pagination
+        $data = $query->orderBy('date', 'desc')
+                      ->paginate($perPage)
+                      ->appends($request->all());
 
         return view('inspektur.laporan.bahan-penunjang', compact('data'));
     }

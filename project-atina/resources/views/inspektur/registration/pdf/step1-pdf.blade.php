@@ -296,39 +296,112 @@
     </div>
 
     {{-- ✅ Setelah semua tabel utama --}}
+   <div class="page-break"></div>
+
+    <style>
+        /* ... CSS Anda sudah OK, tidak perlu diubah ... */
+        .lampiran-title {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .lampiran-item {
+            width: 100%;
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+            text-align: left;
+        }
+
+        .lampiran-caption {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            text-align: left;
+        }
+
+        .lampiran-img {
+            width: 100%;
+            max-height: 90mm;
+            object-fit: contain;
+            border: 1px solid #000;
+            padding: 4px;
+        }
+    </style>
+
     @php
-    $attachments = [];
-    if (!empty($draftData['form_attachments'])) {
-        foreach ($draftData['form_attachments'] as $att) {
-            if (!empty($att['base64'])) {
-                $attachments[] = $att;
+        // Ambil semua lampiran foto identitas
+        $attachments = [];
+        if (!empty($draftData['form_attachments'])) {
+            // Kita harus mengiterasi ini terlebih dahulu untuk membersihkan data
+            foreach ($draftData['form_attachments'] as $att) {
+                if (!empty($att['base64'])) {
+                    $attachments[] = $att;
+                }
             }
         }
-    }
     @endphp
 
     @if(count($attachments) > 0)
-        <h3 style="text-align: center; margin-top: 25px; margin-bottom: 15px;">Lampiran</h3>
+        <div class="lampiran-title">Lampiran Foto Identitas</div>
 
         @php 
-            // Bagi attachments menjadi kelompok (maksimal 4 foto per halaman)
+            // Maksimal 4 foto per halaman
             $chunks = array_chunk($attachments, 4);
             $totalChunks = count($chunks);
+
+            // Nomor otomatis
+            $nomor = 1;
         @endphp
 
         @foreach($chunks as $chunkIndex => $chunk)
-            {{-- Jika bukan halaman terakhir, tambahkan page break --}}
-            <div style="text-align: center; {{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
+            <div style="{{ $chunkIndex + 1 < $totalChunks ? 'page-break-after: always;' : '' }}">
+
                 @foreach($chunk as $attachment)
+
                     @php 
-                        $title = Str::headline(str_replace('_', ' ', $attachment['id'] ?? 'Lampiran')); 
+                        $id = $attachment['id'] ?? '';
+                        $title = '';
+
+                        // 👇 LOGIKA PERBAIKAN PENAMAAN DINAMIS 👇
+                        if ($id === 'foto_ktp') {
+                            $title = 'Foto KTP';
+                        } elseif ($id === 'foto_petani') {
+                            $title = 'Foto Petani';
+                        } elseif ($id === 'foto_npwp') {
+                            $title = 'Foto NPWP';
+                        } elseif (str_starts_with($id, 'lampiran_tambahan_')) {
+                            $number = str_replace('lampiran_tambahan_', '', $id);
+                            $title = "Foto Tambahan " . $number;
+                        } else {
+                            // Fallback jika ID tidak dikenal
+                            $title = Str::headline(str_replace('_', ' ', $id)); 
+                        }
+                        // 👆 AKHIR LOGIKA PERBAIKAN PENAMAAN DINAMIS 👆
                     @endphp
-                    <div style="margin-bottom: 25px; page-break-inside: avoid;">
-                        <p style="font-size: 14px; margin-bottom: 6px;"><b>{{ $title }}</b></p>
+
+                    <div class="lampiran-item">
+
+                        {{-- JUDUL KIRI + NOMOR --}}
+                        <div class="lampiran-caption">
+                            {{ $nomor }}. {{ $title }}
+                        </div>
+
+                        {{-- FOTO --}}
                         <img src="{{ $attachment['base64'] }}" 
-                            style="max-width: 180mm; max-height: 85mm; object-fit: contain; border: 1px solid #aaa; padding: 5px;">
+                            class="lampiran-img"
+                            alt="{{ $title }}">
+
                     </div>
+
+                    @php $nomor++; @endphp
+
                 @endforeach
+
             </div>
         @endforeach
     @endif
+

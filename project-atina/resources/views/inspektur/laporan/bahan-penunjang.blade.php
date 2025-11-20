@@ -22,16 +22,24 @@
             <i class="bi bi-database"></i> Daftar Data Bahan Penunjang
         </div>
         <div class="card-body">
+            {{-- Form Pencarian --}}
             <form action="{{ route('laporan.supportinginput.index') }}" method="GET" class="row align-items-center mb-3 g-3">
-                {{-- Kolom Pencarian --}}
                 <div class="col-md-6 col-lg-5">
                     <div class="input-group">
                         <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                        <input type="text" id="searchTable" name="code"
-                            value="{{ request('code') }}"
-                            class="form-control" placeholder="Cari berdasarkan Code...">
+
+                        {{-- ID diganti agar tidak terkena live search script --}}
+                        <input
+                            type="text"
+                            id="searchInput"
+                            name="search"
+                            value="{{ request('search') }}"
+                            class="form-control"
+                            placeholder="Cari berdasarkan kode/nama tambak...">
+
                         <button type="submit" class="btn btn-primary">Cari</button>
-                        @if(request('code'))
+
+                        @if(request('search'))
                             <a href="{{ route('laporan.supportinginput.index') }}" class="btn btn-secondary">Reset</a>
                         @endif
                     </div>
@@ -69,6 +77,7 @@
                 </div>
             </form>
 
+
             {{-- Tabel --}}
             <div class="table-responsive">
                 <table id="tabelSupporting" class="table table-bordered table-hover align-middle">
@@ -85,35 +94,51 @@
                             <th>Beli Dari</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @forelse ($data as $index => $item)
-                            <tr>
-                                <td>{{ $data->firstItem() + $index }}</td>
-                                <td>{{ $item->pond->registration->reg ?? '-' }}</td>
-                                <td class="kode-tambak">{{ $item->pond->code ?? '-' }}</td>
-                                <td class="nama-tambak">{{ $item->pond->name_of_farm ?? '-' }}</td>
-                                <td>{{ $item->date }}</td>
-                                <td class="nama-input">{{ $item->name_of_input }}</td>
-                                <td>{{ $item->number_of_pond }}</td>
-                                <td>{{ $item->quantity }}</td>
-                                <td>{{ $item->name_of_supplier }}</td>
-                            </tr>
+                        <tr>
+                            <td>{{ $data->firstItem() + $index }}</td>
+                            <td>{{ $item->pond->registration->reg ?? '-' }}</td>
+                            <td>{{ $item->pond->code ?? '-' }}</td>
+                            <td>{{ $item->pond->name_of_farm ?? '-' }}</td>
+                            <td>{{ $item->date }}</td>
+                            <td>{{ $item->name_of_input }}</td>
+                            <td>{{ $item->number_of_pond }}</td>
+                            <td>{{ $item->quantity }}</td>
+                            <td>{{ $item->name_of_supplier }}</td>
+                        </tr>
                         @empty
-                            <tr>
-                                <td colspan="9" class="text-center text-muted py-3">
-                                    Tidak ada data bahan penunjang
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-3">
+                                Tidak ada data bahan penunjang
+                            </td>
+                        </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
             {{-- Pagination --}}
-            <div class="mt-3">
-                {{ $data->links() }}
+            <div class="mt-4 mb-2">
+                {{ $data->links('pagination::bootstrap-5') }}
             </div>
+
         </div>
     </div>
 </div>
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("#tabelSupporting tbody tr");
+
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const kode = row.cells[2]?.textContent.toLowerCase() || "";
+            const nama = row.cells[3]?.textContent.toLowerCase() || "";
+            row.style.display = (kode.includes(value) || nama.includes(value)) ? "" : "none";
+        });
+    });
+</script>
 @endsection

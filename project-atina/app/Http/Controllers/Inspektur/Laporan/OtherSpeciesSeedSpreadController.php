@@ -12,20 +12,25 @@ class OtherSpeciesSeedSpreadController extends Controller
 {
     public function index(Request $request)
     {
-        $search = $request->input('code');
-        $perPage = $request->input('per_page', 10);
+        // Ambil kata pencarian dari input form
+        $search = $request->input('search');
+        $perPage = $request->input('per_page', 15);
 
+        // Query utama
         $query = OtherSpeciesSeedSpread::with(['pond.registration']);
 
-        // Jika ada pencarian berdasarkan kode tambak
-        if ($search) {
+        // Filter hanya jika ada keyword
+        if (!empty($search)) {
             $query->whereHas('pond', function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%");
+                $q->where('code', 'like', "%{$search}%")
+                  ->orWhere('name_of_farm', 'like', "%{$search}%");
             });
         }
 
-        $data = $query->latest('created_at')->paginate($perPage);
-        $data->appends($request->all());
+        // Pagination
+        $data = $query->latest('created_at')
+                      ->paginate($perPage)
+                      ->appends($request->all());
 
         return view('inspektur.laporan.tebar-benih-lain', compact('data'));
     }

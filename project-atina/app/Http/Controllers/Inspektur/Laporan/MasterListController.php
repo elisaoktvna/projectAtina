@@ -28,38 +28,40 @@ class MasterListController extends Controller
         ]);
 
         // Filter berdasarkan code (jika ada)
-        if ($request->filled('code')) {
-            $query->where('code', 'like', '%' . $request->code . '%');
+        if ($request->filled('search')) {
+            $query->where('code', 'like', '%' . $request->search . '%');
         }
 
         // Ambil jumlah data per halaman dari request (default 10)
-        $perPage = $request->get('per_page', 10);
+        $perPage = (int) $request->get('per_page', 15);
 
-        // Ambil data dengan pagination dinamis
+        // Ambil data dengan pagination
         $ponds = $query->latest('created_at')->paginate($perPage);
 
-        // Supaya query param (code & per_page) ikut terbawa ke pagination link
-        $ponds->appends($request->all());
+        // Supaya filter tetap ada di URL saat ganti halaman
+        $ponds->appends($request->only(['code', 'per_page']));
 
+        // Kirim data ke view
         return view('inspektur.laporan.master-list', compact('ponds'));
     }
 
     public function exportExcel(Request $request)
     {
-        $code = $request->query('code'); // Ambil filter 'code' dari URL
+        // Ambil filter 'code' dari query string
+        $code = $request->query('code');
 
-        return Excel::download(new MasterListExport($code), 'masterlist_'.date('Y-m-d').'.xlsx');
+        // Export ke Excel
+        return Excel::download(new MasterListExport($code), 'masterlist_' . date('Y-m-d') . '.xlsx');
     }
 
-    // --- METHOD BARU UNTUK PDF ---
     public function exportPdf(Request $request)
     {
-        // 1. Ambil query yang SAMA PERSIS dengan di collection() export Excel
+        // Query yang sama dengan index()
         $query = Pond::with([
             'registration',
             'farmer',
             'inspector',
-            'regency',      // <-- TAMBAHKAN INI
+            'regency',
             'subdistrict',
             'village',
             'latestShrimpSeedSpread',
@@ -68,21 +70,20 @@ class MasterListController extends Controller
             'latestSupportingInput'
         ]);
 
+        // Filter code jika ada
         if ($request->filled('code')) {
-             $query->where('code', 'like', '%' . $request->code . '%');
+            $query->where('code', 'like', '%' . $request->code . '%');
         }
 
-        // 2. Ambil SEMUA data (tanpa paginate)
+        // Ambil semua data tanpa pagination untuk PDF
         $ponds = $query->get();
 
-        // 3. Load view PDF yang sudah kita buat
-        $pdf = Pdf::loadView('inspektur.laporan.pdf.masterlist_pdf', compact('ponds'));
+        // Buat PDF dari view
+        $pdf = Pdf::loadView('inspektur.laporan.pdf.masterlist_pdf', compact('ponds'))
+            ->setPaper('a4', 'landscape');
 
-        // 4. Atur kertas jadi LANDSCAPE agar muat
-        $pdf->setPaper('a4', 'landscape');
-
-        // 5. Download
-        return $pdf->download('masterlist_'.date('Y-m-d').'.pdf');
+        // Download hasilnya
+        return $pdf->download('masterlist_' . date('Y-m-d') . '.pdf');
     }
 
    public function showHistory(Request $request, Pond $pond, $type)

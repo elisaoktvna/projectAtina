@@ -27,11 +27,11 @@
                     <div class="col-md-6 col-lg-5">
                         <div class="input-group">
                             <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                            <input type="text" id="searchTable" name="code"
-                                value="{{ request('code') }}"
-                                class="form-control" placeholder="Cari berdasarkan Code...">
+                            <input type="text" id="searchTable" name="search"
+                                value="{{ request('search') }}"
+                                class="form-control" placeholder="Cari berdasarkan kode/nama tambak...">
                             <button type="submit" class="btn btn-primary">Cari</button>
-                            @if(request('code'))
+                            @if(request('search'))
                                 <a href="{{ route('laporan.milkfish.index') }}" class="btn btn-secondary">Reset</a>
                             @endif
                         </div>
@@ -109,28 +109,26 @@
                         </tbody>
                     </table>
                 </div>
-
+                    {{-- Pagination --}}
+                    <div class="mt-4 mb-2">
+                        {{ $spreads->links('pagination::bootstrap-5') }}
+                    </div>
             </div>
         </div>
     </div>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    {{-- Script Live Search --}}
-    <script>
-        document.getElementById("searchbenihBandeng").addEventListener("keyup", function() {
-            let input = this.value.toLowerCase();
-            let rows = document.querySelectorAll("#searchbenihBandeng tbody tr");
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("#tabelBenihWindu tbody tr");
 
-            rows.forEach(function(row) {
-                let kode = row.querySelector(".kode-tambak")?.textContent.toLowerCase() || "";
-                let nama = row.querySelector(".nama-tambak")?.textContent.toLowerCase() || "";
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
 
-                if (kode.includes(input) || nama.includes(input)) {
-                    row.style.display = "";
-                } else {
-                    row.style.display = "none";
-                }
-            });
+        rows.forEach(row => {
+            const kode = row.cells[2]?.textContent.toLowerCase() || "";
+            const nama = row.cells[3]?.textContent.toLowerCase() || "";
+            row.style.display = (kode.includes(value) || nama.includes(value)) ? "" : "none";
         });
-    </script>
+    });
+</script>
 @endsection

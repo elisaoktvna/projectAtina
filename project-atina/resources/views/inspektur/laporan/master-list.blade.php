@@ -26,10 +26,9 @@
                             <div class="col-lg-7">
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                                    <input type="text" id="searchTable" name="code" value="{{ request('code') }}"
-                                        class="form-control" placeholder="Cari berdasarkan Code...">
+                                    <input type="text" name="search" value="{{ request('search') }}" class="form-control" placeholder="Cari berdasarkan kode tambak...">
                                     <button type="submit" class="btn btn-primary">Cari</button>
-                                    @if (request('code'))
+                                    @if (request('search'))
                                         <a href="{{ route('laporan.masterlist.index') }}"
                                             class="btn btn-secondary">Reset</a>
                                     @endif
@@ -291,15 +290,25 @@
                         </tbody>
                     </table>
                 </div>
-
-                {{-- Pagination Links Bawah --}}
-                <div class="mt-3 d-flex justify-content-end">
-                    {{ $ponds->links() }}
+                <div class="mt-4 mb-2">
+                    {{ $ponds->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- Modal & Script push telah dihapus dari sini --}}
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("table tbody tr");
 
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const code = row.cells[2]?.textContent.toLowerCase();
+            row.style.display = code.includes(value) ? "" : "none";
+
+        });
+    });
+</script>
 @endsection
