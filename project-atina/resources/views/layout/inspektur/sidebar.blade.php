@@ -218,14 +218,14 @@
                     </li>
 
                     {{-- [PERBAIKAN]: Menu Approval Panen dipindah ke sini --}}
-                    @if (auth()->user()->role->name == 'inspektur_admin')
-                        <li>
-                            <a href="{{ route('harvest.approval.index') }}"
-                                class="nav-link {{ Route::is('harvest.approval.*') ? 'active' : '' }}">
-                                <i class="bi bi-circle"></i><span>Approval Panen</span>
-                            </a>
-                        </li>
-                    @endif
+
+                    <li>
+                        <a href="{{ route('harvest.approval.index') }}"
+                            class="nav-link {{ Route::is('harvest.approval.*') ? 'active' : '' }}">
+                            <i class="bi bi-circle"></i><span>Approval Panen</span>
+                        </a>
+                    </li>
+
                 </ul>
             </li>
         @endif

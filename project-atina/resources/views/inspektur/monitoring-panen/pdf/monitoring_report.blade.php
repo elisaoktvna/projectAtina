@@ -204,7 +204,7 @@
     <table>
         <tr>
             <td width="60%">Nama Tambak &nbsp;&nbsp;: {{ $pond->name_of_farm }}</td>
-            <td width="20%">Reg : {{ $pond->registration->reg_code ?? '-' }}</td>
+            <td width="20%">Reg : {{ $pond->registration->reg ?? '-' }}</td>
             <td width="20%">Kode : {{ $pond->code }}</td>
         </tr>
     </table>

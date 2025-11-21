@@ -4,8 +4,9 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3>Daftar Tambak Siap Panen</h3>
-        {{-- Tombol refresh jika diperlukan --}}
-        {{-- <a href="{{ route('harvest.ponds.index') }}" class="btn btn-primary"><i class="bi bi-arrow-clockwise"></i> Refresh</a> --}}
+        <a href="{{ route('harvest.ponds.index') }}" class="btn text-white" style="background:#3f51b5;">
+             <i class="bi bi-arrow-clockwise"></i> Refresh
+        </a>
     </div>
 
     <div class="card shadow-sm border-0">
@@ -22,6 +23,37 @@
                 </div>
             @endif
 
+            {{-- DROPDOWN PER PAGE & INFO PAGINATION --}}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                {{-- Dropdown Per Page --}}
+                <div class="d-flex align-items-center">
+                    <label for="perPageSelect" class="me-2 text-muted">Tampilkan:</label>
+                    <select id="perPageSelect" class="form-select form-select-sm" onchange="window.location.href = this.value">
+                        @php
+                            $options = [10, 25, 50, 100];
+                            $currentPerPage = request('per_page', 20);
+                            // Sesuaikan nama route, asumsikan route untuk halaman ini adalah 'harvest.ponds.index'
+                            $baseUrl = route('harvest.ponds.index');
+                        @endphp
+
+                        @foreach ($options as $option)
+                            <option value="{{ $baseUrl }}?per_page={{ $option }}"
+                                {{ $currentPerPage == $option ? 'selected' : '' }}>
+                                {{ $option }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Info Pagination --}}
+                <small class="text-muted">
+                    Menampilkan <strong>{{ $ponds->firstItem() ?? 0 }}</strong> -
+                    <strong>{{ $ponds->lastItem() ?? 0 }}</strong>
+                    dari <strong>{{ $ponds->total() }}</strong> data
+                </small>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
                     <thead class="table-light text-center">
@@ -36,9 +68,11 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($ponds as $pond)
+                        @forelse ($ponds as $index => $pond)
                             <tr>
-                                <td class="text-center">{{ $loop->iteration + $ponds->firstItem() - 1 }}</td>
+                                {{-- Penomoran Pagination --}}
+                                <td class="text-center">{{ $ponds->firstItem() + $index }}</td>
+
                                 <td class="fw-bold">{{ $pond->code }}</td>
                                 <td>{{ $pond->name_of_farm }}</td>
                                 <td>{{ $pond->farmer->name_of_farmer ?? '-' }}</td>
@@ -97,10 +131,11 @@
                 </table>
             </div>
 
-            {{-- Pagination --}}
-            <div class="mt-4 d-flex justify-content-end">
-                {{ $ponds->links() }}
+            {{-- PAGINATION LINK --}}
+            <div class="mt-4 mb-2 d-flex justify-content-center">
+                {{ $ponds->appends(request()->query())->links('pagination::bootstrap-5') }}
             </div>
+
         </div>
     </div>
 </div>

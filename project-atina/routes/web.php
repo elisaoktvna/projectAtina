@@ -414,7 +414,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/support/send', [SupportController::class, 'send'])
-      ->name('support.send')
+      ->name('support.send') 
       ->middleware('auth');
 
 

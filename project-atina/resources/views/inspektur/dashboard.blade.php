@@ -110,6 +110,7 @@
             '{{ route("inspeksi.index") }}',
             '{{ route("harvest.ponds.index") }}',
             '{{ route("registration.start") }}',
+            '{{ route("logout") }}',
              // Dari error "no-response" sebelumnya
 
             // --- 👇 INI PERBAIKAN UNTUK ERROR "idb is not defined" 👇 ---

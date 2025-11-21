@@ -10,53 +10,80 @@ use Illuminate\Support\Facades\Storage;
 
 class LembarKerjaInspeksiController extends Controller
 {
-     public function index()
-     {
-         $ponds = Pond::whereHas('inspections', function ($query) {
-                 $query->where('status', 'approved');
-             })
-             // PERBAIKAN: Tambahkan with('farmer') agar data petani tersedia di view
-             ->with('farmer')
-             ->withCount(['inspections' => function ($query) {
-                 $query->where('status', 'approved');
-             }]) // Menghitung jumlah inspeksi yang sudah disetujui
-             ->get();
+     public function index(Request $request)
+    {
+        // 1. Ambil nilai per_page dari request, default-nya 20
+        $perPage = $request->get('per_page', 20);
 
-         // Menggunakan path view dari kodemu
-         return view('inspektur.inspeksi.lembar-kerja.index', compact('ponds'));
-     }
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
+
+        $query = Pond::whereHas('inspections', function ($query) {
+                    // Hanya tambak yang memiliki inspeksi berstatus 'approved'
+                    $query->where('status', 'approved');
+                 })
+                 // Eager Load relasi
+                 ->with('farmer')
+                 ->withCount(['inspections' => function ($query) {
+                     $query->where('status', 'approved');
+                 }]);
+
+        // 2. Terapkan filter pencarian jika ada
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                // Mencari berdasarkan kode atau nama tambak
+                $q->where('code', 'like', "%{$search}%")
+                  ->orWhere('name_of_farm', 'like', "%{$search}%");
+
+                // Opsional: Mencari berdasarkan nama petani (jika relasi farmer sudah di-load)
+                $q->orWhereHas('farmer', function ($qFarmer) use ($search) {
+                    $qFarmer->where('name_of_farmer', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        // 3. Panggil paginate
+        $ponds = $query->paginate($perPage);
+
+        // Menggunakan path view dari kodemu
+        return view('inspektur.inspeksi.lembar-kerja.index', compact('ponds'));
+    }
 
     /**
      * Menampilkan riwayat semua inspeksi untuk SATU tambak.
      */
-    public function show(Pond $pond)
+    // LembarKerjaInspeksiController.php
+
+    public function show(Pond $pond, Request $request)
     {
-        // Ambil semua inspeksi yang 'approved' untuk tambak ini, urutkan dari terbaru
-        $inspections = $pond->inspections()
+        // 1. Ambil nilai per_page dari request, default-nya 10 (biasanya riwayat per item tidak sebanyak daftar utama)
+        $perPage = $request->get('per_page', 10);
+
+        if (!in_array($perPage, [5, 10, 20, 50])) {
+            $perPage = 10;
+        }
+
+        $query = $pond->inspections()
             ->where('status', 'approved')
-
-            // PERBAIKAN: Optimalkan relasi, hanya ambil ID dan Nama inspektur
-            // (Asumsi kolom nama adalah 'name', sesuaikan jika perlu)
             ->with('inspector:id,nama')
-
-            ->latest() // Urutkan dari yang terbaru (order by created_at desc)
-
-            // =================================================================
-            // PERBAIKAN UTAMA: 'Out of sort memory'
-            // Kita hanya memilih kolom yang diperlukan, bukan 'select *'.
-            // Ini akan membuat query jauh lebih ringan dan cepat.
-            // Pastikan Anda menyertakan 'inspector_id' (foreign key untuk relasi).
+            ->latest()
             ->select(
                 'id',
                 'kode_inspeksi',
                 'created_at',
                 'path_pdf',
-                'pond_id', // Diperlukan oleh relasi
-                'user_id' // PERBAIKAN: Ganti 'inspector_id' menjadi 'user_id' (foreign key untuk relasi inspector)
-            )
-            // =================================================================
+                'pond_id',
+                'user_id'
+            );
 
-            ->get();
+        // 2. Terapkan filter pencarian kode inspeksi jika ada
+        if ($search = $request->query('search')) {
+            $query->where('kode_inspeksi', 'like', "%{$search}%");
+        }
+
+        // 3. Panggil paginate
+        $inspections = $query->paginate($perPage);
 
         // Menggunakan path view dari kodemu
         return view('inspektur.inspeksi.lembar-kerja.show', compact('pond', 'inspections'));

@@ -14,12 +14,19 @@ use Illuminate\Support\Facades\Storage;
 
 class HarvestMonitorController extends Controller
 {
-    public function indexPonds()
+    public function indexPonds(Request $request)
     {
         // Menampilkan daftar semua tambak.
+        $perPage = $request->get('per_page', 20);
+
+    // Pastikan nilai perPage adalah salah satu nilai yang diizinkan untuk keamanan
+        if (!in_array($perPage, [10, 25, 50, 100])) {
+            $perPage = 20;
+        }
+
         $ponds = Pond::where('farm_status', 'active')
                      ->with(['latestInspection', 'farmer'])
-                     ->paginate(25);
+                     ->paginate($perPage);
 
         return view('inspektur.monitoring-panen.index', compact('ponds'));
     }
@@ -85,12 +92,18 @@ class HarvestMonitorController extends Controller
     // =================================================================
     // TAHAP 2: Approval oleh Manajer (Langkah 11)
     //=================================================================
-     public function indexApproval()
+     public function indexApproval(Request $request)
     {
+        $perPage = $request->get('per_page', 20);
+
+        // Pastikan nilai perPage adalah salah satu nilai yang diizinkan untuk keamanan
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
         $pendingHarvests = HarvestMonitor::where('status', 'pending_approval')
                                          ->with(['pond.farmer', 'pond.village'])
                                          ->latest()
-                                         ->get();
+                                         ->paginate($perPage);
 
         return view('inspektur.monitoring-panen.approval.index_approval', compact('pendingHarvests'));
     }
@@ -208,23 +221,36 @@ class HarvestMonitorController extends Controller
     // =================================================================
     // TAHAP 3: Input Hasil Panen Akhir (Langkah 12 - Online)
     // =================================================================
-    public function indexInput()
+    public function indexInput(Request $request)
     {
+        $perPage = $request->get('per_page', 20);
+
+        // Pastikan nilai perPage adalah salah satu nilai yang diizinkan untuk keamanan
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
         $approvedHarvests = HarvestMonitor::where('status', 'approved')
                                          ->with(['pond.farmer'])
                                          ->latest('approved_at')
-                                         ->get();
+                                         ->paginate($perPage);
 
         return view('inspektur.monitoring-panen.index_input', compact('approvedHarvests'));
     }
 
     // --- [BARU] INDEX INPUT V2 ---
-    public function indexInputBatchV2()
+    public function indexInputBatchV2(Request $request)
     {
-        $approvedHarvests = HarvestMonitor::whereIn('status', ['approved', 'harvested'])
+        $perPage = $request->get('per_page', 20);
+
+        // Pastikan nilai perPage adalah salah satu nilai yang diizinkan untuk keamanan
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
+
+        $approvedHarvests = HarvestMonitor::whereIn('status', ['approved'])
                                          ->with(['pond.farmer'])
                                          ->latest('approved_at')
-                                         ->get();
+                                         ->paginate($perPage);
 
         return view('inspektur.monitoring-panen.index_input_batch_v2', compact('approvedHarvests'));
     }
@@ -593,8 +619,15 @@ class HarvestMonitorController extends Controller
     // =================================================================
     // TAHAP 4: Master Data Panen Selesai (Langkah 13)
     // =================================================================
-     public function indexMaster()
+     public function indexMaster(Request $request)
     {
+        $perPage = $request->get('per_page', 20);
+
+
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
+
         $completedHarvests = HarvestMonitor::where('status', 'harvested')
                                            ->with([
                                                'pond.farmer',
@@ -604,7 +637,7 @@ class HarvestMonitorController extends Controller
                                                'inputter'
                                            ])
                                            ->latest('harvest_date')
-                                           ->get();
+                                           ->paginate($perPage);
 
         return view('inspektur.monitoring-panen.master.index', compact('completedHarvests'));
     }

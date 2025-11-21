@@ -85,7 +85,7 @@
                         </td>
                         <td style="width: 33%;">
                             <label class="form-label small fw-bold">Reg</label>
-                            <input type="text" class="form-control form-control-sm bg-light" value="{{ $harvest->pond->registration->reg_code ?? '-' }}" readonly>
+                            <input type="text" class="form-control form-control-sm bg-light" value="{{ $harvest->pond->registration->reg ?? '-' }}" readonly>
                         </td>
                         <td style="width: 34%;">
                             <label class="form-label small fw-bold">Kode</label>

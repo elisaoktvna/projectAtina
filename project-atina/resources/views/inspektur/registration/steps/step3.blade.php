@@ -110,7 +110,7 @@
                         <td style="width: 30%;"><label class="form-label">Desa</label><input type="text"
                                 class="form-control" name="desa" readonly></td>
                     </tr>
-                    
+
                     <tr>
                         <td colspan="3">
                             <label class="form-label">Nama, sejak kapan, dan kemampuan baca tulis dari:</label>
@@ -256,7 +256,8 @@
                         <td colspan="3">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Benih</label>
+                                    <label class="form-label">Benih</label> <br>
+                                    <label class="form-label">Nama supplier yang sering dipakai: </label> <br>
                                     <label class="form-label mt-1">a) Hatchery PL</label><input type="text"
                                         class="form-control" name="hatchery_pl">
                                     <label class="form-label mt-1">b) Gelondongan</label><input type="text"

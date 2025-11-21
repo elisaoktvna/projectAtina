@@ -45,7 +45,7 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label fw-semibold">Reg. Anggota</label>
-                        <input type="text" class="form-control bg-white" value="{{ $pond->registration->reg_code ?? '-' }}" readonly>
+                        <input type="text" class="form-control bg-white" value="{{ $pond->registration->reg ?? '-' }}" readonly>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Desa / Kecamatan</label>

@@ -7,9 +7,38 @@ use Illuminate\Http\Request;
 
 class PercobaanController extends Controller
 {
-    public function index()
+    // PondController.php
+
+    public function index(Request $request)
     {
-        $ponds = Pond::latest()->get(); // Ambil semua data tambak
+        // 1. Ambil nilai per_page dari request, default-nya 20
+        $perPage = $request->get('per_page', 20);
+
+        if (!in_array($perPage, [10, 20, 50, 100])) {
+            $perPage = 20;
+        }
+
+        $query = Pond::latest();
+
+        // 2. Tambahkan filter verifikasi (Asumsi: registration_status = 'approved')
+        // Sesuaikan nama kolom status jika berbeda di database Anda.
+        $query->whereHas('registration', function ($q) {
+            $q->where('status', 'approved');
+        });
+
+        // 3. Terapkan filter pencarian jika ada
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                // Mencari berdasarkan kode atau nama tambak
+                $q->where('code', 'like', "%{$search}%")
+                ->orWhere('name_of_farm', 'like', "%{$search}%");
+            });
+        }
+
+        // 4. Panggil paginate
+        $ponds = $query->paginate($perPage);
+
+        // Menggunakan path view dari kodemu
         return view('inspektur.ponds.index', compact('ponds'));
     }
 
