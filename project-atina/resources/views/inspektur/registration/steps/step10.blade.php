@@ -1368,7 +1368,7 @@
                     <input class="form-check-input" type="checkbox" id="setuju_checkbox" name="status_persetujuan"
                         value="setuju" required disabled>
                     <label class="form-check-label fw-bold" for="setuju_checkbox">
-                        Saya telah membaca dan menyetujui SEMUA 7 LEMBAR kesepakatan di atas.
+                        Saya telah membaca dan menyetujui SEMUA kesepakatan di atas.
                     </label>
                     <small id="agreementWarning" class="form-text text-danger d-block mt-1">
                         *Harap baca semua lembar (klik semua tab sampai "Lembar 7") untuk mengaktifkan kotak persetujuan

@@ -103,7 +103,7 @@
             <li>
               <a class="dropdown-item d-flex align-items-center" href="{{ route('profile.show') }}">
                 <i class="bi bi-person"></i>
-                <span>My Profile</span>
+                <span>Profil Saya</span>
               </a>
             </li>
             <li><hr class="dropdown-divider"></li>
@@ -112,7 +112,7 @@
               <a class="dropdown-item d-flex align-items-center" href="#"
                  data-bs-toggle="modal" data-bs-target="#supportModal">
                 <i class="bi bi-envelope"></i>
-                <span>Contact Support</span>
+                <span>Kontak Pendukung</span>
               </a>
             </li>
             <li><hr class="dropdown-divider"></li>
@@ -121,7 +121,7 @@
                 @csrf
                 <button type="submit" class="dropdown-item d-flex align-items-center">
                   <i class="bi bi-box-arrow-right"></i>
-                  <span>Sign Out</span>
+                  <span>Keluar</span>
                 </button>
               </form>
             </li>
