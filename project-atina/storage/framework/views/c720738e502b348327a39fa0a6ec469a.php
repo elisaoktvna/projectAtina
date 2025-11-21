@@ -5,7 +5,6 @@
             font-size: 11px;
             line-height: 1.25;
             color: #000;
-            margin-top: 25px;
         }
 
         table {
@@ -47,23 +46,42 @@
         .header-table td {
             border: none;
         }
+        .header-table td {
+        border: 1px solid black; /* Pastikan border muncul */
+        padding: 4px;
+        }
+        .header-table {
+            margin-top: 0; /* Pastikan margin 0 */
+        }
 
         .title {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
             text-align: center;
             line-height: 1.3;
         }
 
-         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; margin-bottom: -30px; }
-    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
-    .footer-bottom td { border: 1px solid #000; padding: 3px; }
-    .page-sheet {
+        .footer-bottom { position: fixed; bottom: 0; left: 0; right: 0; margin-bottom: 0; }
+        .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; margin-top: 0; }
+        .footer-bottom td { border: 1px solid #000; padding: 3px; }
+        .page-sheet {
+            page-break-after: always;
+            padding-bottom: 35px;
+        }
+
+        /* Pastikan setiap halaman (kecuali kesepakatan1-pdf) dimulai di halaman baru */
+        .start-new-page {
+        page-break-before: always;
+        padding-bottom: 35px; /* Sesuai dengan padding-bottom yang sudah ada di .page-sheet */
+        }
+        .page-sheet {
         page-break-after: always;
-    }
+        padding-bottom: 35px;
+        }
+
     </style>
 
-<div class="page-sheet">
+<div class="page-sheet start-new-page">
     <table class="header-table" style="border:1px solid black; border-collapse:collapse; width:100%; margin-bottom:6px;">
     <tr>
         <td style="width:18%; text-align:center; vertical-align:middle; border:1px solid black;">

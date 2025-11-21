@@ -3,22 +3,24 @@
             body {
             font-family: DejaVu Sans, sans-serif;
             font-size: 12px;
-
         }
 
         .bordered {
-            margin-top: -100px;
+            margin-top: 10px;
             margin-bottom: 10px;
+            border-collapse: collapse;
         }
         .bordered th,
-    .bordered td {
-        border: 1px solid #000;
-        padding: 4px;
-    }
+        .bordered td {
+            border: 1px solid #000;
+            padding: 4px;
+            vertical-align: middle;
+        }
 
         h2 {
             text-align: center;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
@@ -30,6 +32,7 @@
             border: 1px solid black;
             padding: 6px;
             font-size: 12px;
+            vertical-align: top;
         }
 
         thead td {
@@ -37,13 +40,14 @@
             font-weight: bold;
             text-align: center;
         }
-         .footer-bottom { position: fixed; bottom: 10mm; left: 0; right: 0; margin-bottom: -30px; }
-    .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; }
-    .footer-bottom td { border: 1px solid #000; padding: 3px; }
+         .footer-bottom { position: fixed; bottom: 0; left: 0; right: 0; margin-bottom: -30px; }
+        .footer-bottom table { width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 10px; margin-top: 0; }
+        .footer-bottom td { border: 1px solid #000; padding: 3px; }
 
-    .page-sheet {
-        page-break-after: always;
-    }
+        .page-sheet {
+            page-break-after: always;
+            padding-bottom: 35px;
+        }
     </style>
 
     <div class="page-sheet">
