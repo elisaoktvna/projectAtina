@@ -1,5 +1,3 @@
-// File: vite.config.js (KODE LENGKAP & FINAL v5)
-
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -34,6 +32,19 @@ export default defineConfig({
                 globPatterns: [], // Kita tidak pakai pre-cache global
 
                 runtimeCaching: [
+
+                    // --- ▼▼ INI TAMBAHANNYA ▼▼ ---
+                    // ATURAN 5: (BARU) Cache untuk User-Generated Content (Foto Profil di /storage)
+                    {
+                        urlPattern: ({ url }) => url.pathname.startsWith('/storage/'),
+                        handler: 'StaleWhileRevalidate',
+                        options: {
+                            cacheName: 'user-storage-cache',
+                            expiration: { maxAgeSeconds: 60 * 60 * 24 * 30 } // 30 hari
+                        },
+                    },
+                    // --- ▲▲ AKHIR TAMBAHAN ▲▲ ---
+
                     // ATURAN 1: Aset Lokal (CSS, JS, Font dari /build atau /assets)
                     {
                         urlPattern: ({ url }) => {
@@ -63,10 +74,7 @@ export default defineConfig({
                         },
                     },
 
-                    // --- ▼▼ INI PERBAIKAN MASALAH ROLE MENU ▼▼ ---
-
                     // ATURAN 3: Form Offline (Registrasi & Inspeksi)
-                    // Kita pakai StaleWhileRevalidate agar loading form offline instan.
                     {
                         urlPattern: ({ url, request }) =>
                             (request.destination === 'document' ||
@@ -77,12 +85,11 @@ export default defineConfig({
                         options: {
                             cacheName: 'offline-forms-cache',
                             expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 }, // 7 hari
-                            matchOptions: { ignoreSearch: true } // Anggap /reg/step1?reg=PRELOAD sama
+                            matchOptions: { ignoreSearch: true }
                         },
                     },
 
                     // ATURAN 4: Halaman Dinamis Lainnya (Dashboard, List, dll)
-                    // Kita WAJIB pakai NetworkFirst untuk dapat menu/role terbaru.
                     {
                         urlPattern: ({ url, request }) =>
                             (request.destination === 'document' ||
@@ -97,8 +104,6 @@ export default defineConfig({
                             matchOptions: { ignoreSearch: true }
                         },
                     },
-
-                    // --- ▲▲ PERBAIKAN SELESAI ▲▲ ---
                 ]
             }
         })

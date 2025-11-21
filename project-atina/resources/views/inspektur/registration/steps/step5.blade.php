@@ -62,7 +62,7 @@
                 {{-- spesies lain --}}
                 <div class="mt-4">
                     <strong>● Tebar Benih: Spesies Lainnya</strong>
-                    <span class="text-muted">(Nila, Lele, dll. yang sudah ditebar dan rencana)</span>
+                    <span class="text-muted">(Werus, Udang Putih, Resekan, Dll)</span>
                     <div class="table-responsive">
                         <table class="table table-bordered mt-2">
                             <thead>
@@ -205,7 +205,7 @@
     <template id="tebar_spesies_lainnya-template">
         <tr>
             <td><input type="date" class="form-control" data-name="tanggal"></td>
-            <td><input type="text" class="form-control" data-name="spesies" placeholder="Cth: Nila"></td>
+            <td><input type="text" class="form-control" data-name="spesies" placeholder="Cth: Werus"></td>
             <td><input type="number" class="form-control" data-name="jumlah_tebar"></td>
             <td><input type="text" class="form-control" data-name="kedokan"></td>
             <td><input type="text" class="form-control" data-name="beli_dari"></td>

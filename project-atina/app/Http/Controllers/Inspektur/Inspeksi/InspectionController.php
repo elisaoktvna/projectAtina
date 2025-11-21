@@ -49,16 +49,17 @@ class InspectionController extends Controller
      * Mengambil detail data tambak berdasarkan 'code' (dari tabel ponds)
      * ATAU 'reg' (dari tabel registrations).
      */
-        public function getPondDetails(Request $request)
+     public function getPondDetails(Request $request)
     {
         $request->validate(['identifier' => 'required|string']);
         $identifier = $request->input('identifier');
 
-        // 1. Cari data tambak (Pond) utama, sama seperti kodemu sebelumnya
+        // 1. Cari data tambak (Pond) utama
         $pond = Pond::with([
             'farmer',
             'subdistrict',
-            'registration', // Pastikan relasi ini ada di Model Pond: public function registration() { return $this->hasOne(Registration::class); }
+            'village',
+            'registration',
             'latestShrimpSeedSpread',
             'latestMilkfishSeedSpread',
             'latestOtherSpeciesSeedSpread'
@@ -71,186 +72,197 @@ class InspectionController extends Controller
         })
         ->first();
 
-        // Pindahkan pengecekan ke atas (fail-fast)
         if (!$pond) {
             return response()->json(['success' => false, 'message' => 'Data tambak tidak ditemukan.'], 404);
         }
 
         // ========================================================
-        // MULAI LOGIKA BARU
+        // MULAI LOGIKA PENGAMBILAN DATA DINAMIS
         // ========================================================
 
         // 2. Cek Riwayat Inspeksi Terakhir yang Approved
-        //    Pastikan model Inspection di-import: use App\Models\Inspection;
         $lastApprovedInspection = Inspection::where('pond_id', $pond->id)
                                             ->where('status', 'approved')
-                                            ->latest('tanggal_kunjungan') // atau 'created_at'
+                                            ->latest('tanggal_kunjungan')
                                             ->first();
 
-        $dynamicData = []; // Ini akan menampung data yang dinamis
+        $dynamicData = []; // Ini akan menampung data yang dinamis/draft
+        $pondData = $pond->toArray(); // Ubah ke array agar mudah dimodifikasi
+
+        // Helper function untuk konversi keterangan (bisa string atau array)
+        $formatKeterangan = function($keterangan) {
+            if (is_array($keterangan)) return $keterangan;
+            if (is_string($keterangan)) return array_map('trim', explode(',', $keterangan));
+            return [];
+        };
 
         if ($lastApprovedInspection) {
             // ========================================================
-            // 3. JIKA ADA (Inspeksi Berulang)
+            // 3. JIKA ADA (Inspeksi Berulang): Ambil dari Draft Inspeksi
             // ========================================================
 
-            // ASUMSI: Model Inspection-mu punya cast JSON untuk 'full_form_data'
-            // protected $casts = ['full_form_data' => 'array'];
             $draft = $lastApprovedInspection->full_form_data;
+            // AMBIL JUGA DRAFT REGISTRASI SEBAGAI FALLBACK
+            $registrationDraft = $pond->registration->draft_data ?? [];
 
-            // ========================================================
-            // TAMBAHKAN DD DI SINI JIKA MENGUJI INSPEKSI BERULANG
-            // (Hapus '//' di baris bawah ini jika kamu menguji skenario ini)
-            // dd('Dari Inspeksi Terakhir:', $draft);
-            // ========================================================
+            // Data Lahan (Section 3) - Cek draft inspeksi DULU, lalu fallback ke draft registrasi
+            $dynamicData['number_of_plots'] = $draft['jumlah_petakan'] ?? $registrationDraft['jumlah_kedokan'] ?? null;
+            $dynamicData['total_area'] = $draft['total_luas'] ?? $registrationDraft['total_luas'] ?? null;
+            $dynamicData['effective_area'] = $draft['luas_efektif'] ?? $registrationDraft['luas_efektif'] ?? null;
+            $dynamicData['petakan_pembagi'] = $draft['petakan_pembagi'] ?? $registrationDraft['jumlah_jalon'] ?? null;
+            $dynamicData['land_legality'] = $draft['legalitas_lahan'] ?? $registrationDraft['status_tanah'] ?? null;
+            $dynamicData['legality_of_farm'] = $draft['status_lahan'] ?? $registrationDraft['status_kepemilikan'] ?? null;
+            $dynamicData['jenis_ijin'] = $draft['jenis_ijin'] ?? null; // Field dari draft
+            $dynamicData['pelanggaran'] = $draft['pelanggaran'] ?? null; // Field dari draft
 
-            // Ambil data dari draft inspeksi sebelumnya
-            // 'jumlah_petakan' adalah key langsung di 'full_form_data'
-            $dynamicData['number_of_plots'] = $draft['jumlah_petakan'] ?? null;
-            $dynamicData['total_area'] = $draft['total_luas'] ?? null;
-            $dynamicData['effective_area'] = $draft['luas_efektif'] ?? null;
-            $dynamicData['start_of_cultivation_owner'] = $draft['awal_budidaya_pemilik'] ?? null;
-            $dynamicData['start_of_cultivation_assistant'] = $draft['awal_budidaya_asisten'] ?? null;
-            $dynamicData['start_of_cultivation_caretaker'] = $draft['awal_budidaya_penjaga'] ?? null;
+            // Data Operasional (Section 2 - Petani/Pengelola/Penjaga) - Cek draft inspeksi DULU, lalu fallback ke draft registrasi
+            $dynamicData['name_of_farmer'] = $draft['name_of_farmer'] ?? $registrationDraft['nama_petani'] ?? null;
+            $dynamicData['start_of_cultivation_owner'] = $draft['awal_budidaya_pemilik'] ?? $registrationDraft['sejak_petani'] ?? null;
+            $dynamicData['literacy_owner'] = $draft['baca_tulis_pemilik'] ?? $registrationDraft['kemampuan_petani'] ?? null;
 
-            // ================= TAMBAHKAN INI (Inspeksi Berulang) =================
-            $dynamicData['literacy_owner'] = $draft['baca_tulis_pemilik'] ?? null;
-            $dynamicData['literacy_assistant'] = $draft['baca_tulis_asisten'] ?? null;
-            $dynamicData['literacy_caretaker'] = $draft['baca_tulis_penjaga'] ?? null;
-            $dynamicData['petakan_pembagi'] = $draft['petakan_pembagi'] ?? null;
-            $dynamicData['land_legality'] = $draft['legalitas_lahan'] ?? null; // Textarea
-            $dynamicData['legality_of_farm'] = $draft['status_lahan'] ?? null; // Radio
-            // =====================================================================
+            $dynamicData['assistant_of_farmer'] = $draft['assistant_of_farmer'] ?? $registrationDraft['nama_anemer'] ?? null;
+            $dynamicData['start_of_cultivation_assistant'] = $draft['awal_budidaya_asisten'] ?? $registrationDraft['sejak_anemer'] ?? null;
+            $dynamicData['literacy_assistant'] = $draft['baca_tulis_asisten'] ?? $registrationDraft['kemampuan_anemer'] ?? null;
+
+            $dynamicData['name_of_caretaker'] = $draft['name_of_caretaker'] ?? $registrationDraft['nama_pendega'] ?? null;
+            $dynamicData['start_of_cultivation_caretaker'] = $draft['awal_budidaya_penjaga'] ?? $registrationDraft['sejak_pendega'] ?? null;
+            $dynamicData['literacy_caretaker'] = $draft['baca_tulis_penjaga'] ?? $registrationDraft['kemampuan_pendega'] ?? null;
+
+            // Memastikan 'keterangan' menjadi array untuk riwayat dari $pondData (tetap)
+            if (isset($pondData['latest_shrimp_seed_spread'])) {
+                $keterangan = $pondData['latest_shrimp_seed_spread']['keterangan'] ?? [];
+                $pondData['latest_shrimp_seed_spread']['keterangan_array'] = $formatKeterangan($keterangan);
+            }
+            if (isset($pondData['latest_milkfish_seed_spread'])) {
+                $keterangan = $pondData['latest_milkfish_seed_spread']['keterangan'] ?? [];
+                $pondData['latest_milkfish_seed_spread']['keterangan_array'] = $formatKeterangan($keterangan);
+            }
+            if (isset($pondData['latest_other_species_seed_spread'])) {
+                $keterangan = $pondData['latest_other_species_seed_spread']['keterangan'] ?? [];
+                $pondData['latest_other_species_seed_spread']['keterangan_array'] = $formatKeterangan($keterangan);
+            }
+
 
         } else {
             // ========================================================
-            // 4. JIKA TIDAK ADA (Inspeksi Pertama)
+            // 4. JIKA TIDAK ADA (Inspeksi Pertama): Ambil dari Draft Registrasi
             // ========================================================
 
-            // Ambil dari data registrasi yang sudah di-load
             $registration = $pond->registration;
 
-            // ASUMSI: Model Registration-mu punya kolom 'draft_data' dengan cast JSON
-            // protected $casts = ['draft_data' => 'array'];
-            // ASUMSI: Strukturnya memiliki 'step_X_data'
             if ($registration && $registration->draft_data) {
+                // Ambil data dari draft registrasi
                 $draft = $registration->draft_data;
 
-                // ========================================================
-                // !! dd() SUDAH DIHAPUS/DI-NONAKTIFKAN !!
-                // ========================================================
-                // dd('Dari Registrasi Awal:', $draft);
-                // ========================================================
-
-                // Ambil data dari draft registrasi
-                // ================= PERUBAHAN TOTAL DI SINI =================
-                // Sesuaikan path/key berdasarkan output dd()
-
-                // Path lama (salah): $draft['step_3_data']['jumlah_petakan']
-                // Path baru (sesuai dd): $draft['jumlah_kedokan']
+                // Data Lahan (Section 3)
                 $dynamicData['number_of_plots'] = $draft['jumlah_kedokan'] ?? null;
-
-                // Path lama (salah): $draft['step_3_data']['total_luas']
-                // Path baru (sesuai dd): $draft['total_luas']
                 $dynamicData['total_area'] = $draft['total_luas'] ?? null;
-
-                // Path lama (salah): $draft['step_3_data']['luas_efektif']
-                // Path baru (sesuai dd): $draft['luas_efektif']
                 $dynamicData['effective_area'] = $draft['luas_efektif'] ?? null;
+                $dynamicData['petakan_pembagi'] = $draft['jumlah_jalon'] ?? null;
+                $dynamicData['land_legality'] = $draft['status_tanah'] ?? null;
+                $dynamicData['legality_of_farm'] = $draft['status_kepemilikan'] ?? null;
 
-                // Path lama (salah): $draft['step_2_data']['awal_budidaya_pemilik']
-                // Path baru (sesuai dd): $draft['sejak_petani']
+                // Data Operasional (Section 2 - Petani/Pengelola/Penjaga)
+                $dynamicData['name_of_farmer'] = $draft['nama_petani'] ?? null;
                 $dynamicData['start_of_cultivation_owner'] = $draft['sejak_petani'] ?? null;
-
-                // Path lama (salah): $draft['step_2_data']['awal_budidaya_asisten']
-                // Path baru (sesuai dd): $draft['sejak_pendega']
-                $dynamicData['start_of_cultivation_assistant'] = $draft['sejak_pendega'] ?? null;
-
-                // Path lama (salah): $draft['step_2_data']['awal_budidaya_penjaga']
-                // Path baru (sesuai dd): $draft['tgl_penjaga']
-                $dynamicData['start_of_cultivation_caretaker'] = $draft['tgl_penjaga'] ?? null;
-
-                // ================= TAMBAHKAN INI (Inspeksi Pertama) =================
                 $dynamicData['literacy_owner'] = $draft['kemampuan_petani'] ?? null;
-                $dynamicData['literacy_assistant'] = $draft['kemampuan_pendega'] ?? null;
-                $dynamicData['literacy_caretaker'] = null; // Key 'kemampuan_penjaga' tidak ada di dd()
-                $dynamicData['petakan_pembagi'] = $draft['luas_petak_pembagi'] ?? null;
-                $dynamicData['land_legality'] = $draft['status_tanah'] ?? null; // Textarea
-                $dynamicData['legality_of_farm'] = $draft['status_kepemilikan'] ?? null; // Radio
-                // ======================================================================
+
+                $dynamicData['assistant_of_farmer'] = $draft['nama_anemer'] ?? null;
+                $dynamicData['start_of_cultivation_assistant'] = $draft['sejak_anemer'] ?? null;
+                $dynamicData['literacy_assistant'] = $draft['kemampuan_anemer'] ?? null;
+
+                $dynamicData['name_of_caretaker'] = $draft['nama_pendega'] ?? null;
+                $dynamicData['start_of_cultivation_caretaker'] = $draft['sejak_pendega'] ?? null;
+                $dynamicData['literacy_caretaker'] = $draft['kemampuan_pendega'] ?? null;
+
+                // Membaca data 'Tebar Benih' dari draf registrasi (menggantikan data relasi Pond jika kosong)
+                if (isset($draft['tables']['tebar_windu'][0])) {
+                    $tebarWindu = $draft['tables']['tebar_windu'][0];
+                    $pondData['latest_shrimp_seed_spread'] = [ // Timpa data relasi yang mungkin kosong
+                        'date' => $tebarWindu['tanggal'] ?? null,
+                        'total_release' => $tebarWindu['jumlah_tebar'] ?? null,
+                        'number_of_pond' => $tebarWindu['kedokan'] ?? null,
+                        'name_of_supplier' => $tebarWindu['beli_dari'] ?? null,
+                        'type_of_stock' => ($tebarWindu['tipe_benur'] ?? false) ? 'benur' : (($tebarWindu['tipe_gl'] ?? false) ? 'gl' : null),
+                        'stock_age' => ($tebarWindu['tipe_benur'] ?? false) ? $tebarWindu['umur_benur'] : $tebarWindu['umur_gl'],
+                        'keterangan_array' => $formatKeterangan($tebarWindu['keterangan'] ?? [])
+                    ];
+                }
+                if (isset($draft['tables']['tebar_bandeng'][0])) {
+                    $tebarBandeng = $draft['tables']['tebar_bandeng'][0];
+                    $pondData['latest_milkfish_seed_spread'] = [
+                        'date' => $tebarBandeng['tanggal'] ?? null,
+                        'total_release' => $tebarBandeng['jumlah_tebar'] ?? null,
+                        'number_of_pond' => $tebarBandeng['kedokan'] ?? null,
+                        'source_of_stock' => $tebarBandeng['beli_dari'] ?? null,
+                        'type_of_stock' => $tebarBandeng['tipe'] ?? null,
+                        'keterangan_array' => $formatKeterangan($tebarBandeng['keterangan'] ?? [])
+                    ];
+                }
+                if (isset($draft['tables']['tebar_spesies_lainnya'][0])) {
+                    $tebarLain = $draft['tables']['tebar_spesies_lainnya'][0];
+                    $pondData['latest_other_species_seed_spread'] = [
+                        'date' => $tebarLain['tanggal'] ?? null,
+                        'species' => $tebarLain['spesies'] ?? null,
+                        'total_release' => $tebarLain['jumlah_tebar'] ?? null,
+                        'number_of_pond' => $tebarLain['kedokan'] ?? null,
+                        'source_of_stock' => $tebarLain['beli_dari'] ?? null,
+                        'keterangan_array' => $formatKeterangan($tebarLain['keterangan'] ?? [])
+                    ];
+                }
             }
         }
 
-        // 5. Timpa data master (dari $pond) dengan data dinamis
+        // 5. Timpa data master ($pondData) dengan data dinamis ($dynamicData)
+        // Logika ini yang memastikan semua data Operasional dan Lahan terisi!
 
-        // Ubah $pond menjadi array agar mudah dimodifikasi
-        $pondData = $pond->toArray();
+        // 5.1. Timpa field di level atas (Data Lahan)
+        // Gunakan operator Null Coalescing (??) untuk fallback ke data lama jika data dinamis kosong
+        $pondData['number_of_plots'] = $dynamicData['number_of_plots'] ?? $pondData['number_of_plots'] ?? null;
+        $pondData['total_area'] = $dynamicData['total_area'] ?? $pondData['total_area'] ?? null;
+        $pondData['effective_area'] = $dynamicData['effective_area'] ?? $pondData['effective_area'] ?? null;
+        $pondData['petakan_pembagi'] = $dynamicData['petakan_pembagi'] ?? $pondData['petakan_pembagi'] ?? null;
 
-        // Timpa field di level atas (number_of_plots, total_area, dll)
-        // ================= PERUBAHAN DI SINI =================
-        // Kita ganti 'isset' dengan 'array_key_exists'
-        // Ini memastikan bahwa 'null' dari draft juga akan menimpa data master.
-
-        if (array_key_exists('number_of_plots', $dynamicData)) {
-            $pondData['number_of_plots'] = $dynamicData['number_of_plots'];
-        }
-        if (array_key_exists('total_area', $dynamicData)) {
-            $pondData['total_area'] = $dynamicData['total_area'];
-        }
-        if (array_key_exists('effective_area', $dynamicData)) {
-            $pondData['effective_area'] = $dynamicData['effective_area'];
-        }
-
-        // ================= TAMBAHKAN INI (Bagian Timpa Data) =================
-        if (array_key_exists('petakan_pembagi', $dynamicData)) {
-            // Kita buat key baru di $pondData karena di model Pond mungkin tidak ada
-            $pondData['petakan_pembagi'] = $dynamicData['petakan_pembagi'];
-        }
-        if (array_key_exists('land_legality', $dynamicData)) {
-            $pondData['land_legality'] = $dynamicData['land_legality']; // Untuk Textarea
-        }
-         if (array_key_exists('legality_of_farm', $dynamicData)) {
-            $pondData['legality_of_farm'] = $dynamicData['legality_of_farm']; // Untuk Radio
-        }
-        // =====================================================================
+        // Untuk field yang TIDAK ada di Model Pond (namun ada di form), kita tambahkan/timpa ke root
+        // Ini termasuk data lahan spesifik yang diambil dari draft
+        $pondData['land_legality'] = $dynamicData['land_legality'] ?? $pondData['land_legality'] ?? null;
+        $pondData['legality_of_farm'] = $dynamicData['legality_of_farm'] ?? $pondData['legality_of_farm'] ?? null;
+        $pondData['jenis_ijin'] = $dynamicData['jenis_ijin'] ?? null; // Ambil dari dynamicData saja jika ada
+        $pondData['pelanggaran'] = $dynamicData['pelanggaran'] ?? null; // Ambil dari dynamicData saja jika ada
 
 
-        // Timpa field di dalam relasi 'farmer'
-        if (isset($pondData['farmer'])) { // 'farmer' sendiri boleh pakai isset
-
-            // ================= PERUBAHAN DI SINI =================
-            if (array_key_exists('start_of_cultivation_owner', $dynamicData)) {
-                $pondData['farmer']['start_of_cultivation_owner'] = $dynamicData['start_of_cultivation_owner'];
-            }
-            if (array_key_exists('start_of_cultivation_assistant', $dynamicData)) {
-                $pondData['farmer']['start_of_cultivation_assistant'] = $dynamicData['start_of_cultivation_assistant'];
-            }
-            if (array_key_exists('start_of_cultivation_caretaker', $dynamicData)) {
-                $pondData['farmer']['start_of_cultivation_caretaker'] = $dynamicData['start_of_cultivation_caretaker'];
+        // 5.2. Timpa field di dalam relasi 'farmer' (Data Operasional)
+        if (isset($pondData['farmer'])) {
+            // Pastikan data farmer adalah array (untuk mencegah error toArray)
+            if (!is_array($pondData['farmer'])) {
+                $pondData['farmer'] = $pondData['farmer']->toArray();
             }
 
-            // ================= TAMBAHKAN INI (Bagian Timpa Data Farmer) =================
-            if (array_key_exists('literacy_owner', $dynamicData)) {
-                $pondData['farmer']['literacy_owner'] = $dynamicData['literacy_owner'];
-            }
-            if (array_key_exists('literacy_assistant', $dynamicData)) {
-                $pondData['farmer']['literacy_assistant'] = $dynamicData['literacy_assistant'];
-            }
-            if (array_key_exists('literacy_caretaker', $dynamicData)) {
-                $pondData['farmer']['literacy_caretaker'] = $dynamicData['literacy_caretaker'];
-            }
-            // ============================================================================
+            // Pemilik
+            $pondData['farmer']['name_of_farmer'] = $dynamicData['name_of_farmer'] ?? $pondData['farmer']['name_of_farmer'] ?? null;
+            $pondData['farmer']['start_of_cultivation_owner'] = $dynamicData['start_of_cultivation_owner'] ?? $pondData['farmer']['start_of_cultivation_owner'] ?? null;
+            $pondData['farmer']['literacy_owner'] = $dynamicData['literacy_owner'] ?? $pondData['farmer']['literacy_owner'] ?? null;
 
+            // Asisten
+            $pondData['farmer']['assistant_of_farmer'] = $dynamicData['assistant_of_farmer'] ?? $pondData['farmer']['assistant_of_farmer'] ?? null;
+            $pondData['farmer']['start_of_cultivation_assistant'] = $dynamicData['start_of_cultivation_assistant'] ?? $pondData['farmer']['start_of_cultivation_assistant'] ?? null;
+            $pondData['farmer']['literacy_assistant'] = $dynamicData['literacy_assistant'] ?? $pondData['farmer']['literacy_assistant'] ?? null;
+
+            // Penjaga
+            $pondData['farmer']['name_of_caretaker'] = $dynamicData['name_of_caretaker'] ?? $pondData['farmer']['name_of_caretaker'] ?? null;
+            $pondData['farmer']['start_of_cultivation_caretaker'] = $dynamicData['start_of_cultivation_caretaker'] ?? $pondData['farmer']['start_of_cultivation_caretaker'] ?? null;
+            $pondData['farmer']['literacy_caretaker'] = $dynamicData['literacy_caretaker'] ?? $pondData['farmer']['literacy_caretaker'] ?? null;
         }
 
         // ========================================================
-        // AKHIR LOGIKA BARU
+        // AKHIR LOGIKA PENGAMBILAN DATA
         // ========================================================
 
         // 6. Kirim data yang sudah dimodifikasi
         return response()->json(['success' => true, 'data' => $pondData]);
     }
 
+    
     public function store(Request $request)
     {
         // 1. Validasi data yang masuk

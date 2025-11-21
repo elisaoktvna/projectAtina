@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Inspektur\MonitoringPanen;
 
+use Carbon\Carbon;
 use App\Models\Pond;
 use Illuminate\Http\Request;
 use App\Models\HarvestMonitor;
@@ -83,7 +84,7 @@ class HarvestMonitorController extends Controller
 
     // =================================================================
     // TAHAP 2: Approval oleh Manajer (Langkah 11)
-    // =================================================================
+    //=================================================================
      public function indexApproval()
     {
         $pendingHarvests = HarvestMonitor::where('status', 'pending_approval')
@@ -98,7 +99,7 @@ class HarvestMonitorController extends Controller
     {
         if ($harvest->status !== 'pending_approval') {
              return redirect()->route('harvest.approval.index')
-                             ->with('error', 'Data panen ini sudah diproses.');
+                              ->with('error', 'Data panen ini sudah diproses.');
         }
 
         return view('inspektur.monitoring-panen.approval.show_approval', compact('harvest'));
@@ -108,7 +109,7 @@ class HarvestMonitorController extends Controller
     {
         if ($harvest->status !== 'pending_approval') {
              return redirect()->route('harvest.approval.index')
-                             ->with('error', 'Data panen ini sudah diproses sebelumnya.');
+                              ->with('error', 'Data panen ini sudah diproses sebelumnya.');
         }
 
         $validated = $request->validate([
@@ -140,26 +141,18 @@ class HarvestMonitorController extends Controller
             $formData = [
                 'nomor_panen' => $harvest->statement_answers['nomor_panen'] ?? '-',
                 'nama_tambak' => $harvest->pond->name_of_farm ?? '-',
-                // Coba beberapa kemungkinan field untuk reg_code/reg
                 'reg' => $harvest->pond->registration->reg_code ?? $harvest->pond->registration->reg ?? '-',
                 'kode' => $harvest->pond->code ?? '-',
                 'kecamatan' => $harvest->pond->subdistrict->subdistrict_name ?? '-',
                 'desa' => $harvest->pond->village->village_name ?? '-',
                 'petani' => $harvest->pond->farmer->name_of_farmer ?? '-',
-                // Coba beberapa kemungkinan untuk kode petani
                 'kode_petani' => $harvest->pond->farmer->farmer_code ?? $harvest->pond->farmer->code ?? '-',
-
-                // --- PERBAIKAN LOGIKA PENGAMBILAN NAMA ---
-                // Coba ambil assistant_name dari registration dulu, kalau null coba dari farmer
                 'ass_petani' => $harvest->pond->registration->assistant_name
-                                ?? $harvest->pond->farmer->assistant_name
-                                ?? '-',
-                // Coba ambil guard_name dari pond dulu, kalau null coba dari farmer (caretaker)
+                                     ?? $harvest->pond->farmer->assistant_name
+                                     ?? '-',
                 'penjaga_tambak' => $harvest->pond->guard_name
-                                    ?? $harvest->pond->farmer->name_of_caretaker
-                                    ?? '-',
-                // -----------------------------------------
-
+                                         ?? $harvest->pond->farmer->name_of_caretaker
+                                         ?? '-',
                 'nama_petani' => $harvest->farmer_name_signature ?? '-',
                 'tempat' => $harvest->pond->village->village_name ?? 'Indonesia',
                 'tgl_inspeksi' => $harvest->created_at->format('d F Y'),
@@ -169,7 +162,6 @@ class HarvestMonitorController extends Controller
             ];
 
             // --- PERBAIKAN LOOPING JAWABAN ---
-            // Paksa loop 1-24 agar semua key q1-q24 ada isinya (minimal 'tidak')
             for ($i = 1; $i <= count($pertanyaan); $i++) {
                 $formData['q' . $i] = $jawabanDB[$i] ?? 'tidak';
             }
@@ -181,6 +173,7 @@ class HarvestMonitorController extends Controller
                 'ttd_petani' => $harvest->farmer_signature_path,
                 'ttd_inspektur' => $harvest->inspector_signature_path,
                 'ttd_manajer' => $validated['manager_signature_path'],
+                'instruksi_code' => 'INS.1.F.11.01', // Tambahkan instruksi_code
             ];
 
             // --- GENERATE & SIMPAN PDF ---
@@ -218,18 +211,29 @@ class HarvestMonitorController extends Controller
     public function indexInput()
     {
         $approvedHarvests = HarvestMonitor::where('status', 'approved')
-                                          ->with(['pond.farmer'])
-                                          ->latest('approved_at')
-                                          ->get();
+                                         ->with(['pond.farmer'])
+                                         ->latest('approved_at')
+                                         ->get();
 
         return view('inspektur.monitoring-panen.index_input', compact('approvedHarvests'));
+    }
+
+    // --- [BARU] INDEX INPUT V2 ---
+    public function indexInputBatchV2()
+    {
+        $approvedHarvests = HarvestMonitor::whereIn('status', ['approved', 'harvested'])
+                                         ->with(['pond.farmer'])
+                                         ->latest('approved_at')
+                                         ->get();
+
+        return view('inspektur.monitoring-panen.index_input_batch_v2', compact('approvedHarvests'));
     }
 
     public function editInput(HarvestMonitor $harvest)
     {
         if ($harvest->status !== 'approved') {
              return redirect()->route('harvest.input.index')
-                             ->with('error', 'Data panen ini tidak dalam status siap input.');
+                              ->with('error', 'Data panen ini tidak dalam status siap input.');
         }
 
         return view('inspektur.monitoring-panen.edit_input', compact('harvest'));
@@ -272,6 +276,321 @@ class HarvestMonitorController extends Controller
     }
 
     // =================================================================
+    // TAHAP 3.1: HELPER UNTUK TANDA TANGAN DAN DATA PDF
+    // =================================================================
+
+    /**
+     * Menyimpan gambar Base64 TTD ke storage.
+     */
+    private function saveBase64Signature($base64Image, $prefix)
+    {
+        if (empty($base64Image) || strpos($base64Image, 'data:') !== 0) {
+            return null;
+        }
+
+        try {
+            $data = substr($base64Image, strpos($base64Image, ',') + 1);
+            $data = base64_decode($data);
+
+            $filename = $prefix . '-' . time() . '-' . uniqid() . '.png';
+            $directory = 'monitoring_signatures';
+
+            if (!Storage::disk('public')->exists($directory)) {
+                Storage::disk('public')->makeDirectory($directory);
+            }
+
+            Storage::disk('public')->put($directory . '/' . $filename, $data);
+
+            return $directory . '/' . $filename;
+
+        } catch (\Exception $e) {
+            Log::error('Failed to save signature: ' . $e->getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * Mempersiapkan data untuk view PDF Monitoring Report.
+     */
+    private function prepareMonitoringPdfData(HarvestMonitor $harvest)
+    {
+        // PENTING: Memuat semua relasi yang diperlukan secara eksplisit
+        $harvest->load(['pond.farmer', 'pond.village', 'pond.subdistrict', 'pond.registration', 'inputter']);
+
+        // Prioritaskan pengambilan data dari kolom baru (batch_harvest_data)
+        $monitoring = $harvest->batch_harvest_data ?? $harvest->monitoring_data ?? [];
+
+        // Normalisasi: pastikan $monitoring adalah array asosiatif (bisa datang sebagai object/stdClass)
+        if (!is_array($monitoring)) {
+            if (is_object($monitoring)) {
+                $monitoring = json_decode(json_encode($monitoring), true);
+            } else {
+                $monitoring = (array) $monitoring;
+            }
+        }
+
+        // --- Logika Penyiapan Data Hasil Panen (Array Satuan) ---
+        $batchData = $monitoring['hasil_panen_batch'] ?? [];
+        $harvestResults = [];
+
+        // Pastikan semua array memiliki panjang yang sama
+        $count = count($batchData['tanggal'] ?? []);
+
+        for ($i = 0; $i < $count; $i++) {
+            $jumlah = $batchData['jumlah'][$i] ?? 0;
+            $harvestResults[] = [
+                'no' => $i + 1,
+                'tanggal' => Carbon::parse($batchData['tanggal'][$i] ?? now())->format('d/m/Y'),
+                'jumlah' => number_format((float)($jumlah), 2, ',', '.') . ' kg',
+                'size' => $batchData['size'][$i] ?? '-',
+                'dijual' => $batchData['dijual'][$i] ?? '-',
+                'kondisi' => $batchData['kondisi'][$i] ?? '-',
+            ];
+        }
+        // --- Akhir Logika Penyiapan Data Hasil Panen ---
+
+        // Cek total kg
+        $totalKg = $harvest->total_kg ?? 0;
+
+        $data = [
+            'harvest' => $harvest,
+            'pond' => $harvest->pond, // Objek Pond yang sudah dimuat
+
+            // FUNGSI CHECK UNTUK CHECKBOX DI PDF
+            'check' => function($actual, $expected) {
+                // Gunakan entitas HTML untuk kotak centang agar kompatibel dengan DOMPDF
+                if ($actual == $expected) {
+                    return '&#9745;'; // ☑ (Checkmark box)
+                } else {
+                    return '&#9744;'; // ☐ (Empty box)
+                }
+            },
+
+            // FUNGSI HELPER UNTUK GAMBAR DI DOMPDF (TTD)
+            'image_helper' => function($path) {
+                if ($path) {
+                    // Gunakan base64 untuk mengatasi masalah path gambar di DOMPDF
+                    $fullPath = storage_path('app/public/' . $path);
+                    if (file_exists($fullPath)) {
+                        $type = pathinfo($fullPath, PATHINFO_EXTENSION);
+                        $data = file_get_contents($fullPath);
+                        return 'data:image/' . $type . ';base64,' . base64_encode($data);
+                    }
+                }
+                return null;
+            },
+
+            'data' => [
+                // Metadata
+                'tanggal_kunjungan' => \Carbon\Carbon::parse($monitoring['tanggal'] ?? now())->format('d F Y'),
+                'jam_mulai' => $monitoring['jam_mulai'] ?? '-',
+                'jam_selesai' => $monitoring['jam_selesai'] ?? '-',
+                'jam_mulai2' => $monitoring['jam_mulai2'] ?? '-',
+                'jam_selesai2' => $monitoring['jam_selesai2'] ?? '-',
+                'inspektur' => $harvest->inputter->nama ?? 'Inspektur',
+                'nama_hadir' => $monitoring['nama_hadir'] ?? '-', // Orang yang hadir
+
+                'nama_tambak' => $harvest->pond->name_of_farm ?? '-',
+                'reg' => $harvest->pond->registration->reg_code ?? '-',
+                'kode' => $harvest->pond->code ?? '-',
+                'pengelola' => $harvest->pond->farmer->name_of_farmer ?? '-',
+                'anemer' => $harvest->pond->farmer->assistant_of_farmer ?? '-',
+                'pendega' => $harvest->pond->farmer->name_of_caretaker ?? '-',
+                'umur_udang' => $monitoring['umur_udang'] ?? '-',
+                'kirim_ke' => $harvest->findings_of_non_conformity ?? '-',
+
+                // Info Kunjungan
+                'periode_panen' => $harvest->statement_answers['nomor_panen'] ?? '-',
+                'kunjungan_type' => $monitoring['kunjungan'] ?? '-', // diberitahukan / tidak_diberitahukan
+                'inspeksi_terakhir' => $monitoring['last_inspeksi'] ?? '-', // monitoring / internal / eksternal
+
+                // Metode Panen
+                'prayang' => $monitoring['prayang'] ?? '-',
+                'ragah' => $monitoring['ragah'] ?? '-',
+                'metode_lain' => $monitoring['metode_lain'] ?? '-',
+
+                // Hasil Panen (Sudah di-format menjadi array siap cetak)
+                'hasil_panen_batch' => $harvestResults,
+                'total_kg' => number_format((float)$totalKg, 2, ',', '.'),
+
+                // Pertanyaan Monitoring
+                'q1' => $monitoring['q1'] ?? '-',
+                'q2' => $monitoring['q2'] ?? '-',
+                'q3' => $monitoring['q3'] ?? '-',
+                'q4' => $monitoring['q4'] ?? '-',
+                'q5' => $monitoring['q5'] ?? '-',
+                'q6' => $monitoring['q6'] ?? '-',
+                'q7' => $monitoring['q7'] ?? '-',
+                'q8' => $monitoring['q8'] ?? '-',
+
+                // Tanda Tangan
+                'ttd_inspektur_path' => $monitoring['ttd_inspector'] ?? null,
+                'ttd_hadir_path' => $monitoring['ttd_attendee'] ?? null,
+            ],
+
+            'tgl_cetak' => now()->format('d Desember Y'),
+            'instruksi_code' => 'INS.1.F.11.01', // KEY PERBAIKAN
+        ];
+
+        return $data;
+    }
+
+
+    // =================================================================
+    // TAHAP 3.2: Input Hasil Panen Akhir (Versi Multi-Input/Batch) - BARU
+    // =================================================================
+
+    /**
+     * [BARU] Menampilkan form input hasil panen versi Multi-Input Batch (V2).
+     */
+    public function editInputBatchV2(HarvestMonitor $harvest)
+    {
+        if ($harvest->status === 'harvested') { // Perbaikan UX
+            return redirect()->route('harvest.master.index')
+                             ->with('error', 'Data panen ini sudah selesai diinput dan masuk Master Data.');
+        }
+        if ($harvest->status !== 'approved') {
+             return redirect()->route('harvest.input.index_v2')
+                             ->with('error', 'Data panen ini tidak dalam status siap input.');
+        }
+
+        // Ambil data dari kolom baru (batch_harvest_data) jika sudah pernah diisi
+        $monitoringData = $harvest->batch_harvest_data ?? [];
+
+        return view('inspektur.monitoring-panen.edit_input_batch_v2', compact('harvest', 'monitoringData'));
+    }
+
+    /**
+     * [BARU] Menyimpan hasil panen versi Multi-Input Batch (V2) ke kolom batch_harvest_data.
+     * DAN MENGEMBALIKAN REDIRECT SETELAH MENYIMPAN PATH PDF.
+     */
+    public function updateInputBatch(Request $request, HarvestMonitor $harvest)
+    {
+        // 1. Validasi Data
+        $validated = $request->validate([
+            'harvest_date_main' => 'required|date',
+            'species' => 'required|string',
+            'findings_of_non_conformity' => 'nullable|string',
+
+            // Data Monitoring/Pertanyaan (md[])
+            'md' => 'required|array',
+            'md.tanggal' => 'required|date',
+            'md.jam_mulai' => 'nullable|date_format:H:i',
+            'md.jam_selesai' => 'nullable|date_format:H:i',
+            'md.jam_mulai2' => 'nullable|date_format:H:i',
+            'md.jam_selesai2' => 'nullable|date_format:H:i',
+            'md.kunjungan' => 'nullable|string',
+            'md.last_inspeksi' => 'nullable|string',
+            'md.prayang' => 'nullable|numeric',
+            'md.ragah' => 'nullable|numeric',
+            'md.metode_lain' => 'nullable|string|max:255',
+            'md.umur_udang' => 'nullable|numeric',
+            'md.nama_hadir' => 'required|string|max:255',
+            'md.ttd_inspector' => 'required|string',
+            'md.ttd_attendee' => 'required|string',
+            'md.q1' => 'nullable|string', 'md.q2' => 'nullable|string', 'md.q3' => 'nullable|string',
+            'md.q4' => 'nullable|string', 'md.q5' => 'nullable|string', 'md.q6' => 'nullable|string',
+            'md.q7' => 'nullable|string', 'md.q8' => 'nullable|string',
+
+            // Data Input Hasil (ARRAY/BATCH INPUT)
+            'hasil_tanggal' => 'required|array',
+            'hasil_tanggal.*' => 'required|date',
+            'hasil_jumlah' => 'required|array',
+            'hasil_jumlah.*' => 'required|numeric|min:0.01',
+            'hasil_size' => 'required|array',
+            'hasil_size.*' => 'required|string|max:50',
+            'hasil_dijual' => 'required|array',
+            'hasil_dijual.*' => 'nullable|string|max:255',
+            'hasil_kondisi' => 'required|array',
+            'hasil_kondisi.*' => 'nullable|string|max:255',
+        ]);
+
+        try {
+            if ($harvest->status !== 'approved') {
+                return back()->with('error', 'Data panen ini sudah diproses sebelumnya.');
+            }
+
+            // 2. Simpan Tanda Tangan dan dapatkan path
+            $inspectorPath = $this->saveBase64Signature($validated['md']['ttd_inspector'], 'insp');
+            $attendeePath = $this->saveBase64Signature($validated['md']['ttd_attendee'], 'attd');
+
+            // 3. Hitung Total Hasil
+            $totalKg = array_sum($validated['hasil_jumlah']);
+
+            // 4. SIAPKAN DATA UNTUK KOLOM JSON BARU (batch_harvest_data)
+            $batchHarvestData = $validated['md'];
+            $batchHarvestData['ttd_inspector'] = $inspectorPath;
+            $batchHarvestData['ttd_attendee'] = $attendeePath;
+
+            // Tambahkan data hasil panen array ke batch_harvest_data
+            $batchHarvestData['hasil_panen_batch'] = [
+                'tanggal' => $validated['hasil_tanggal'],
+                'jumlah' => $validated['hasil_jumlah'],
+                'size' => $validated['hasil_size'],
+                'dijual' => $validated['hasil_dijual'],
+                'kondisi' => $validated['hasil_kondisi'],
+            ];
+
+            // 5. Update Database utama (tanpa monitoring_pdf_path dulu)
+            $harvest->update([
+                'status' => 'harvested',
+                'harvest_date' => $validated['harvest_date_main'],
+                'species' => $validated['species'],
+                'total_kg' => $totalKg,
+                'size_ll' => 0, 'size_l' => 0, 'size_m' => 0,
+                'size_s' => 0, 'size_ss' => 0, 'size_c' => 0, 'size_reject' => 0,
+                'sell_to_other' => null,
+                'findings_of_non_conformity' => $validated['findings_of_non_conformity'],
+
+                'batch_harvest_data' => $batchHarvestData, // DISIMPAN DI KOLOM BARU
+                'inputted_by_user_id' => auth()->id(),
+            ]);
+
+            // 6. Generate dan Simpan PDF Laporan Monitoring
+            try {
+                $harvest->refresh(); // Ambil data terbaru
+                $pdfData = $this->prepareMonitoringPdfData($harvest);
+
+                // --- KODE GENERATE PDF ASLI ---
+                $pdf = Pdf::loadView('inspektur.monitoring-panen.pdf.monitoring_report_v2', $pdfData);
+                $pdf->setPaper('A4', 'portrait');
+
+                $filename = 'Monitoring-Report-' . $harvest->pond->code . '-' . time() . '.pdf';
+                $directory = 'monitoring_reports';
+
+                // Gunakan storage disk 'public' untuk menyimpan di storage/app/public
+                if (!Storage::disk('public')->exists($directory)) {
+                    Storage::disk('public')->makeDirectory($directory);
+                }
+
+                $pdfPath = $directory . '/' . $filename;
+                $pdfContent = $pdf->output();
+
+                if (Storage::disk('public')->put($pdfPath, $pdfContent)) {
+                    // 7. Update path PDF di database
+                    $harvest->update(['monitoring_pdf_path' => $pdfPath]);
+                    Log::info('PDF berhasil disimpan: ' . $pdfPath);
+                } else {
+                    Log::error('PDF GAGAL DISIMPAN ke storage path - Storage::put mengembalikan false');
+                    return back()->with('error', 'Gagal menyimpan PDF. Cek izin folder storage.');
+                }
+            } catch (\Exception $pdfException) {
+                Log::error('Error saat generate/simpan PDF: ' . $pdfException->getMessage());
+                Log::error('Stack trace: ' . $pdfException->getTraceAsString());
+                return back()->with('error', 'Gagal generate PDF: ' . $pdfException->getMessage())->withInput();
+            }
+
+            // 8. Redirect ke Master Data dengan pesan sukses
+            return redirect()->route('harvest.master.index')
+                             ->with('success', 'Hasil panen (Multi-Input) berhasil disimpan dan laporan PDF telah digenerate!');
+
+        } catch (\Exception $e) {
+            Log::error('Gagal input hasil panen batch: ' . $e->getMessage());
+            return back()->with('error', 'Gagal menyimpan data: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    // =================================================================
     // TAHAP 4: Master Data Panen Selesai (Langkah 13)
     // =================================================================
      public function indexMaster()
@@ -290,28 +609,29 @@ class HarvestMonitorController extends Controller
         return view('inspektur.monitoring-panen.master.index', compact('completedHarvests'));
     }
 
+    /**
+     * Mengembalikan stream PDF (Digunakan untuk rute export_pdf)
+     */
     public function exportPdf(HarvestMonitor $harvest)
     {
-        $harvest->load([
-            'pond.farmer',
-            'pond.village',
-            'pond.subdistrict',
-            'pond.registration'
-        ]);
+        // 1. Tentukan View mana yang harus digunakan
+        $viewName = 'inspektur.monitoring-panen.pdf.monitoring_report'; // Default (Lama)
 
-        $data = [
-            'harvest' => $harvest,
-            'pond' => $harvest->pond,
-            'check' => function($actual, $expected) {
-                if ($actual === $expected) {
-                    return '<span style="font-family: DejaVu Sans, sans-serif;">☑</span>';
-                } else {
-                    return '<span style="font-family: DejaVu Sans, sans-serif;">☐</span>';
-                }
-            }
-        ];
+        // Cek apakah ada data di kolom V2 (batch_harvest_data)
+        if ($harvest->batch_harvest_data !== null) {
+            $viewName = 'inspektur.monitoring-panen.pdf.monitoring_report_v2';
+        }
 
-        $pdf = Pdf::loadView('inspektur.monitoring-panen.pdf.monitoring_report', $data);
+        // 2. Cek apakah PDF sudah pernah digenerate dan disimpan
+        if ($harvest->monitoring_pdf_path && Storage::exists('public/' . $harvest->monitoring_pdf_path)) {
+            // Gunakan file yang sudah disimpan
+            return Storage::download('public/' . $harvest->monitoring_pdf_path, 'Monitoring-Panen-' . $harvest->pond->code . '.pdf');
+        }
+
+        // 3. Jika belum ada path, generate data PDF secara on-the-fly
+        $data = $this->prepareMonitoringPdfData($harvest);
+
+        $pdf = Pdf::loadView($viewName, $data);
         $pdf->setPaper('A4', 'portrait');
 
         return $pdf->stream('Monitoring-Panen-' . $harvest->pond->code . '.pdf');

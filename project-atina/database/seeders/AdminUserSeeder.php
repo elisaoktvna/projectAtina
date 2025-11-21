@@ -24,6 +24,7 @@ class AdminUserSeeder extends Seeder
                 'id_role' => $adminRole->id, // Ambil id dari role di atas
                 'nama' => 'Elisa',
                 'email' => 'admin@gmail.com',
+                'jabatan' => 'Admin',
                 'password' => Hash::make('admin_atina'), // GANTI INI
                 // 'profile_picture' => null, // Biarkan default jika boleh null
             ]

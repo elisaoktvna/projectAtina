@@ -28,6 +28,7 @@ return new class extends Migration
             $table->text('rejection_reason')->nullable();
             $table->string('pdf_path')->nullable();
 
+           
             $table->timestamps();
         });
     }
@@ -39,4 +40,5 @@ return new class extends Migration
     {
         Schema::dropIfExists('registrations');
     }
+
 };

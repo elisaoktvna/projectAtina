@@ -36,6 +36,7 @@ return new class extends Migration
             $table->string('path_pdf')->nullable();
             $table->date('registration_date')->nullable();
 
+
             // Data dari Form Approval
             $table->string('registered_by_initials')->nullable();
             $table->dateTime('activity_start_hour')->nullable();

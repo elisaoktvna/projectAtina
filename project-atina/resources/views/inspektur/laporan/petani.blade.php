@@ -36,8 +36,22 @@
                             <a href="{{ route('laporan.farmer.index') }}" class="btn btn-secondary">Reset</a>
                         @endif
                     </div>
-                </div>
-            </form>
+
+                    <div class="col-md-3 col-lg-2">
+                        <a href="{{ route('laporan.farmer.exportExcel', request()->query()) }}"
+                        class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export
+                        </a>
+                   </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        <small class="text-muted">
+                            Menampilkan <strong>{{ $farmers->firstItem() }}</strong> - <strong>{{ $farmers->lastItem() }}</strong>
+                            dari <strong>{{ $farmers->total() }}</strong> data
+                        </small>
+                    </div>
+                </form>
 
             {{-- Tabel --}}
             <div class="table-responsive">

@@ -3,6 +3,14 @@
     $check = fn($val) => !empty($val) ? '✔' : ' ';
     // Helper untuk radio button
     $radio = fn($val, $expected) => (isset($val) && $val == $expected) ? '✔' : ' ';
+
+    // [PERBAIKAN] Tambahkan helper $box agar konsisten dengan PDF lain
+    $box = fn($arr, $expected) => (is_array($arr) && in_array($expected, $arr)) ? '☑' : '☐';
+
+    // PASTIKAN $getData DITERIMA DARI PARENT VIEW
+    if (!isset($getData)) {
+        $getData = fn($key) => $form[$key] ?? null;
+    }
 @endphp
 <div class="content">
 
@@ -20,7 +28,7 @@
             </td>
             <td style="padding:2px;">
                 <span style="font-weight:bold;">Status Awal:</span>
-                {{ $form['status_awal'] ?? $originalPond->registered_by_initials ?? '-' }}
+                {{ $getData('status_awal') ?? '-' }}
             </td>
             <td style="padding:2px;">
                 <span style="font-weight:bold;">Model Inspeksi:</span>
@@ -41,7 +49,7 @@
         <tbody>
             <tr>
                 <td class="text-center">{{ $inspection->inspector->nama ?? $form['nama_inspektur'] ?? '-' }}</td>
-                <td class="text-center">{{ $form['nama_petani_utama'] ?? $originalPond->farmer->name_of_farmer ?? '-' }}</td>
+                <td class="text-center">{{ $getData('nama_petani_utama') ?? '-' }}</td>
                 <td class="text-center">{{ $form['tanggal_kunjungan'] ?? '-' }}</td>
                 <td class="text-center">
                     {{ ($form['jam_mulai'] ?? '-') . ' s/d ' . ($form['jam_selesai'] ?? '-') }}
@@ -60,31 +68,31 @@
     <table style="font-size:11px;">
         <tr>
             <td colspan="2" style="width:50%;">
-                Nama Tambak : {{ $form['name_of_farm'] ?? $originalPond->name_of_farm ?? '-' }} <br>
-                Kecamatan : {{ $form['subdistrict'] ?? $originalPond->subdistrict->subdistrict_name ?? '-' }}
+                Nama Tambak : {{ $getData('name_of_farm') ?? $originalPond->name_of_farm ?? '-' }} <br>
+                Kecamatan : {{ $originalPond->subdistrict->subdistrict_name ?? '-' }}
             </td>
             <td style="width:50%;">
-                Desa : {{ $form['village'] ?? $originalPond->village->village_name ?? '-' }}
+                Desa : {{ $originalPond->village->village_name ?? '-' }}
             </td>
         </tr>
         <tr>
             <td style="width:40%; vertical-align:top;">
                 <b>Nama</b><br>
-                Pemilik / Pengelola: {{ $form['name_of_farmer'] ?? $originalPond->farmer->name_of_farmer ?? '-' }}<br>
-                Asisten Petani: {{ $form['assistant_of_farmer'] ?? $originalPond->farmer->assistant_of_farmer ?? '-' }}<br>
-                Penjaga Tambak: {{ $form['name_of_caretaker'] ?? $originalPond->farmer->name_of_caretaker ?? '-' }}
+                Pemilik / Pengelola: {{ $getData('name_of_farmer') ?? '-' }}<br>
+                Asisten Petani: {{ $getData('assistant_of_farmer') ?? '-' }}<br>
+                Penjaga Tambak: {{ $getData('name_of_caretaker') ?? '-' }}
             </td>
             <td style="width:40%; vertical-align:top;">
                 <b>Awal Budidaya</b><br>
-                Sejak : {{ $form['awal_budidaya_pemilik'] ?? '-' }}<br>
-                Sejak : {{ $form['awal_budidaya_asisten'] ?? '-' }}<br>
-                Sejak : {{ $form['awal_budidaya_penjaga'] ?? '-' }}
+                Sejak : {{ $getData('awal_budidaya_pemilik') ?? '-' }}<br>
+                Sejak : {{ $getData('awal_budidaya_asisten') ?? '-' }}<br>
+                Sejak : {{ $getData('awal_budidaya_penjaga') ?? '-' }}
             </td>
             <td style="width:20%; vertical-align:top;">
                 <b>Baca Tulis</b><br>
-                [{{ $radio($form['baca_tulis_pemilik'] ?? '', 'bisa') }}] Bisa &nbsp; [{{ $radio($form['baca_tulis_pemilik'] ?? '', 'tidak') }}] Tidak <br>
-                [{{ $radio($form['baca_tulis_asisten'] ?? '', 'bisa') }}] Bisa &nbsp; [{{ $radio($form['baca_tulis_asisten'] ?? '', 'tidak') }}] Tidak <br>
-                [{{ $radio($form['baca_tulis_penjaga'] ?? '', 'bisa') }}] Bisa &nbsp; [{{ $radio($form['baca_tulis_penjaga'] ?? '', 'tidak') }}] Tidak
+                [{{ $radio($getData('baca_tulis_pemilik'), 'bisa') }}] Bisa &nbsp; [{{ $radio($getData('baca_tulis_pemilik'), 'tidak') }}] Tidak <br>
+                [{{ $radio($getData('baca_tulis_asisten'), 'bisa') }}] Bisa &nbsp; [{{ $radio($getData('baca_tulis_asisten'), 'tidak') }}] Tidak <br>
+                [{{ $radio($getData('baca_tulis_penjaga'), 'bisa') }}] Bisa &nbsp; [{{ $radio($getData('baca_tulis_penjaga'), 'tidak') }}] Tidak
             </td>
         </tr>
     </table>
@@ -94,24 +102,24 @@
         <tr>
             <td style="width:40%;" valign="top">
                 <b>Data Lahan</b><br>
-                Total Luas : {{ $form['total_luas'] ?? $originalPond->total_area ?? '-' }} Ha <br>
-                Luas Efektif : {{ $form['luas_efektif'] ?? $originalPond->effective_area ?? '-' }} Ha <br>
-                Jumlah Petakan : {{ $form['jumlah_petakan'] ?? '-' }} <br>
-                Petakan Pembagi : {{ $form['petakan_pembagi'] ?? '-' }} <br>
+                Total Luas : {{ $getData('total_luas') ?? '-' }} Ha <br>
+                Luas Efektif : {{ $getData('luas_efektif') ?? '-' }} Ha <br>
+                Jumlah Petakan : {{ $getData('jumlah_petakan') ?? '-' }} <br>
+                Petakan Pembagi : {{ $getData('petakan_pembagi') ?? '-' }} <br>
                 Tandon : {{ $form['tandon_ket'] ?? '-' }} <br>
                 Lainnya : {{ $form['lainnya_ket'] ?? '-' }}
             </td>
             <td style="width:60%;" valign="top">
                 <strong>Sistem Pengolahan Lahan:</strong><br>
-                 @php $status_lahan = $form['status_lahan'] ?? $originalPond->legality_of_farm ?? ''; @endphp
-                [{{ $radio($form['status_lahan'] ?? '', 'Milik Pribadi') }}] Milik Pribadi &nbsp;
-                [{{ $radio($form['status_lahan'] ?? '', 'Kolektif') }}] Kolektif/Kerjasama &nbsp;
-                [{{ $radio($form['status_lahan'] ?? '', 'Perusahaan') }}] Perusahaan
+                @php $status_lahan = $getData('status_lahan') ?? ''; @endphp
+                [{{ $radio($status_lahan, 'Milik Pribadi') }}] Milik Pribadi &nbsp;
+                [{{ $radio($status_lahan, 'Kolektif') }}] Kolektif/Kerjasama &nbsp;
+                [{{ $radio($status_lahan, 'Perusahaan') }}] Perusahaan
                 <br><br>
                 Sewa:
                 [{{ $check($form['sewa'] ?? null) }}] dari {{ $form['sewa_dari'] ?? '-' }} s/d {{ $form['sewa_sampai'] ?? '-' }}
                 <br><br>
-                Legalitas Lahan: {{ $form['legalitas_lahan'] ?? '-' }}
+                Legalitas Lahan: {{ $getData('legalitas_lahan') ?? '-' }}
                 <br><br>
                 Jenis Ijin yang dimiliki: {{ $form['jenis_ijin'] ?? '-' }}
                 <br><br>
@@ -152,14 +160,15 @@
                 <td class="text-center">{{ $row['jumlah_tebar'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['kedokan'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['beli_dari'] ?? '-' }}</td>
-                <td class="small-text">
+                <td class="small-text" style="font-family: DejaVu Sans, sans-serif;">
+                    {{-- [PERBAIKAN] Menggunakan helper $box --}}
                     @php $keterangan = $row['keterangan'] ?? []; @endphp
-                    [{{ in_array('sudah', $keterangan) ? '✔' : ' ' }}] Sudah
-                    [{{ in_array('rencana', $keterangan) ? '✔' : ' ' }}] Rencana <br>
-                    [{{ in_array('baik', $keterangan) ? '✔' : ' ' }}] Baik
-                    [{{ in_array('cukup', $keterangan) ? '✔' : ' ' }}] Cukup <br>
-                    [{{ in_array('kurang', $keterangan) ? '✔' : ' ' }}] Kurang
-                    [{{ in_array('gagal', $keterangan) ? '✔' : ' ' }}] Gagal
+                    {!! $box($keterangan, 'sudah') !!} Sudah
+                    {!! $box($keterangan, 'rencana') !!} Rencana <br>
+                    {!! $box($keterangan, 'baik') !!} Baik
+                    {!! $box($keterangan, 'cukup') !!} Cukup <br>
+                    {!! $box($keterangan, 'kurang') !!} Kurang
+                    {!! $box($keterangan, 'gagal') !!} Gagal
                 </td>
             </tr>
             @empty
@@ -180,6 +189,7 @@
                 <th>Jumlah Tebar</th>
                 <th>Kedokan No.</th>
                 <th>Beli Dari</th>
+                <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
@@ -192,9 +202,19 @@
                 <td class="text-center">{{ $row['jumlah_tebar'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['kedokan'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['beli_dari'] ?? '-' }}</td>
+                <td class="small-text" style="font-family: DejaVu Sans, sans-serif;">
+                    {{-- [PERBAIKAN] Menggunakan helper $box --}}
+                    @php $keterangan = $row['keterangan'] ?? []; @endphp
+                    {!! $box($keterangan, 'sudah') !!} Sdh
+                    {!! $box($keterangan, 'rencana') !!} Rcn
+                    {!! $box($keterangan, 'baik') !!} Baik <br>
+                    {!! $box($keterangan, 'cukup') !!} Ckp
+                    {!! $box($keterangan, 'kurang') !!} Krg
+                    {!! $box($keterangan, 'gagal') !!} Ggl
+                </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">Tidak ada data tebar benih bandeng.</td></tr>
+            <tr><td colspan="7" class="text-center">Tidak ada data tebar benih bandeng.</td></tr>
             @endforelse
 
             @php $lainnyaData = array_filter($form['lainnya_data'] ?? [], 'array_filter'); @endphp
@@ -206,9 +226,19 @@
                 <td class="text-center">{{ $row['jumlah_tebar'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['kedokan'] ?? '-' }}</td>
                 <td class="text-center">{{ $row['beli_dari'] ?? '-' }}</td>
+                <td class="small-text" style="font-family: DejaVu Sans, sans-serif;">
+                    {{-- [PERBAIKAN] Menggunakan helper $box --}}
+                    @php $keterangan = $row['keterangan'] ?? []; @endphp
+                    {!! $box($keterangan, 'sudah') !!} Sdh
+                    {!! $box($keterangan, 'rencana') !!} Rcn
+                    {!! $box($keterangan, 'baik') !!} Baik <br>
+                    {!! $box($keterangan, 'cukup') !!} Ckp
+                    {!! $box($keterangan, 'kurang') !!} Krg
+                    {!! $box($keterangan, 'gagal') !!} Ggl
+                </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="text-center">Tidak ada data tebar benih spesies lain.</td></tr>
+            <tr><td colspan="7" class="text-center">Tidak ada data tebar benih spesies lain.</td></tr>
             @endforelse
         </tbody>
     </table>
@@ -233,4 +263,7 @@
             </td>
         </tr>
     </table>
+
+    
+
 </div>

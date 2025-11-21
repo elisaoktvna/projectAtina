@@ -36,6 +36,37 @@
                             @endif
                         </div>
                     </div>
+
+                    {{-- Dropdown Jumlah Data --}}
+                    <div class="col-md-3 col-lg-3">
+                        <div class="input-group">
+                            <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                            <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                @foreach ([10, 25, 50, 100] as $size)
+                                    <option value="{{ $size }}" {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                        {{ $size }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <label class="input-group-text bg-light">Data</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-2 col-lg-2">
+                        <a href="{{ route('laporan.milkfish.exportExcel', request()->query()) }}"
+                           class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export
+                        </a>
+                   </div>
+
+                    {{-- Info Pagination --}}
+                    <div class="col-md-3 col-lg-4 text-md-end text-center">
+                        <small class="text-muted">
+                            Menampilkan <strong>{{ $spreads->firstItem() }}</strong> -
+                            <strong>{{ $spreads->lastItem() }}</strong>
+                            dari <strong>{{ $spreads->total() }}</strong> data
+                        </small>
+                    </div>
                 </form>
 
                 {{-- Tabel --}}

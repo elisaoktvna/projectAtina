@@ -17,12 +17,12 @@
             </div>
             <div class="card-body">
 
-                <!-- MODIFIKASI: Wrapper baru untuk menampung form dan tombol ekspor -->
                 <div class="row align-items-start mb-3 g-3">
 
                     {{-- Kolom Form (Search & Per Page) --}}
                     <div class="col-md-7 col-lg-8">
                         <form action="{{ route('laporan.masterlist.index') }}" method="GET" class="row g-3">
+                            {{-- Kolom Pencarian --}}
                             <div class="col-lg-7">
                                 <div class="input-group">
                                     <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
@@ -34,10 +34,25 @@
                                     @endif
                                 </div>
                             </div>
+
+                            {{-- Dropdown Jumlah Data --}}
+                            <div class="col-lg-5">
+                                <div class="input-group">
+                                    <label class="input-group-text bg-light fw-semibold">Tampilkan</label>
+                                    <select name="per_page" class="form-select" onchange="this.form.submit()">
+                                        @foreach ([10, 25, 50, 100] as $size)
+                                            <option value="{{ $size }}"
+                                                {{ request('per_page', 10) == $size ? 'selected' : '' }}>
+                                                {{ $size }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label class="input-group-text bg-light">Data</label>
+                                </div>
+                            </div>
                         </form>
                     </div>
 
-                    <!-- BARU: Kolom untuk Tombol Ekspor -->
                     <div class="col-md-5 col-lg-4 d-flex justify-content-md-end">
                         <div class="btn-group">
                             <a href="{{ route('laporan.exportExcel', request()->query()) }}" class="btn btn-success">
@@ -47,6 +62,18 @@
                                 <i class="bi bi-file-earmark-pdf"></i> Export PDF
                             </a> --}}
                         </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="text-muted">
+                        <small>
+                            Menampilkan <strong>{{ $ponds->firstItem() }}</strong> - <strong>{{ $ponds->lastItem() }}</strong>
+                            dari <strong>{{ $ponds->total() }}</strong> data
+                        </small>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        {{ $ponds->links() }}
                     </div>
                 </div>
 
@@ -173,17 +200,12 @@
                                     <td>{{ $pond->registration->approved_at?->format('d-m-Y') ?? '-' }}</td>
                                     <td>
                                         @php
-                                            // [REVISI] Ambil nama dari relasi, bukan properti lama
                                             $locationParts = [
                                                 $pond->village?->village_name,
                                                 $pond->subdistrict?->subdistrict_name,
                                                 $pond->regency?->regency_name,
                                             ];
-
-                                            // Hapus bagian yang kosong atau null
                                             $locationParts = array_filter($locationParts);
-
-                                            // Gabungkan dengan koma, atau tampilkan '-' jika kosong
                                             echo !empty($locationParts) ? implode(', ', $locationParts) : '-';
                                         @endphp
                                     </td>
@@ -195,37 +217,47 @@
                                     <td class="text-center">{{ $pond->latestShrimpSeedSpread->total_release ?? '-' }}</td>
                                     <td>{{ $pond->latestShrimpSeedSpread->name_of_supplier ?? '-' }}</td>
                                     <td>{{ $pond->latestShrimpSeedSpread->harvest_plan ?? '-' }}</td>
-                                    <td class="text-center"><a href="#"
-                                            class="btn btn-sm btn-primary {{ !$pond->latestShrimpSeedSpread ? 'disabled' : '' }}">View</a>
+
+                                    {{-- [PERBAIKAN] Tombol View Shrimp --}}
+                                    <td class="text-center">
+                                        <a href="{{ route('laporan.laporan.masterlist.showHistory', ['pond' => $pond->id, 'type' => 'shrimp']) }}"
+                                           class="btn btn-sm btn-primary {{ !$pond->latestShrimpSeedSpread ? 'disabled' : '' }}">
+                                            View
+                                        </a>
                                     </td>
 
                                     {{-- Milkfish --}}
                                     <td>{{ $pond->latestMilkfishSeedSpread->date ?? '-' }}</td>
-                                    <td class="text-center">{{ $pond->latestMilkfishSeedSpread->number_of_pond ?? '-' }}
-                                    </td>
+                                    <td class="text-center">{{ $pond->latestMilkfishSeedSpread->number_of_pond ?? '-' }}</td>
                                     <td>{{ $pond->latestMilkfishSeedSpread->type_of_stock ?? '-' }}</td>
-                                    <td class="text-center">{{ $pond->latestMilkfishSeedSpread->total_release ?? '-' }}
-                                    </td>
+                                    <td class="text-center">{{ $pond->latestMilkfishSeedSpread->total_release ?? '-' }}</td>
                                     <td>{{ $pond->latestMilkfishSeedSpread->name_of_supplier ?? '-' }}</td>
+                                    <td class="text-center">{{ $pond->latestMilkfishSeedSpread->estimated_harvest_kg ?? '-' }}</td>
+
+                                    {{-- [PERBAIKAN] Tombol View Milkfish --}}
                                     <td class="text-center">
-                                        {{ $pond->latestMilkfishSeedSpread->estimated_harvest_kg ?? '-' }}</td>
-                                    <td class="text-center"><a href="#"
-                                            class="btn btn-sm btn-primary {{ !$pond->latestMilkfishSeedSpread ? 'disabled' : '' }}">View</a>
+                                        <a href="{{ route('laporan.laporan.masterlist.showHistory', ['pond' => $pond->id, 'type' => 'milkfish']) }}"
+                                           class="btn btn-sm btn-primary {{ !$pond->latestMilkfishSeedSpread ? 'disabled' : '' }}">
+                                            View
+                                        </a>
                                     </td>
 
                                     {{-- Other Species --}}
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->date ?? '-' }}</td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->species ?? '-' }}</td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->type_of_stock ?? '-' }}</td>
-                                    <td class="text-center">
-                                        {{ $pond->latestOtherSpeciesSeedSpread->total_release ?? '-' }}
-                                    </td>
+                                    <td class="text-center">{{ $pond->latestOtherSpeciesSeedSpread->total_release ?? '-' }}</td>
                                     <td>{{ $pond->latestOtherSpeciesSeedSpread->name_of_supplier ?? '-' }}</td>
-                                    <td class="text-center"><a href="#"
-                                            class="btn btn-sm btn-primary {{ !$pond->latestOtherSpeciesSeedSpread ? 'disabled' : '' }}">View</a>
+
+                                    {{-- [PERBAIKAN] Tombol View Other --}}
+                                    <td class="text-center">
+                                        <a href="{{ route('laporan.laporan.masterlist.showHistory', ['pond' => $pond->id, 'type' => 'other']) }}"
+                                           class="btn btn-sm btn-primary {{ !$pond->latestOtherSpeciesSeedSpread ? 'disabled' : '' }}">
+                                            View
+                                        </a>
                                     </td>
 
-                                    {{-- Supporting Inputs --}}
+                                    {{-- Supporting Inputs (Anda bisa tambahkan tombol view di sini jika perlu) --}}
                                     <td>{{ $pond->latestSupportingInput->name_of_input ?? '-' }}</td>
                                     <td>{{ $pond->latestSupportingInput->date ?? '-' }}</td>
                                     <td class="text-center">{{ $pond->latestSupportingInput->number_of_pond ?? '-' }}</td>
@@ -234,8 +266,8 @@
                                     <td>-</td>
                                     <td>-</td>
                                     <td>{{ $pond->latestSupportingInput->name_of_supplier ?? '-' }}</td>
-                                    <td class="text-center"><a href="#"
-                                            class="btn btn-sm btn-primary {{ !$pond->latestSupportingInput ? 'disabled' : '' }}">View</a>
+                                    <td class="text-center">
+                                        {{-- <a href="#" class="btn btn-sm btn-primary disabled">View</a> --}}
                                     </td>
 
                                     {{-- Audit/Training --}}

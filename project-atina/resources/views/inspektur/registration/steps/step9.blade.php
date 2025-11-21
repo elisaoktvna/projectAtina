@@ -70,7 +70,7 @@
                         <input type="hidden" name="gambar_peta_tambak">
 
                         {{-- kode revisi tambahan --}}
-                        <div class="text-center my-2 fw-bold">ATAU</div>
+                        <div class="text-center my-2 fw-bold">Atau Upload Gambar</div>
 
                         <div class="mb-2">
                             <label for="peta_tambak_upload" class="form-label">Upload File Gambar Peta:</label>
@@ -251,20 +251,17 @@
             // Atur auto-save untuk canvas
             const saveCanvas = () => {
                 const dataURL = mapPad.isEmpty() ? "" : mapPad.toDataURL();
+                // HANYA menyimpan data canvas ke field 'gambar_peta_tambak'
                 idb.saveDraft(currentReg, 'gambar_peta_tambak', dataURL, storeName);
                 if (canvasHiddenInput) canvasHiddenInput.value = dataURL;
-                if (!mapPad.isEmpty()) {
-                    fileInput.value = null;
-                    filePreview.src = '';
-                    filePreviewWrapper.style.display = 'none';
-                    uploadHiddenInput.value = '';
-                    idb.saveDraft(currentReg, 'peta_tambak_upload_base64', null, storeName);
-                }
+
             };
+
             mapPad.addEventListener("endStroke", saveCanvas);
+
             clearCanvasBtn.addEventListener("click", () => {
                 mapPad.clear();
-                saveCanvas();
+                saveCanvas(); // Akan menyimpan string kosong ke 'gambar_peta_tambak'
             });
 
             undoBtn.addEventListener('click', () => {
@@ -276,27 +273,36 @@
                 }
             });
 
+            // [REVISI] Atur event listener untuk upload file - HANYA menyimpan upload, TIDAK mengganggu canvas
             fileInput.addEventListener('change', (e) => {
                 const file = e.target.files[0];
-                if (!file) return;
+                if (!file) {
+                    // Jika user membatalkan, panggil clear handler
+                     clearUploadBtn.click();
+                     return;
+                }
                 const reader = new FileReader();
                 reader.onload = (re) => {
                     const base64 = re.target.result;
                     filePreview.src = base64;
                     filePreviewWrapper.style.display = 'block';
+
+                    // HANYA menyimpan data upload ke field 'peta_tambak_upload_base64'
                     uploadHiddenInput.value = base64;
                     idb.saveDraft(currentReg, 'peta_tambak_upload_base64', base64, storeName);
-                    mapPad.clear();
-                    if (canvasHiddenInput) canvasHiddenInput.value = '';
-                    idb.saveDraft(currentReg, 'gambar_peta_tambak', '', storeName);
+                    
                 };
+
                 reader.readAsDataURL(file);
             });
 
+            // [REVISI] Event listener untuk membersihkan upload
             clearUploadBtn.addEventListener('click', () => {
                 fileInput.value = null;
                 filePreview.src = '';
                 filePreviewWrapper.style.display = 'none';
+
+                // Membersihkan data dari draft
                 uploadHiddenInput.value = '';
                 idb.saveDraft(currentReg, 'peta_tambak_upload_base64', null, storeName);
             });
@@ -558,9 +564,7 @@
                         'error');
                 }
             });
-
-
-
+            
         });
     </script>
 @endsection

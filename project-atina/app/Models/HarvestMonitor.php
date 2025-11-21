@@ -37,6 +37,7 @@ class HarvestMonitor extends Model
         'sell_to_other',
         'findings_of_non_conformity',
         'monitoring_data', // <--- [BARU] Tambahkan ini
+        'batch_harvest_data',
         'inputted_by_user_id',
     ];
 
@@ -47,6 +48,7 @@ class HarvestMonitor extends Model
     protected $casts = [
         'statement_answers' => 'array',
         'monitoring_data' => 'array',
+        'batch_harvest_data' => 'array',
         'approved_at' => 'datetime',
         'harvest_date' => 'date',
     ];

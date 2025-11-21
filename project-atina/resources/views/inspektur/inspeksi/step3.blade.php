@@ -190,6 +190,18 @@
 
     <script>
         $(document).ready(function() {
+
+            // ========================================================
+            // [PERBAIKAN CSRF TOKEN]
+            // Setup global AJAX untuk otomatis mengirim CSRF token
+            // yang diambil dari <meta> tag di layout utama.
+            // ========================================================
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
             // ========================================================
             //  INISIALISASI
             // ========================================================
@@ -343,8 +355,8 @@
                     return $.ajax({
                         url: url,
                         type: 'POST',
-                        data: dataObj,
-                        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
+                        data: dataObj
+                        // [PERBAIKAN] Headers dihapus, ditangani $.ajaxSetup
                     });
                 }
 
@@ -379,10 +391,8 @@
                         url: `{{ route('inspeksi.store') }}`,
                         type: 'POST',
                         contentType: 'application/json; charset=utf-8',
-                        data: JSON.stringify(finalDraftData),
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                        }
+                        data: JSON.stringify(finalDraftData)
+                        // [PERBAIKAN] Headers dihapus, ditangani $.ajaxSetup
                     });
 
                     // Jika server mengembalikan object sukses, tampilkan kode inspeksi bila ada
@@ -439,6 +449,12 @@
                         console.error('Fallback form POST juga gagal:', fallbackErr);
                         let msg = 'Koneksi gagal atau server tidak merespon. Data Anda tetap aman tersimpan.';
                         if (fallbackErr && fallbackErr.responseJSON && fallbackErr.responseJSON.message) msg = fallbackErr.responseJSON.message;
+
+                        // [PERBAIKAN] Tampilkan pesan error 419 jika itu masalahnya
+                        if (fallbackErr.status === 419) {
+                            msg = 'Sesi Anda telah berakhir. Silakan muat ulang halaman dan coba lagi.';
+                        }
+
                         await Swal.fire({ title: 'Gagal Mengirim', text: msg, icon: 'warning', confirmButtonColor: '#ffc107' });
                     }
                 } finally {

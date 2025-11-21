@@ -33,11 +33,23 @@ class MasterListExport implements FromView, WithStyles, WithEvents, WithColumnWi
             $query->where('code', 'like', '%' . $this->code . '%');
         }
 
+        // [PERBAIKAN] Kita tambahkan eager loading untuk relasi bertingkat
         $ponds = $query->with([
             'registration', 'farmer', 'inspector',
             'regency', 'subdistrict', 'village',
-            'shrimpSeedSpreads', 'milkfishSeedSpreads',
-            'otherSpeciesSeedSpreads', 'supportingInputs'
+
+            // Ini adalah relasi untuk data tebar benih (sudah ada)
+            'shrimpSeedSpreads',
+            'milkfishSeedSpreads',
+            'otherSpeciesSeedSpreads',
+            'supportingInputs',
+
+            // [PERBAIKAN] Tambahkan ini untuk memuat data Inspektur dari setiap tebar benih
+            'shrimpSeedSpreads.inspection.inspector',
+            'milkfishSeedSpreads.inspection.inspector',
+            'otherSpeciesSeedSpreads.inspection.inspector',
+            'supportingInputs.inspection.inspector',
+
         ])->get();
 
         // Menunjuk ke file Blade
@@ -66,15 +78,29 @@ class MasterListExport implements FromView, WithStyles, WithEvents, WithColumnWi
                         'color' => ['argb' => 'FF000000'], // Hitam
                     ],
                 ],
+                // [TAMBAHAN] Pastikan text-wrapping aktif untuk data
+                'alignment' => [
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP,
+                    'wrapText' => true,
+                ],
             ],
 
             // 2. Styling Header (Baris 4 & 5)
-            'A4:AZ5' => [
+            'A4:AZ5' => [ // 52 kolom (AZ)
                 'font' => ['bold' => true],
                 'alignment' => [
                     'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
-                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER
+                    'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                    'wrapText' => true, // Izinkan header membungkus teks
                 ],
+            ],
+
+            // [TAMBAHAN] Atur alignment default untuk kolom data
+            'A6:J' . $sheet->getHighestDataRow() => [
+                 'alignment' => [ 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP ],
+            ],
+            'O6:T' . $sheet->getHighestDataRow() => [
+                 'alignment' => [ 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_TOP ],
             ],
         ];
     }

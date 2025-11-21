@@ -34,11 +34,13 @@
                     </div>
                     <div class="col-md-3">
                         <label for="status_awal" class="form-label fw-bold">Status Awal</label>
+                        {{-- [FIX]: Sesuai permintaanmu, tidak readonly --}}
                         <input type="text" class="form-control" id="status_awal" name="status_awal"
                             placeholder="Status dari registrasi">
                     </div>
                     <div class="col-md-3">
                         <label for="model_inspeksi" class="form-label">Model Inspeksi</label>
+                        {{-- [FIX]: Sesuai permintaanmu, tidak readonly --}}
                         <input type="text" class="form-control" id="model_inspeksi" name="model_inspeksi">
                     </div>
                 </div>
@@ -72,7 +74,8 @@
                         <option value="">Pilih Nama</option>
                     </select>
                     <span>Jabatan:</span>
-                    <input type="text" class="form-control w-auto" name="jabatan_hadir" placeholder="Jabatan">
+                    {{-- [PERMINTAAN 1]: Input Jabatan dibuat readonly --}}
+                    <input type="text" class="form-control w-auto" name="jabatan_hadir" placeholder="Jabatan" readonly>
                 </div>
 
                 {{-- ======================================================== --}}
@@ -209,6 +212,7 @@
                                 </tr>
                             </thead>
                             <tbody id="windu-tbody">
+                                {{-- Loop ini adalah basis untuk 'template-row' --}}
                                 @for ($i = 0; $i < 3; $i++)
                                 <tr>
                                     <td><input type="date" name="windu_data[{{$i}}][tanggal]" class="form-control"></td>
@@ -234,6 +238,51 @@
                         </table>
                     </div>
                     <button type="button" class="btn btn-sm btn-outline-primary btn-add-row" data-target="#windu-tbody"><i class="bi bi-plus-circle me-1"></i>Tambah Baris</button>
+
+                    {{-- [PERMINTAAN 2]: Menambahkan blok Upload Foto di sini --}}
+                    <div class="mt-3 p-3 border rounded">
+                        <div class="row g-3">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="windu_catatan_penebaran" value="ya" id="catatan_penebaran">
+                                    <label class="form-check-label" for="catatan_penebaran">
+                                        Catatan penebaran
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-lg-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="windu_nota_pembelian" value="ya" id="nota_pembelian">
+                                    <label class="form-check-label" for="nota_pembelian">
+                                        Nota pembelian
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label mb-1">Asal udang yang ditebar berasal dari pembenihan yang disetujui:</label>
+                                <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="radio" name="windu_asal_disetujui" id="windu_asal_ya" value="ya">
+                                        <label class="form-check-label" for="windu_asal_ya">Ya</label>
+                                    </div>
+                                    <div class="form-check mb-0">
+                                        <input class="form-check-input" type="radio" name="windu_asal_disetujui" id="windu_asal_tidak" value="tidak">
+                                        <label class="form-check-label" for="windu_asal_tidak">Tidak</label>
+                                    </div>
+                                    <div class="form-check mb-0 d-flex align-items-center gap-2">
+                                        <input class="form-check-input" type="radio" name="windu_asal_disetujui" id="windu_asal_nama" value="nama_kode">
+                                        <label class="form-check-label" for="windu_asal_nama">Nama/kode:</label>
+                                        <input type="text" name="windu_asal_nama_kode" class="form-control form-control-sm" style="width: 150px;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <small class="d-block mt-3"><i>(Opsional: Lampirkan foto catatan penebaran atau nota pembelian)</i></small>
+                        <div class="photo-upload-area mt-2" id="photo-area-windu" data-name="foto_windu">
+                            <div class="photo-upload-slot add-photo-btn"><i class="bi bi-plus-lg"></i></div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="ms-3 mt-3">
@@ -281,7 +330,7 @@
                     <div class="table-responsive">
                         <table class="table table-bordered align-middle mt-2">
                             <thead class="text-center table-light">
-                                 <tr>
+                                <tr>
                                     <th style="width: 12%;">Tanggal</th>
                                     <th>Spesies</th>
                                     <th>Jumlah Tebar</th>
@@ -359,7 +408,31 @@
         .readonly-row { background-color: #e9ecef; opacity: 0.8; cursor: not-allowed; }
         .readonly-row input, .readonly-row .btn, .readonly-row .form-check-input { pointer-events: none; }
         .editable-section.editing-active { background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: .25rem; padding: 1rem; }
-        input[readonly], textarea[readonly] { background-color: #e9ecef; color: #6c757d; cursor: not-allowed; }
+
+        /* [PERUBAHAN CSS]: Menggunakan styling yg lebih baik untuk input readonly & upload foto */
+        input[readonly]:not([type="radio"]):not([type="checkbox"]):not([name="jabatan_hadir"]),
+        textarea[readonly],
+        select[readonly] {
+            background-color: #f8f9fa; /* Warna lebih terang */
+            color: #212529; /* Teks lebih jelas */
+            cursor: default;
+            border-style: dashed; /* Menandakan ini data master */
+        }
+        /* [PERMINTAAN 1]: Styling khusus untuk Jabatan readonly */
+        input[name="jabatan_hadir"][readonly] {
+             background-color: #e9ecef; /* Jabatan kembali ke abu-abu standar */
+             border-style: solid;
+             color: #6c757d;
+        }
+
+        /* [PERMINTAAN 2]: CSS untuk Upload Foto */
+        .photo-upload-area { display: flex; flex-wrap: wrap; gap: 10px; }
+        .photo-upload-slot { width: 100px; height: 100px; border: 2px dashed #ccc; border-radius: 8px; display: flex; justify-content: center; align-items: center; cursor: pointer; position: relative; overflow: hidden; }
+        .photo-upload-slot.add-photo-btn { font-size: 2.5rem; color: #aaa; }
+        .photo-upload-slot.add-photo-btn:hover { background-color: #f8f9fa; color: #888; }
+        .photo-upload-slot img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-upload-slot .remove-photo-btn { position: absolute; top: 2px; right: 2px; width: 24px; height: 24px; background-color: rgba(0,0,0,0.6); color: white; border: none; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity 0.2s; }
+        .photo-upload-slot:hover .remove-photo-btn { opacity: 1; }
     </style>
 
     {{-- JQuery & Select2 JS --}}
@@ -378,7 +451,7 @@
             pondIdentifierSelect.select2({ placeholder: "Pilih atau Cari Tambak", allowClear: true, width: '100%' });
 
             // ========================================================
-            // FUNGSI UTAMA (Baru dan Terpusat)
+            // FUNGSI UTAMA (VERSI 4.0 - FINAL)
             // ========================================================
             async function loadPondData(identifier) {
                 if (!identifier) {
@@ -386,9 +459,12 @@
                     return;
                 }
 
-                form.find('input, button, select').prop('disabled', true);
+                // [PERBAIKAN V4.0 - BAGIAN 1]
+                // Hanya nonaktifkan pemilih, BUKAN seluruh form.
+                // Ini agar form[0].reset() di populateFullForm bisa bekerja.
+                pondIdentifierSelect.prop('disabled', true);
 
-                // 1. Ambil Data Master (dari server atau cache)
+                // 1. Ambil Data Master
                 let masterData;
                 try {
                     const result = await $.ajax({ url: `{{ route('inspeksi.getPondDetails') }}`, type: 'GET', data: { identifier } });
@@ -405,22 +481,35 @@
                 // 2. Ambil Data Draft
                 const draftData = await idbInspeksi.restoreData(storeName, identifier);
 
-                // 3. Populasi Form dengan urutan yang benar
-                // Pastikan #id_pond menyimpan primary key numerik dari pond (bukan 'reg')
+                // 3. Populasi Form
                 if (masterData && masterData.id) {
                     $('#id_pond').val(masterData.id);
                 } else {
-                    // Fallback: jika masterData tidak ada (mis. dari cache), coba ambil data-pond-id dari option select
                     const opt = pondIdentifierSelect.find(`option[value="${identifier}"]`);
                     const pid = opt.data('pond-id');
                     if (pid) $('#id_pond').val(pid);
                     else $('#id_pond').val('');
                 }
 
+                // Memanggil populateFullForm versi V4
                 populateFullForm(masterData, draftData);
 
-                form.find('input, button, select').prop('disabled', false);
-                $('.editable-section:not(.editing-active)').find('input, textarea, select').prop('disabled', true);
+                // 4. Kembalikan state
+
+                // [PERBAIKAN V4.0 - BAGIAN 2]
+                // Kunci kembali field di 'editable-section' ke state default (bawaan HTML)
+                // Ini dijalankan SETELAH populateFullForm selesai mengisi data
+                $('.editable-section:not(.editing-active)').find('input[type=radio], input[type=checkbox], select').prop('disabled', true);
+                $('.editable-section:not(.editing-active)').find('input[type=text], input[type=date], textarea').prop('readonly', true);
+
+                // Pastikan 3 field master (yg abu2) tidak disabled, HANYA readonly
+                $('input[name="name_of_farm"], input[name="village"], input[name="subdistrict"]').prop('disabled', false).prop('readonly', true);
+
+                // Kunci field yang PASTI readonly
+                $('input[name="nama_inspektur"], input[name="nama_petani_utama"], input[name="kode_inspeksi"]').prop('readonly', true);
+                $('input[name="jabatan_hadir"]').prop('readonly', true); // Kunci jabatan
+
+                // Aktifkan kembali pemilih
                 pondIdentifierSelect.prop('disabled', false);
                 document.dispatchEvent(new CustomEvent('draftIdCreated', { detail: { draftId: identifier } }));
             }
@@ -432,14 +521,24 @@
                 if (typeof idbInspeksi === 'undefined') return console.error("Pustaka idb-inspeksi.js tidak ditemukan.");
                 await idbInspeksi.init(['drafts_inspeksi', 'master_tambak']);
 
+                // Simpan template dari baris pertama
                 $('tbody[id$="-tbody"]').each(function() {
                     $(this).data('template-row', $(this).find('tr:first').prop('outerHTML'));
                 });
 
+                // Kosongkan tabel saat load, agar diisi oleh populateFullForm
+                $('tbody[id$="-tbody"]').empty();
+
                 const draftIdFromUrl = new URLSearchParams(window.location.search).get('draft_id');
                 if (draftIdFromUrl) {
-                    pondIdentifierSelect.val(draftIdFromUrl).trigger('change.select2');
-                    await loadPondData(draftIdFromUrl);
+                    if ($(`#pond_identifier option[value="${draftIdFromUrl}"]`).length) {
+                        pondIdentifierSelect.val(draftIdFromUrl).trigger('change.select2');
+                        await loadPondData(draftIdFromUrl);
+                    } else {
+                        resetFullForm();
+                    }
+                } else {
+                    resetFullForm();
                 }
 
                 setupAutoSave();
@@ -451,11 +550,17 @@
             pondIdentifierSelect.on('change', function() {
                 const selectedId = $(this).val();
                 if (selectedId) {
-                    // selectedId is the registration identifier (reg) used as draft key
                     loadPondData(selectedId);
                 } else {
                     resetFullForm();
                 }
+            });
+
+            // Listener untuk Jabatan Otomatis
+            form.on('change', '#select_nama_hadir', function() {
+                const selectedOption = $(this).find('option:selected');
+                const jabatan = selectedOption.data('jabatan') || '';
+                $('input[name="jabatan_hadir"]').val(jabatan);
             });
 
             $('#btnNext').on('click', async function() {
@@ -471,8 +576,8 @@
                 if (!draftId) return Swal.fire('Error', 'Harap pilih Tambak terlebih dahulu.', 'error');
 
                 try {
-                    let obj = getCleanFormDataObject(); // Ambil data bersih
-                    obj.step1_completed = true; // Tambahkan penanda selesai
+                    let obj = getCleanFormDataObject();
+                    obj.step1_completed = true;
                     await idbInspeksi.updateData(storeName, draftId, obj);
                     window.location.href = `{{ route('inspeksi.step2.create') }}?draft_id=${encodeURIComponent(draftId)}`;
                 } catch (err) {
@@ -481,6 +586,7 @@
                 }
             });
 
+            // Listener untuk checkbox Tipe Benur
             form.on('change', 'input[name*="[tipe_benur]"], input[name*="[tipe_gl]"]', function() {
                 toggleNextInput(this);
             });
@@ -489,6 +595,9 @@
                 const $tbody = $($(this).data('target'));
                 const $newRow = $($tbody.data('template-row')).clone(true);
                 $newRow.removeClass('readonly-row');
+                $newRow.find('input[type="text"], input[type="date"], input[type="number"], textarea').val('');
+                $newRow.find('input[type="checkbox"], input[type="radio"]').prop('checked', false);
+                $newRow.find('input[name*="[umur_benur]"], input[name*="[umur_gl]"]').hide();
                 $tbody.append($newRow);
                 reindexRows($tbody);
             });
@@ -497,48 +606,122 @@
                 const $row = $(this).closest('tr');
                 if ($row.hasClass('readonly-row')) return;
                 const $tbody = $row.closest('tbody');
-                if ($tbody.find('tr:not(.readonly-row)').length > 0) { // Hanya hitung baris yang bisa diedit
-                    if ($tbody.find('tr:not(.readonly-row)').length > 1) {
-                        $row.remove();
-                    } else {
-                        // Reset baris terakhir jika hanya sisa satu
-                        const $newRow = $($tbody.data('template-row')).clone(true);
-                        $row.replaceWith($newRow);
-                    }
+                if ($tbody.find('tr:not(.readonly-row)').length > 1) {
+                    $row.remove();
+                } else {
+                    $row.find('input[type="text"], input[type="date"], input[type="number"], textarea').val('');
+                    $row.find('input[type="checkbox"], input[type="radio"]').prop('checked', false);
+                    $row.find('input[name*="[umur_benur]"], input[name*="[umur_gl]"]').hide();
                 }
                 reindexRows($tbody);
             });
 
+            // Listener Tombol 'Ubah Data'
             $('.toggle-edit-btn').on('click', function() {
                 const targetSelector = $(this).data('target');
                 const $targetSection = $(targetSelector);
                 const isEditing = $targetSection.hasClass('editing-active');
 
                 if (isEditing) {
+                    // Kunci Lagi
                     $targetSection.find('input, textarea, select').not('[name="name_of_farm"], [name="village"], [name="subdistrict"]').prop('readonly', true);
                     $targetSection.find('input[type=radio], input[type=checkbox], select').prop('disabled', true);
                     $targetSection.removeClass('editing-active');
                     $(this).html('<i class="bi bi-pencil-square me-1"></i> Ubah Data').removeClass('btn-secondary').addClass('btn-outline-secondary');
                 } else {
+                    // Buka Kunci
                     $targetSection.find('input, textarea, select').prop('readonly', false).prop('disabled', false);
+                    $targetSection.find('input[name="name_of_farm"], input[name="village"], input[name="subdistrict"]').prop('readonly', true); // 3 field master tetap readonly
                     $targetSection.addClass('editing-active');
                     $(this).html('<i class="bi bi-lock-fill me-1"></i> Kunci Data').removeClass('btn-outline-secondary').addClass('btn-secondary');
+                }
+                 // Logika sewa wrapper
+                if (targetSelector === '#lahan-data') {
+                    const statusLahan = $targetSection.find('input[name="status_lahan"]:checked').val();
+                    if (statusLahan && statusLahan !== 'Milik Pribadi') {
+                        $('#sewaWrapper').show();
+                    } else {
+                        $('#sewaWrapper').hide();
+                    }
                 }
             });
 
             // ========================================================
+            //  Fungsi Upload Foto
+            // ========================================================
+            function createPhotoPreview(base64, name, container) {
+                const previewHtml = `
+                    <div class="photo-upload-slot">
+                        <input type="hidden" name="${name}[]" value="${base64}">
+                        <img src="${base64}" alt="Preview">
+                        <button type="button" class="remove-photo-btn" aria-label="Hapus foto">&times;</button>
+                    </div>
+                `;
+                $(container).find('.add-photo-btn').before(previewHtml);
+            }
+
+            function restorePhotos(draftData) {
+                $('.photo-upload-area').each(function() {
+                    const container = this;
+                    const name = $(container).data('name');
+                    let rawPhotos = draftData[`${name}[]`] || draftData[name];
+                    let photos = [];
+                    if (rawPhotos) {
+                        photos = Array.isArray(rawPhotos) ? rawPhotos : [rawPhotos];
+                    }
+                    $(container).find('.photo-upload-slot:not(.add-photo-btn)').remove();
+                    if (photos.length > 0) {
+                        photos.forEach(base64 => {
+                            if (base64) {
+                                createPhotoPreview(base64, name, container);
+                            }
+                        });
+                    }
+                });
+            }
+
+            form.on('click', '.add-photo-btn', function() {
+                const area = $(this).closest('.photo-upload-area');
+                const fileInput = $('<input type="file" accept="image/*" multiple style="display: none;">');
+                fileInput.click();
+                fileInput.on('change', function(event) {
+                    const files = event.target.files;
+                    if (!files || files.length === 0) return;
+                    for (const file of files) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            const base64 = e.target.result;
+                            const name = area.data('name');
+                            createPhotoPreview(base64, name, area);
+                            form.trigger('input');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+
+            form.on('click', '.remove-photo-btn', function() {
+                $(this).closest('.photo-upload-slot').remove();
+                form.trigger('input');
+            });
+
+
+            // ========================================================
             //  Fungsi-Fungsi Pembantu
             // ========================================================
-            // Draft ID (used as key for indexedDB) should remain the registration identifier (reg)
             const getDraftId = () => pondIdentifierSelect.val() || null;
             function setupAutoSave() {
                 if(typeof idbInspeksi !== 'undefined') {
-                    form.on('input change', async () => {
-                        const id = getDraftId();
-                        if (id) {
-                            let data = getCleanFormDataObject();
-                            await idbInspeksi.updateData(storeName, id, data);
-                        }
+                    let saveTimer;
+                    form.on('input change', () => {
+                        clearTimeout(saveTimer);
+                        saveTimer = setTimeout(async () => {
+                            const id = getDraftId();
+                            if (id) {
+                                let data = getCleanFormDataObject();
+                                await idbInspeksi.updateData(storeName, id, data);
+                            }
+                        }, 500);
                     });
                 }
             }
@@ -560,6 +743,7 @@
                 }
             }
 
+            // Fungsi reset saat tidak ada tambak dipilih
             function resetFullForm() {
                 const selectedPond = pondIdentifierSelect.val();
                 form[0].reset();
@@ -567,156 +751,284 @@
                 $('#select_nama_hadir').empty().append('<option value="">Pilih Nama</option>');
                 $('.editable-section').removeClass('editing-active').find('input, textarea, select').prop('readonly', true).prop('disabled', true);
                 $('.toggle-edit-btn').html('<i class="bi bi-pencil-square me-1"></i> Ubah Data').removeClass('btn-secondary').addClass('btn-outline-secondary');
+
+                $('.photo-upload-slot:not(.add-photo-btn)').remove();
+                $('#sewaWrapper').hide();
+
                 $('tbody[id$="-tbody"]').each(function() {
                     const $tbody = $(this);
-                    $tbody.empty();
+                    $tbody.empty(); // Kosongkan dulu
                     for (let i = 0; i < 3; i++) {
                         if ($tbody.data('template-row')) {
-                            $tbody.append($($tbody.data('template-row')).clone(true));
+                            const $newRow = $($tbody.data('template-row')).clone(true);
+                            $newRow.removeClass('readonly-row');
+                            $newRow.find('input[type="text"], input[type="date"], input[type="number"], textarea').val('');
+                            $newRow.find('input[type="checkbox"], input[type="radio"]').prop('checked', false);
+                            $newRow.find('input[name*="[umur_benur]"], input[name*="[umur_gl]"]').hide();
+                            $tbody.append($newRow);
                         }
                     }
                     reindexRows($tbody);
                 });
             }
 
-            // ========================================================
-            // FUNGSI POPULATE FORM YANG SUDAH DIPERBAIKI
-            // ========================================================
+            // =================================================================
+            // FUNGSI PENGISIAN FORM UTAMA (VERSI 4.0 - FINAL)
+            // =================================================================
             function populateFullForm(masterData, draftData) {
-                resetFullForm();
 
-                // Tahap 1: Isi data master (sebagai basis)
+                // [PERBAIKAN V4.0 - BAGIAN 3]
+                // 1. Selamatkan ID pond
+                const selectedPond = pondIdentifierSelect.val();
+
+                // 2. Reset manual tombol & UI di section 'editable'
+                $('.editable-section').each(function() {
+                    const $section = $(this);
+                    $section.removeClass('editing-active');
+                    $(`.toggle-edit-btn[data-target="#${$section.attr('id')}"]`)
+                        .html('<i class="bi bi-pencil-square me-1"></i> Ubah Data')
+                        .removeClass('btn-secondary').addClass('btn-outline-secondary');
+                });
+                $('#sewaWrapper').hide();
+
+                // 3. Panggil reset() untuk SELURUH form.
+                // Ini sekarang akan membersihkan 'tanggal_kunjungan', 'operasional', 'lahan', dll.
+                // karena field-field itu TIDAK LAGI dinonaktifkan oleh loadPondData.
+                form[0].reset();
+
+                // 4. Kembalikan ID pond ke pemilih
+                pondIdentifierSelect.val(selectedPond).trigger('change.select2');
+
+                // 5. Kosongkan UI/Tabel dinamis
+                $('tbody[id$="-tbody"]').empty();
+                $('.photo-upload-slot:not(.add-photo-btn)').remove();
+                $('#select_nama_hadir').empty().append('<option value="">Pilih Nama</option>');
+                // --- Akhir Perbaikan V4.0 ---
+
+
+                // Helper pengisi data (sudah benar, tidak memicu autosave)
+                const fillWithDraftPriority = (selector, masterVal, draftVal) => {
+                    const value = (draftVal !== undefined && draftVal !== null && draftVal !== "") ? draftVal : masterVal;
+                    if (value != null) {
+                        form.find(selector).val(value);
+                    }
+                };
+                const fillRadioWithDraftPriority = (name, masterVal, draftVal) => {
+                    const value = (draftVal !== undefined && draftVal !== null) ? draftVal : masterVal;
+                    if (value) {
+                        form.find(`input[name="${name}"][value="${value}"]`).prop('checked', true);
+                    }
+                };
+
+                // Tahap 1: Isi data master & draf secara bersamaan
                 if (masterData) {
-                    const fill = (selector, value) => form.find(selector).val(value || '').trigger('input');
-                    const fillRadio = (name, value) => { if(value) form.find(`input[name="${name}"][value="${value}"]`).prop('checked', true); };
                     const farmer = masterData.farmer || {};
+                    const d = draftData || {}; // Buat objek draf kosong jika null
 
-                    fill('#nama_petani_utama', farmer.name_of_farmer);
-                    fill('input[name="name_of_farm"]', masterData.name_of_farm);
-                    fill('input[name="village"]', masterData.village);
-                    fill('input[name="subdistrict"]', masterData.subdistrict?.subdistrict_name);
-                    fill('input[name="status_awal"]', masterData.registered_by_initials);
+                    fillWithDraftPriority('#nama_petani_utama', farmer.name_of_farmer, null);
+                    fillWithDraftPriority('input[name="status_awal"]', masterData.registered_by_initials, d.status_awal);
+                    fillWithDraftPriority('input[name="model_inspeksi"]', null, d.model_inspeksi);
 
-                    fill('input[name="name_of_farmer"]', farmer.name_of_farmer);
-                    fill('input[name="awal_budidaya_pemilik"]', farmer.start_of_cultivation_owner);
-                    fillRadio('baca_tulis_pemilik', farmer.literacy_owner);
-                    fill('input[name="assistant_of_farmer"]', farmer.assistant_of_farmer);
-                    fill('input[name="awal_budidaya_asisten"]', farmer.start_of_cultivation_assistant);
-                    fillRadio('baca_tulis_asisten', farmer.literacy_assistant);
-                    fill('input[name="name_of_caretaker"]', farmer.name_of_caretaker);
-                    fill('input[name="awal_budidaya_penjaga"]', farmer.start_of_cultivation_caretaker);
-                    fillRadio('baca_tulis_penjaga', farmer.literacy_caretaker);
+                    // Mengisi Operasional
+                    fillWithDraftPriority('input[name="name_of_farm"]', masterData.name_of_farm, d.name_of_farm);
+                    fillWithDraftPriority('input[name="village"]', masterData.village?.village_name, d.village);
+                    fillWithDraftPriority('input[name="subdistrict"]', masterData.subdistrict?.subdistrict_name, d.subdistrict);
 
-                    fill('input[name="total_luas"]', masterData.total_area);
-                    fill('input[name="luas_efektif"]', masterData.effective_area);
-                    fill('input[name="jumlah_petakan"]', masterData.number_of_plots);
-                    fill('textarea[name="legalitas_lahan"]', masterData.land_legality);
-                    fill('input[name="jenis_ijin"]', masterData.permit_type);
-                    fillRadio('status_lahan', masterData.legality_of_farm);
-                    if (masterData.legality_of_farm !== 'Milik Pribadi') $('#sewaWrapper').show();
+                    fillWithDraftPriority('input[name="name_of_farmer"]', farmer.name_of_farmer, d.name_of_farmer);
+                    fillWithDraftPriority('input[name="awal_budidaya_pemilik"]', farmer.start_of_cultivation_owner, d.awal_budidaya_pemilik);
+                    fillRadioWithDraftPriority('baca_tulis_pemilik', farmer.literacy_owner, d.baca_tulis_pemilik);
 
+                    fillWithDraftPriority('input[name="assistant_of_farmer"]', farmer.assistant_of_farmer, d.assistant_of_farmer);
+                    fillWithDraftPriority('input[name="awal_budidaya_asisten"]', farmer.start_of_cultivation_assistant, d.awal_budidaya_asisten);
+                    fillRadioWithDraftPriority('baca_tulis_asisten', farmer.literacy_assistant, d.baca_tulis_asisten);
+
+                    fillWithDraftPriority('input[name="name_of_caretaker"]', farmer.name_of_caretaker, d.name_of_caretaker);
+                    fillWithDraftPriority('input[name="awal_budidaya_penjaga"]', farmer.start_of_cultivation_caretaker, d.awal_budidaya_penjaga);
+                    fillRadioWithDraftPriority('baca_tulis_penjaga', farmer.literacy_caretaker, d.baca_tulis_penjaga);
+
+                    // Mengisi Lahan
+                    fillWithDraftPriority('input[name="total_luas"]', masterData.total_area, d.total_luas);
+                    fillWithDraftPriority('input[name="luas_efektif"]', masterData.effective_area, d.luas_efektif);
+                    fillWithDraftPriority('input[name="jumlah_petakan"]', masterData.number_of_plots, d.jumlah_petakan);
+                    fillWithDraftPriority('input[name="petakan_pembagi"]', masterData.petakan_pembagi, d.petakan_pembagi);
+                    fillWithDraftPriority('textarea[name="legalitas_lahan"]', masterData.land_legality, d.legalitas_lahan);
+                    fillWithDraftPriority('input[name="jenis_ijin"]', masterData.jenis_ijin, d.jenis_ijin);
+                    fillWithDraftPriority('textarea[name="pelanggaran"]', masterData.pelanggaran, d.pelanggaran);
+                    fillRadioWithDraftPriority('status_lahan', masterData.legality_of_farm, d.status_lahan);
+
+                    if (form.find('input[name="status_lahan"]:checked').val() !== 'Milik Pribadi') $('#sewaWrapper').show();
+
+                    // Mengisi Orang Hadir
                     const selectHadir = $('#select_nama_hadir');
-                    if (farmer.name_of_farmer) selectHadir.append(`<option value="${farmer.name_of_farmer}">${farmer.name_of_farmer}</option>`);
-                    if (farmer.name_of_caretaker) selectHadir.append(`<option value="${farmer.name_of_caretaker}">${farmer.name_of_caretaker}</option>`);
-                    if (farmer.assistant_of_farmer) selectHadir.append(`<option value="${farmer.assistant_of_farmer}">${farmer.assistant_of_farmer}</option>`);
-                }
+                    if (farmer.name_of_farmer) selectHadir.append(`<option value="${farmer.name_of_farmer}" data-jabatan="Pemilik / Pengelola">${farmer.name_of_farmer}</option>`);
+                    if (farmer.assistant_of_farmer && farmer.assistant_of_farmer.trim() !== '-' && farmer.assistant_of_farmer.trim() !== '') selectHadir.append(`<option value="${farmer.assistant_of_farmer}" data-jabatan="Asisten Petani">${farmer.assistant_of_farmer}</option>`);
+                    if (farmer.name_of_caretaker) selectHadir.append(`<option value="${farmer.name_of_caretaker}" data-jabatan="Penjaga Tambak">${farmer.name_of_caretaker}</option>`);
 
-                // Tahap 2: Timpa dengan data dari draft untuk field STATIS
-                if (draftData) {
-                    idbInspeksi.restoreToForm(form[0], draftData);
-                }
+                    // Isi sisa form dari draf (yang tidak ada di master)
+                    if (draftData) {
+                        fillWithDraftPriority('input[name="tanggal_kunjungan"]', null, d.tanggal_kunjungan);
+                        fillWithDraftPriority('input[name="jam_mulai"]', null, d.jam_mulai);
+                        fillWithDraftPriority('input[name="jam_selesai"]', null, d.jam_selesai);
+                        fillWithDraftPriority('textarea[name="penanganan_pasca_panen"]', null, d.penanganan_pasca_panen);
+                        fillWithDraftPriority('input[name="pencatatan_hasil_text"]', null, d.pencatatan_hasil_text);
+                        fillWithDraftPriority('textarea[name="cara_panen_lain"]', null, d.cara_panen_lain);
 
-                // Tahap 3: Rekonstruksi & Isi tabel DINAMIS (Tebar Benih) dari draft
-                if (draftData) {
-                    ['windu', 'bandeng', 'lainnya'].forEach(type => {
-                        const dataKey = `${type}_data`;
-                        const $tbody = $(`#${type}-tbody`);
-                        const templateRow = $tbody.data('template-row');
+                        // Isi checkbox dari draft
+                        if(d.pasca_panen) form.find('input[name="pasca_panen"]').prop('checked', true);
+                        if(d.pencatatan_hasil) form.find('input[name="pencatatan_hasil"]').prop('checked', true);
+                        if(d.windu_catatan_penebaran) form.find('input[name="windu_catatan_penebaran"]').prop('checked', true);
+                        if(d.windu_nota_pembelian) form.find('input[name="windu_nota_pembelian"]').prop('checked', true);
+                        if(d.windu_asal_disetujui) fillRadioWithDraftPriority('windu_asal_disetujui', null, d.windu_asal_disetujui);
+                        if(d.windu_asal_nama_kode) fillWithDraftPriority('input[name="windu_asal_nama_kode"]', null, d.windu_asal_nama_kode);
 
-                        if (draftData[dataKey] && Array.isArray(draftData[dataKey])) {
-                            $tbody.empty();
 
-                            draftData[dataKey].forEach((rowData, index) => {
-                                if (!rowData) return;
-
-                                const $newRow = $(templateRow).clone(true);
-
-                                $newRow.find('[name$="[tanggal]"]').val(rowData.tanggal || '');
-                                $newRow.find('[name$="[jumlah_tebar]"]').val(rowData.jumlah_tebar || '');
-                                $newRow.find('[name$="[kedokan]"]').val(rowData.kedokan || '');
-                                $newRow.find('[name$="[beli_dari]"]').val(rowData.beli_dari || '');
-                                if (type === 'lainnya') {
-                                    $newRow.find('[name$="[spesies]"]').val(rowData.spesies || '');
-                                }
-
-                                if (rowData.keterangan && Array.isArray(rowData.keterangan)) {
-                                    rowData.keterangan.forEach(ketValue => {
-                                        $newRow.find(`input[name$="[keterangan][]"][value="${ketValue}"]`).prop('checked', true);
-                                    });
-                                }
-
-                                if (type === 'windu') {
-                                    if (rowData.tipe_benur) {
-                                        const cb = $newRow.find('[name$="[tipe_benur]"]').prop('checked', true);
-                                        $newRow.find('[name$="[umur_benur]"]').val(rowData.umur_benur || '');
-                                        toggleNextInput(cb[0]);
-                                    }
-                                    if (rowData.tipe_gl) {
-                                        const cb = $newRow.find('[name$="[tipe_gl]"]').prop('checked', true);
-                                        $newRow.find('[name$="[umur_gl]"]').val(rowData.umur_gl || '');
-                                        toggleNextInput(cb[0]);
-                                    }
-                                } else if (type === 'bandeng') {
-                                    if (rowData.tipe) {
-                                        $newRow.find(`input[name$="[tipe]"][value="${rowData.tipe}"]`).prop('checked', true);
-                                    }
-                                }
-
-                                $tbody.append($newRow);
-                            });
-                            reindexRows($tbody);
+                        // Set 'Orang Hadir' & Jabatan (tanpa trigger)
+                        if (d.nama_hadir) {
+                            $('#select_nama_hadir').val(d.nama_hadir);
+                            const selectedOption = $('#select_nama_hadir').find('option:selected');
+                            const jabatan = selectedOption.data('jabatan') || '';
+                            $('input[name="jabatan_hadir"]').val(jabatan);
                         }
-                    });
-                }
 
-                // Tahap 4: Kunci baris riwayat dari master (setelah semua data draft dimuat)
-                if (masterData) {
+                        // Restore Foto
+                        if (typeof restorePhotos === 'function') {
+                            restorePhotos(d);
+                        }
+                    }
+
+                    // Tahap 2: Isi RIWAYAT (DINAMIS) dari master
                     const lockAndFillRow = ($tbody, seedData, type) => {
                         if (!seedData || !Object.keys(seedData).length || !seedData.date) return;
-                        const $row = $tbody.find('tr:first');
+                        const $row = $($tbody.data('template-row')).clone(true); // Selalu CLONE
                         if($row.length === 0) return;
-
                         $row.addClass('readonly-row').find('input, select, button').prop('disabled', true);
+                        $row.find('.btn-delete-row').hide();
                         $row.find('[name$="[tanggal]"]').val(seedData.date);
                         $row.find('[name$="[jumlah_tebar]"]').val(seedData.total_release);
                         $row.find('[name$="[kedokan]"]').val(seedData.number_of_pond);
-
                         if (type === 'windu') {
-                                $row.find('[name$="[beli_dari]"]').val(seedData.name_of_supplier);
-                                const stockType = String(seedData.type_of_stock).toLowerCase();
-                                if(stockType.includes('benur')){
-                                    const cb = $row.find('[name$="[tipe_benur]"]').prop('checked', true);
-                                    $row.find('[name$="[umur_benur]"]').val(seedData.stock_age);
-                                    toggleNextInput(cb[0]);
-                                }
+                            $row.find('[name$="[beli_dari]"]').val(seedData.name_of_supplier);
+                            const stockType = String(seedData.type_of_stock).toLowerCase();
+                            if(stockType.includes('benur')){
+                                $row.find('[name$="[tipe_benur]"]').prop('checked', true);
+                                $row.find('[name$="[umur_benur]"]').val(seedData.stock_age).show();
+                            }
+                             if(stockType.includes('gl')){
+                                $row.find('[name$="[tipe_gl]"]').prop('checked', true);
+                                $row.find('[name$="[umur_gl]"]').val(seedData.stock_age).show();
+                            }
                         } else {
-                                $row.find('[name$="[beli_dari]"]').val(seedData.source_of_stock);
-                                if (type === 'bandeng' && seedData.type_of_stock) {
-                                    $row.find(`[name$="[tipe]"][value="${seedData.type_of_stock.toLowerCase()}"]`).prop('checked', true);
-                                }
-                                if (type === 'lainnya') {
-                                    $row.find('[name$="[spesies]"]').val(seedData.species);
-                                }
+                            $row.find('[name$="[beli_dari]"]').val(seedData.source_of_stock);
+                            if (type === 'bandeng' && seedData.type_of_stock) {
+                                $row.find(`[name$="[tipe]"][value="${seedData.type_of_stock.toLowerCase()}"]`).prop('checked', true);
+                            }
+                            if (type === 'lainnya') {
+                                $row.find('[name$="[spesies]"]').val(seedData.species);
+                            }
                         }
+                        if (seedData.keterangan_array && Array.isArray(seedData.keterangan_array)) {
+                            seedData.keterangan_array.forEach(ketValue => {
+                                if (ketValue) $row.find(`input[name$="[keterangan][]"][value="${ketValue.trim().toLowerCase()}"]`).prop('checked', true);
+                            });
+                        }
+                        $tbody.append($row); // APPEND (Tambah) baris riwayat
                     };
                     lockAndFillRow($('#windu-tbody'), masterData.latest_shrimp_seed_spread, 'windu');
                     lockAndFillRow($('#bandeng-tbody'), masterData.latest_milkfish_seed_spread, 'bandeng');
                     lockAndFillRow($('#lainnya-tbody'), masterData.latest_other_species_seed_spread, 'lainnya');
                 }
 
+                // Tahap 3: Isi data DRAFT (DINAMIS)
+                ['windu', 'bandeng', 'lainnya'].forEach(type => {
+                    const dataKey = `${type}_data`;
+                    const $tbody = $(`#${type}-tbody`);
+                    const templateRow = $tbody.data('template-row');
+
+                    // Support both structured arrays and flattened draft keys (e.g. "windu_data[0][tanggal]")
+                    let draftArray = [];
+                    if (draftData && draftData[dataKey] && Array.isArray(draftData[dataKey])) {
+                        draftArray = draftData[dataKey];
+                    } else if (draftData) {
+                        // Reconstruct array from flattened keys
+                        const rowPattern = new RegExp('^' + type + '_data\\\[(\\d+)\\\]\\\[(.+?)\\\](?:\\\[\\\])?$');
+                        Object.keys(draftData).forEach(k => {
+                            const m = k.match(rowPattern);
+                            if (!m) return;
+                            const idx = parseInt(m[1], 10);
+                            const field = m[2];
+                            draftArray[idx] = draftArray[idx] || {};
+                            const val = draftData[k];
+                            if (field === 'keterangan') {
+                                draftArray[idx].keterangan = draftArray[idx].keterangan || [];
+                                if (Array.isArray(val)) draftArray[idx].keterangan = draftArray[idx].keterangan.concat(val.filter(v => v !== ''));
+                                else if (val !== '') draftArray[idx].keterangan.push(val);
+                            } else {
+                                draftArray[idx][field] = val;
+                            }
+                        });
+                        draftArray = draftArray.filter(r => r && Object.keys(r).length > 0);
+                        if (draftArray.length) console.log(`    📋 Reconstructed ${dataKey} from flattened keys:`, draftArray);
+                    }
+
+                    if (draftArray && Array.isArray(draftArray) && draftArray.length > 0) {
+                        draftArray.forEach((rowData) => {
+                            if (!rowData || (!rowData.tanggal && !rowData.jumlah_tebar && !rowData.kedokan && !rowData.beli_dari && !rowData.tipe_benur && !rowData.tipe_gl && !rowData.tipe && !rowData.spesies)) return;
+                            const $newRow = $(templateRow).clone(true);
+                            $newRow.removeClass('readonly-row');
+                            $newRow.find('[name$="[tanggal]"]').val(rowData.tanggal || '');
+                            $newRow.find('[name$="[jumlah_tebar]"]').val(rowData.jumlah_tebar || '');
+                            $newRow.find('[name$="[kedokan]"]').val(rowData.kedokan || '');
+                            $newRow.find('[name$="[beli_dari]"]').val(rowData.beli_dari || '');
+                            if (type === 'lainnya') {
+                                $newRow.find('[name$="[spesies]"]').val(rowData.spesies || '');
+                            }
+                            if (rowData.keterangan && Array.isArray(rowData.keterangan)) {
+                                rowData.keterangan.forEach(ketValue => {
+                                    if (ketValue) $newRow.find(`input[name$="[keterangan][]"]`).each(function() {
+                                        if ($(this).val().toLowerCase() === String(ketValue).trim().toLowerCase()) $(this).prop('checked', true);
+                                    });
+                                });
+                            }
+                            if (type === 'windu') {
+                                if (rowData.tipe_benur) {
+                                    $newRow.find('[name$="[tipe_benur]"]').prop('checked', true);
+                                    $newRow.find('[name$="[umur_benur]"]').val(rowData.umur_benur || '').show();
+                                }
+                                if (rowData.tipe_gl) {
+                                    $newRow.find('[name$="[tipe_gl]"]').prop('checked', true);
+                                    $newRow.find('[name$="[umur_gl]"]').val(rowData.umur_gl || '').show();
+                                }
+                            } else if (type === 'bandeng') {
+                                if (rowData.tipe) {
+                                    $newRow.find(`input[name$="[tipe]"][value="${rowData.tipe}"]`).prop('checked', true);
+                                }
+                            }
+                            $tbody.append($newRow); // APPEND (Tambah) baris draft
+                        });
+                    }
+
+                    // Tahap 4: Jika tidak ada baris yang bisa diedit, tambahkan 3 baris kosong
+                    if ($tbody.find('tr:not(.readonly-row)').length === 0) {
+                        for (let i = 0; i < 3; i++) {
+                            if ($tbody.data('template-row')) {
+                                const $newRow = $($tbody.data('template-row')).clone(true);
+                                $newRow.removeClass('readonly-row');
+                                $newRow.find('input[type="text"], input[type="date"], input[type="number"], textarea').val('');
+                                $newRow.find('input[type="checkbox"], input[type="radio"]').prop('checked', false);
+                                $newRow.find('input[name*="[umur_benur]"], input[name*="[umur_gl]"]').hide();
+                                $tbody.append($newRow);
+                            }
+                        }
+                    }
+
+                    reindexRows($tbody); // Re-index SEMUA baris
+                });
+
+                // Panggil toggle di akhir
                 $('input[name*="[tipe_benur]"], input[name*="[tipe_gl]"]', form).each(function() { toggleNextInput(this); });
             }
 
+            // Fungsi Validasi
             function validateStep1() {
                 const errors = [];
                 if (!$('#pond_identifier').val()) errors.push('<b>Kode Tambak</b> harus dipilih.');
@@ -725,28 +1037,94 @@
                 return errors;
             }
 
+            // Fungsi Mengambil Data Form (Sudah Benar)
             function getCleanFormDataObject() {
-                const readonlyInputs = form.find('.readonly-row [name]');
-                readonlyInputs.prop('disabled', true);
+                // --- Langkah 1: Nonaktifkan input di baris riwayat (readonly-row) ---
+                const readonlyRowInputs = form.find('.readonly-row [name]');
+                readonlyRowInputs.prop('disabled', true);
 
+                // --- Langkah 2: Aktifkan sementara input di bagian Operasional & Lahan ---
+                const lockedSections = form.find('#operasional-data, #lahan-data');
+                const lockedInputs = lockedSections.find('input, textarea, select');
+                const originalStates = [];
+                lockedInputs.each(function() {
+                    const $el = $(this);
+                    originalStates.push({ el: $el, readonly: $el.prop('readonly'), disabled: $el.prop('disabled') });
+                    $el.prop('readonly', false).prop('disabled', false);
+                });
+
+                // --- Langkah 3: Ambil Data Formulir ---
                 const fd = new FormData(form[0]);
-                let obj = (typeof idbInspeksi?._formDataToObject === 'function') ? idbInspeksi._formDataToObject(fd) : Object.fromEntries(fd.entries());
+                let obj = {};
+                if (typeof idbInspeksi?._formDataToObject === 'function') {
+                    obj = idbInspeksi._formDataToObject(fd);
+                } else {
+                    fd.forEach((value, key) => {
+                            if (key.endsWith('[]')) {
+                                const newKey = key.slice(0, -2);
+                                if (!obj[newKey]) obj[newKey] = [];
+                                obj[newKey].push(value);
+                            } else {
+                                obj[key] = value;
+                            }
+                    });
+                }
 
-                readonlyInputs.prop('disabled', false);
+                // --- Langkah 4: Kembalikan State Asli ---
+                originalStates.forEach(state => {
+                    state.el.prop('readonly', state.readonly);
+                    state.el.prop('disabled', state.disabled);
+                });
+                readonlyRowInputs.prop('disabled', false);
 
-                obj = collectCheckboxData(obj);
+                // --- Langkah 5: Bersihkan Data Checkbox Array (Tebar Benih) ---
+                obj = collectCheckboxData(obj); // Panggil fungsi perbaikan
+
+                delete obj['foto_windu']; // Hapus file input jika ada
+
                 return obj;
             }
 
+            // Fungsi Membersihkan Checkbox (Sudah Benar)
             function collectCheckboxData(formDataObject) {
                 ['windu', 'bandeng', 'lainnya'].forEach(type => {
-                    $(`#${type}-tbody tr:not(.readonly-row)`).each(function() {
-                        const rowIndex = $(this).index();
-                        const key = `${type}_data[${rowIndex}][keterangan][]`;
-                        const checkedValues = $(this).find(`input[name='${key}']:checked`).map(function() { return $(this).val(); }).get();
-                        delete formDataObject[key];
-                        if (checkedValues.length > 0) formDataObject[key] = checkedValues;
-                    });
+                    const dataKey = `${type}_data`;
+                    if (formDataObject[dataKey] && Array.isArray(formDataObject[dataKey])) {
+
+                        const cleanDataArray = [];
+
+                        // Loop ini memproses array data dari FormData (yang TIDAK termasuk readonly-row)
+                        formDataObject[dataKey].forEach((rowData, index) => {
+                            if (!rowData) return;
+
+                            // 1. Dapatkan baris DOM yang benar (HANYA YANG BISA DIEDIT)
+                            const $row = $(`#${type}-tbody tr:not(.readonly-row)`).eq(index);
+
+                            if ($row.length === 0) return;
+
+                            // 2. Ambil ATRIBUT NAMA ASLI dari baris itu untuk mendapatkan index-nya
+                            const nameAttr = $row.find('[name]').attr('name');
+                            if (!nameAttr) return;
+
+                            const match = nameAttr.match(/\[(\d+)\]/);
+                            if (!match) return;
+
+                            const rowIndex = match[1]; // Ini adalah index DOM yang asli
+
+                            // 3. Buat 'key' pencarian HANYA berdasarkan rowIndex yang benar
+                            const key = `${dataKey}[${rowIndex}][keterangan][]`;
+
+                            // 4. Cari checkbox yang dicentang di DALAM baris itu
+                            const checkedValues = $row.find(`input[name='${key}']:checked`).map(function() { return $(this).val(); }).get();
+
+                            delete rowData['keterangan[]']; // Hapus artefak
+                            rowData.keterangan = checkedValues; // Set array yang bersih
+
+                            cleanDataArray.push(rowData);
+                        });
+
+                        formDataObject[dataKey] = cleanDataArray;
+                    }
                 });
                 return formDataObject;
             }
