@@ -15,6 +15,29 @@
 
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
+            {{-- Form Pencarian --}}
+            <form action="{{ route('laporan.produktifitas.index') }}" method="GET" class="row align-items-center mb-3 g-3">
+                <div class="col-md-6 col-lg-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+
+                        {{-- ID diganti agar tidak terkena live search script --}}
+                        <input
+                            type="text"
+                            id="searchInput"
+                            name="search"
+                            value="{{ request('search') }}"
+                            class="form-control"
+                            placeholder="Cari berdasarkan kode/nama tambak...">
+
+                        <button type="submit" class="btn btn-primary">Cari</button>
+
+                        @if(request('search'))
+                            <a href="{{ route('laporan.produktifitas.index') }}" class="btn btn-secondary">Reset</a>
+                        @endif
+                    </div>
+                </div>
+            </form>
             <div class="table-responsive">
                 {{-- Tabel dengan style kaku agar mirip laporan resmi --}}
                 <table class="table table-bordered table-hover align-middle mb-0 text-center" style="font-size: 12px; min-width: 1600px;">
@@ -109,11 +132,25 @@
                 </table>
             </div>
 
-            {{-- Pagination Links --}}
-            <div class="p-3 d-flex justify-content-end">
-                {{ $ponds->links() }}
+             {{-- Pagination --}}
+            <div class="mt-4 mb-2">
+                {{ $ponds->links('pagination::bootstrap-5') }}
             </div>
         </div>
     </div>
 </div>
+<script>
+    const input = document.getElementById("searchTable");
+    const rows = document.querySelectorAll("#tabelSupporting tbody tr");
+
+    input.addEventListener("keyup", function() {
+        const value = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const kode = row.cells[2]?.textContent.toLowerCase() || "";
+            const nama = row.cells[3]?.textContent.toLowerCase() || "";
+            row.style.display = (kode.includes(value) || nama.includes(value)) ? "" : "none";
+        });
+    });
+</script>
 @endsection

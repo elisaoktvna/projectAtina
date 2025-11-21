@@ -5,7 +5,7 @@
 
     {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3>All Supporting Input Data</h3>
+        <h3>All Supporting Input Data</h3> 
         <a href="{{ route('laporan.supportinginput.index') }}" class="btn text-white" style="background:#3f51b5;">
             <i class="bi bi-arrow-clockwise"></i> Refresh
         </a>
