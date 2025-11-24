@@ -30,6 +30,7 @@ class Pond extends Model
         'inspector_id',
         'code',
         'name_of_farm',
+        'total_pond',
         'coordinates',
         'total_area',
         'effective_area',

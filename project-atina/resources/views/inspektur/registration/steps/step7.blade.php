@@ -100,8 +100,8 @@
                     <tr>
                         <td style="width:50%; vertical-align:top;">
                             <b>Bagaimana anda membuang sampah di tambak:</b><br>
-                            <label class="mt-2">Baterai:</label>
-                            <textarea name="sampah_baterai" class="form-control" rows="2" placeholder="Jelaskan cara membuang baterai..." required></textarea>
+                            <label class="mt-2">Bateri:</label>
+                            <textarea name="sampah_baterai" class="form-control" rows="2" placeholder="Jelaskan cara membuang bateri..." required></textarea>
                             <label class="mt-2">Plastik, kaleng dll:</label>
                             <textarea name="sampah_plastik" class="form-control" rows="2" placeholder="Jelaskan cara membuang plastik..." required></textarea>
                             <label class="mt-2">Lain-lain:</label>

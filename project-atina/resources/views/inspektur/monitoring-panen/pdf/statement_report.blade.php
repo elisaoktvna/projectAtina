@@ -57,10 +57,10 @@
         }
 
         /* Main table */
-         table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
         }
         th, td {
             border: 1px solid #000;
@@ -77,7 +77,7 @@
         /* Footer */
         .footer {
             position: fixed;
-            bottom: 0;   /* pas di bawah */
+            bottom: 0;   /* pas di bawah */
             left: 0;
             right: 0;
         }
@@ -168,17 +168,20 @@
         <tbody>
             {{-- Halaman 1: pertanyaan 1–16 --}}
             @foreach($pertanyaan as $i => $text)
-                @if($i <= 15)   {{-- index 0 s/d 15 = 16 pertanyaan --}}
+                @if($i <= 15)   {{-- index 0 s/d 15 = 16 pertanyaan --}}
                 <tr>
                     <td class="text-center">{{ $i+1 }}</td>
                     <td>{{ $text }}</td>
                     <td class="text-center">
-                        {{ ($formData['q'.($i+1)] ?? '') === 'tambak' ? '√' : '' }}
+                        {{-- KOREKSI: Menggunakan 'tanah' --}}
+                        {{ ($formData['q'.($i+1)] ?? '') === 'tanah' ? '√' : '' }}
                     </td>
                     <td class="text-center">
+                        {{-- KOREKSI: Menggunakan 'budidaya' --}}
                         {{ ($formData['q'.($i+1)] ?? '') === 'budidaya' ? '√' : '' }}
                     </td>
                     <td class="text-center">
+                        {{-- Menggunakan 'tidak' --}}
                         {{ ($formData['q'.($i+1)] ?? '') === 'tidak' ? '√' : '' }}
                     </td>
                 </tr>
@@ -187,22 +190,23 @@
         </tbody>
     </table>
 
-        {{-- Footer --}}
-        <div class="footer">
-            <table width="100%">
-                <tr>
-                    <td>INS.I.F.08.01</td>
-                    <td style="text-align: center;">1 April 2024</td>
-                    <td style="text-align: right;">
-                        <span class="page-number"></span>
-                    </td>
-                </tr>
-            </table>
-        </div>
+    {{-- Footer --}}
+    <div class="footer">
+        <table width="100%">
+            <tr>
+                {{-- PERBAIKAN: Menghapus lebar eksplisit di <td> --}}
+                <td>INS.I.F.08.01</td>
+                <td style="text-align: center;">1 April 2024</td>
+                <td style="text-align: right;">
+                    <span class="page-number"></span>
+                </td>
+            </tr>
+        </table>
+    </div>
 
     <div class="page-break"></div>
 
-        <!-- HEADER -->
+    <!-- HEADER -->
     <table class="header-table">
         <tr>
             <td class="header-logo">
@@ -232,17 +236,20 @@
         <tbody>
             {{-- Halaman 2: pertanyaan 17 dst --}}
             @foreach($pertanyaan as $i => $text)
-                @if($i >= 16)   {{-- index mulai 16 = pertanyaan ke-17 --}}
+                @if($i >= 16)   {{-- index mulai 16 = pertanyaan ke-17 --}}
                 <tr>
                     <td class="text-center">{{ $i+1 }}</td>
                     <td>{{ $text }}</td>
                     <td class="text-center">
-                        {{ ($formData['q'.($i+1)] ?? '') === 'tambak' ? '√' : '' }}
+                        {{-- KOREKSI: Menggunakan 'tanah' --}}
+                        {{ ($formData['q'.($i+1)] ?? '') === 'tanah' ? '√' : '' }}
                     </td>
                     <td class="text-center">
+                        {{-- KOREKSI: Menggunakan 'budidaya' --}}
                         {{ ($formData['q'.($i+1)] ?? '') === 'budidaya' ? '√' : '' }}
                     </td>
                     <td class="text-center">
+                        {{-- Menggunakan 'tidak' --}}
                         {{ ($formData['q'.($i+1)] ?? '') === 'tidak' ? '√' : '' }}
                     </td>
                 </tr>
@@ -257,10 +264,10 @@
                         <td class="text-center">{{ $no }}</td>
                         <td>{{ $bahan }}</td>
                         <td class="text-center">
-                            {{ ($formData['q'.$no] ?? '') === 'tambak' ? '√' : '' }}
+                            {{ ($formData['q'.$no] ?? '') === 'tanah' ? '√' : '' }} {{-- KOREKSI: Menggunakan 'tanah' --}}
                         </td>
                         <td class="text-center">
-                            {{ ($formData['q'.$no] ?? '') === 'budidaya' ? '√' : '' }}
+                            {{ ($formData['q'.$no] ?? '') === 'budidaya' ? '√' : '' }} {{-- KOREKSI: Menggunakan 'budidaya' --}}
                         </td>
                         <td class="text-center">
                             {{ ($formData['q'.$no] ?? '') === 'tidak' ? '√' : '' }}
@@ -271,7 +278,7 @@
         </tbody>
     </table>
 
-        <p>Demikian pernyataan ini saya buat dengan sebenar-benarnya sebagai jaminan terhadap UDANG WINDU (ECOSHRIMP)
+    <p>Demikian pernyataan ini saya buat dengan sebenar-benarnya sebagai jaminan terhadap UDANG WINDU (ECOSHRIMP)
         yang saya kelola dan dijual kepada PT. ALTER TRADE INDONESIA, apabila kemudian pada inspeksi ATINA
         ditemukan ketidaksesuaian dengan pernyataan diatas, maka saya bersedia menerima sanksi yang ditetapkan oleh PT. ALTER TRADE INDONESIA.
     </p>

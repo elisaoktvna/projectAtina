@@ -31,15 +31,12 @@ class InspectionApprovalController extends Controller
                                         ])
                                         ->latest()
                                         ->select('id', 'kode_inspeksi', 'pond_id', 'created_at')
-                                        ->paginate(10); // ganti dari get() ke paginate()
+                                        ->paginate(10);
 
         return view('inspektur.inspeksi.approval-inspeksi.index', ['inspections' => $pendingInspections]);
     }
 
-    /**
-     * Menampilkan halaman detail untuk review.
-     * Cocok dengan route 'inspeksi.approval.show'
-     */
+
     public function show(Inspection $inspection)
     {
         // 1. Ambil data MASTER (ASLI) - Load Registration untuk Fallback
@@ -107,10 +104,24 @@ class InspectionApprovalController extends Controller
                 return redirect()->back()->with('error', 'Laporan ini sudah disetujui oleh Supervisor.');
             }
 
+            // 1. Ambil & Parse Data Form Saat Ini
+            $currentFormData = $this->parseFlatFormData($inspection->full_form_data);
+            $originalPond = Pond::with(['registration'])->find($inspection->pond_id);
+
+            // 2. Ambil Status Awal untuk Verifikasi
+            $statusAwal = $this->getDataOrFallback('status_awal', $currentFormData, $originalPond);
+
+            // 3. Masukkan Data Verifikasi ke full_form_data
+            $currentFormData['verifikasi_tanggal'] = now()->toDateString();
+            $currentFormData['verifikasi_nama'] = $user->nama ?? $user->name ?? 'Supervisor';
+            $currentFormData['verifikasi_jabatan'] = $user->jabatan;
+            $currentFormData['verifikasi_status_tambak'] = $statusAwal ?? '-';
+
             $inspection->update([
                 'supervisor_id' => $userId,
                 'supervisor_approved_at' => now(),
                 'ttd_supervisor' => $signatureData,
+                'full_form_data' => $currentFormData,
                 // Status TETAP 'pending', PDF BELUM digenerate
             ]);
 
@@ -421,6 +432,9 @@ class InspectionApprovalController extends Controller
                 // Kirim helper function ke view agar bisa diakses di blade PDF
                 'getData' => fn($key) => $this->getDataOrFallback($key, $formData, $originalPond)
             ]);
+
+            // Set page height untuk memberikan ruang footer yang cukup
+            $pdf->setPaper('A4');
 
             $filename = 'inspeksi-' . $inspection->kode_inspeksi . '.pdf';
             $path = 'inspections/' . $filename;

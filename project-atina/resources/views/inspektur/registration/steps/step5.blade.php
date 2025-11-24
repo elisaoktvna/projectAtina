@@ -235,7 +235,7 @@
             <td><input type="date" class="form-control" data-name="tanggal"></td>
             <td><input type="text" class="form-control" data-name="nama_produk"></td>
             <td><input type="text" class="form-control" data-name="kedokan"></td>
-            <td><input type="number" class="form-control" data-name="kuantitas"></td>
+            <td><input type="text" class="form-control" data-name="kuantitas"></td>
             <td><input type="text" class="form-control" data-name="beli_dari"></td>
             <td><input type="text" class="form-control" data-name="keterangan"></td>
             <td><button type="button" class="btn btn-danger btn-sm remove-row-btn">X</button></td>

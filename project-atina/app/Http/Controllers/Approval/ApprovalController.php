@@ -153,6 +153,7 @@ class ApprovalController extends Controller
                     'village_id' => $draftData['id_village'] ?? null,
                     'code' => $newGeneratedCode,
                     'name_of_farm' => $draftData['nama_tambak'],
+                    'total_pond' => $draftData['jumlah_kedokan'] ?? null,
                     'village' => $draftData['desa'] ?? null,
                     'regency' => $draftData['kabupaten'] ?? null,
                     'coordinates' => $draftData['koordinat_lokasi'] ?? null,

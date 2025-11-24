@@ -4,6 +4,7 @@ use App\Models\Pond;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TestController;
 use App\Http\Controllers\RegencyController;
 use App\Http\Controllers\VillagesController;
 use App\Http\Controllers\Auth\AuthController;
@@ -155,30 +156,34 @@ Route::middleware(['auth', 'role:inspektur_admin,inspektur_petugas'])->group(fun
         // URL: /registration/finalize (Method: POST)
         Route::post('/finalize', [RegistrationController::class, 'finalize'])->name('finalize');
 
-        Route::get('/reverse-geocode', function (Request $request) {
+        // Daftarkan route reverse-geocode hanya saat aplikasi tidak berjalan di console
+        // (mencegah side-effect saat Artisan menjalankan perintah seperti cache:clear)
+        if (!app()->runningInConsole()) {
+            Route::get('/reverse-geocode', function (Request $request) {
 
-            $lat = $request->query('lat');
-            $lon = $request->query('lon');
+                $lat = $request->query('lat');
+                $lon = $request->query('lon');
 
-            // Ganti dengan email Anda, ini wajib oleh OSM
-            $email = 'elisaoktaviana985@@gmail.com';
+                // Ganti dengan email Anda, ini wajib oleh OSM
+                $email = 'elisaoktaviana985@@gmail.com';
 
-            $response = Http::withHeaders([
-                // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
-                'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
-            ])->get('https://nominatim.openstreetmap.org/reverse', [
-                'format' => 'jsonv2', // jsonv2 lebih simpel
-                'lat' => $lat,
-                'lon' => $lon,
-            ]);
+                $response = Http::withHeaders([
+                    // INI ADALAH KUNCI UNTUK MEMPERBAIKI ERROR 403
+                    'User-Agent' => 'AplikasiInspeksi/1.0 (' . $email . ')'
+                ])->get('https://nominatim.openstreetmap.org/reverse', [
+                    'format' => 'jsonv2', // jsonv2 lebih simpel
+                    'lat' => $lat,
+                    'lon' => $lon,
+                ]);
 
-            if ($response->successful()) {
-                return $response->json(); // Kirim datanya kembali ke JavaScript
-            }
+                if ($response->successful()) {
+                    return $response->json(); // Kirim datanya kembali ke JavaScript
+                }
 
-            // Jika gagal, kirim error
-            return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
-        });
+                // Jika gagal, kirim error
+                return response()->json(['error' => 'Gagal mengambil alamat dari OSM'], 500);
+            });
+        }
 
     });
 });
@@ -414,12 +419,15 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::post('/support/send', [SupportController::class, 'send'])
-      ->name('support.send') 
+      ->name('support.send')
       ->middleware('auth');
 
 
+// untuk menguji saja ini tidak dipakai
 Route::get('/monitoring-panen/preview', [MonitoringPanenController::class, 'preview'])
      ->name('monitoring.panen.preview');
+
+Route::get('/show-draft-data/{id}', [TestController::class, 'showDraftData']);
 
 
 

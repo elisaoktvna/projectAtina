@@ -162,6 +162,13 @@
                             <i class="bi bi-circle"></i><span>Input Realisasi Panen</span>
                         </a>
                     </li>
+
+                    <li>
+                        <a href="{{ route('harvest.input.index_v2') }}"
+                            class="nav-link {{ Route::is('harvest.input.*') ? 'active' : '' }}">
+                            <i class="bi bi-circle"></i><span>Input Realisasi Panen V2</span>
+                        </a>
+                    </li>
                 </ul>
             </li>
         @endif

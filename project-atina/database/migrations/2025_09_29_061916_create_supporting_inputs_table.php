@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('supporting_inputs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('id_pond')->constrained('ponds')->onDelete('cascade');
-            $table->date('date')->nullable();
+            $table->string('date')->nullable();
             $table->string('name_of_input');
             $table->string('number_of_pond')->nullable();
             $table->string('quantity')->nullable();

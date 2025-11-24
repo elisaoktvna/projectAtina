@@ -177,15 +177,15 @@
             </tr>
             <tr>
                 <td>Petak 1 : ± {{ $draftData['luas_petak_1'] ?? 0 }} m²</td>
-                <td>Tandon : ± {{ $draftData['luas_tandon'] ?? 0 }} m²</td>
+                <td>Petak 2 : ± {{ $draftData['luas_tandon'] ?? 0 }} m²</td>
             </tr>
             <tr>
-                <td>Petak 2 : ± {{ $draftData['luas_petak_2'] ?? 0 }} m²</td>
-                <td>Petak Pembagi : ± {{ $draftData['luas_petak_pembagi'] ?? 0 }} m²</td>
+                <td>Petak 3 : ± {{ $draftData['luas_petak_2'] ?? 0 }} m²</td>
+                <td>Petak 4 : ± {{ $draftData['luas_petak_pembagi'] ?? 0 }} m²</td>
             </tr>
             <tr>
-                <td>Petak 3 : ± {{ $draftData['luas_petak_3'] ?? 0 }} m²</td>
-                <td>Jarak Sepadan : ± {{ $draftData['jarak_sepadan'] ?? 0 }} m</td>
+                <td>Petak 5 ± {{ $draftData['luas_petak_3'] ?? 0 }} m²</td>
+                <td>Jarak 6 : ± {{ $draftData['jarak_sepadan'] ?? 0 }} m²</td>
             </tr>
         </table>
 
@@ -244,13 +244,13 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        width: 100%; 
+        width: 100%;
     }
     .lampiran-peta-container img {
-        max-width: 90%; 
+        max-width: 90%;
         max-height: 800px;
         height: auto;
-        object-fit: contain; 
+        object-fit: contain;
         border: 1px solid #000;
         padding: 5px;
     }

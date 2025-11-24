@@ -114,15 +114,15 @@
                 <div class="row g-3">
                     <div class="col-md-4"><label class="form-label">Petak 1 (m²)</label><input type="number"
                             class="form-control" name="luas_petak_1"></div>
-                    <div class="col-md-4"><label class="form-label">Tandon (m²)</label><input type="number"
-                            class="form-control" name="luas_tandon"></div>
                     <div class="col-md-4"><label class="form-label">Petak 2 (m²)</label><input type="number"
-                            class="form-control" name="luas_petak_2"></div>
-                    <div class="col-md-4"><label class="form-label">Petak Pembagi (m²)</label><input type="number"
-                            class="form-control" name="luas_petak_pembagi"></div>
+                            class="form-control" name="luas_tandon"></div>
                     <div class="col-md-4"><label class="form-label">Petak 3 (m²)</label><input type="number"
+                            class="form-control" name="luas_petak_2"></div>
+                    <div class="col-md-4"><label class="form-label">Petak 4 (m²)</label><input type="number"
+                            class="form-control" name="luas_petak_pembagi"></div>
+                    <div class="col-md-4"><label class="form-label">Petak 5 (m²)</label><input type="number"
                             class="form-control" name="luas_petak_3"></div>
-                    <div class="col-md-4"><label class="form-label">Jarak Sepadan (m)</label><input type="number"
+                    <div class="col-md-4"><label class="form-label">Petak 6 (m²)</label><input type="number"
                             class="form-control" name="jarak_sepadan"></div>
                 </div>
 
@@ -290,7 +290,7 @@
                     // HANYA menyimpan data upload ke field 'peta_tambak_upload_base64'
                     uploadHiddenInput.value = base64;
                     idb.saveDraft(currentReg, 'peta_tambak_upload_base64', base64, storeName);
-                    
+
                 };
 
                 reader.readAsDataURL(file);
@@ -564,7 +564,7 @@
                         'error');
                 }
             });
-            
+
         });
     </script>
 @endsection
